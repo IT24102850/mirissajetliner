@@ -664,7 +664,7 @@
   <div class="section-head" id="other-tours">
     <div class="eyebrow">More Tours · Season November&ndash;April</div>
     <h2>Snorkeling, Diving, Coastal &amp; Photo Tours</h2>
-    <p>Book a place on our tours below. For scuba diving and photo tours, message us on WhatsApp for the price. Infants travel free, and hotel pickup is free within 3&nbsp;km of Mirissa Harbour. All trips depend on the weather.</p>
+    <p>Book a place on our tours below. For scuba diving, message us on WhatsApp for the price. Coastal and photo tours are private speed boat trips: book them in the Private speed boat form. Infants travel free, and hotel pickup is free within 3&nbsp;km of Mirissa Harbour. All trips depend on the weather.</p>
   </div>
   <section class="pricing-grid">
     <div class="pricing-card">
@@ -704,11 +704,12 @@
       <h3>Photo Tour</h3>
       <div class="price">Per hour <small style="white-space:nowrap">price on request</small></div>
       <ul>
-        <li>Priced by the hour: book as long as you like</li>
+        <li>Private speed boat, priced by the hour</li>
+        <li>We confirm the hourly rate on WhatsApp</li>
         <li>Expert photography guidance</li>
         <li>Marine life &amp; coastal landscapes</li>
       </ul>
-      <a href="https://wa.me/94777728439?text=Hi%20Mirissa%20Jetliner%2C%20I%27d%20like%20to%20know%20the%20hourly%20price%20for%20a%20Photo%20Tour." class="btn" target="_blank" rel="noopener">Get Hourly Price on WhatsApp</a>
+      <a href="?charter=photo#booking-form" class="btn" data-charter="photo">Book Now</a>
     </div>
   </section>
 
@@ -807,11 +808,7 @@
           var tours = {
             'whale watching': 'Whale Watching',
             'snorkeling': 'Snorkeling',
-            'scuba diving': 'Scuba Diving',
-            'coastal boat tour': 'Coastal Boat Tours',
-            'coastal boat tours': 'Coastal Boat Tours',
-            'photo tour': 'Photo Tours',
-            'photo tours': 'Photo Tours'
+            'scuba diving': 'Scuba Diving'
           };
           var activity = (new URLSearchParams(location.search).get('activity') || '').trim().toLowerCase();
           var host = document.querySelector('#unifyWidget [data-unify-booking]');
@@ -924,6 +921,7 @@
           <option value="whale">Private Whale Watching – $300 whole boat (up to 8)</option>
           <option value="fishing">Private Deep Sea Fishing – $400 whole boat (up to 10)</option>
           <option value="coastal">Coastal Boat Tour – $300 whole boat (up to 8)</option>
+          <option value="photo">Photo Tour – priced per hour (up to 8)</option>
         </select>
 
         <div class="row2">
@@ -941,6 +939,18 @@
               <option value="Flexible">Flexible</option>
             </select>
           </div>
+        </div>
+
+        <div id="cHoursWrap" hidden>
+          <label for="cHours">How many hours?</label>
+          <select id="cHours">
+            <option value="1">1 hour</option>
+            <option value="2" selected>2 hours</option>
+            <option value="3">3 hours</option>
+            <option value="4">4 hours</option>
+            <option value="5">5 hours</option>
+            <option value="6">6 hours</option>
+          </select>
         </div>
 
         <label for="cGuests">Number of guests</label>
@@ -974,6 +984,7 @@
           <div class="label">Date</div><div class="value" id="csDate">—</div>
           <div class="label">Preferred time</div><div class="value" id="csTime">—</div>
           <div class="label">Guests</div><div class="value" id="csGuests">—</div>
+          <div class="label" id="csHoursLabel" hidden>Hours</div><div class="value" id="csHours" hidden>—</div>
           <div class="label">Name</div><div class="value" id="csName">—</div>
           <div class="label">Phone</div><div class="value" id="csPhone">—</div>
           <div class="label">Email</div><div class="value" id="csEmail">—</div>
@@ -1186,7 +1197,9 @@
     var CHARTERS = {
       whale:   { name: 'Private Whale Watching', boat: 300, max: 8, ticket: 6500 },
       fishing: { name: 'Private Deep Sea Fishing', boat: 400, max: 10, ticket: 6500 },
-      coastal: { name: 'Coastal Boat Tour', boat: 300, max: 8, ticket: 7000 }
+      coastal: { name: 'Coastal Boat Tour', boat: 300, max: 8, ticket: 7000 },
+      // Photo tours are priced per hour; the rate is agreed on WhatsApp.
+      photo:   { name: 'Photo Tour', boat: null, perHour: true, max: 8, ticket: null }
     };
     var WILDLIFE_TICKET = 6500; // LKR per person (default; each charter can set its own)
     var $ = function (id) { return document.getElementById(id); };
@@ -1206,11 +1219,16 @@
       }
       guests.value = Math.min(keep, max);
     }
+    function showHours() {
+      var on = !!CHARTERS[type.value].perHour;
+      $('cHoursWrap').hidden = !on;
+    }
     type.addEventListener('change', fillGuests);
+    type.addEventListener('change', showHours);
     fillGuests();
 
     function pick(which) {
-      if (CHARTERS[which]) { type.value = which; fillGuests(); }
+      if (CHARTERS[which]) { type.value = which; fillGuests(); showHours(); }
       if (window.__showBooking) window.__showBooking('private');
     }
     document.querySelectorAll('[data-charter]').forEach(function (a) {
@@ -1223,14 +1241,15 @@
     var q = new URLSearchParams(window.location.search);
     var act = (q.get('charter') || q.get('activity') || '').toLowerCase();
     // Fishing is only sold as a private charter, so any fishing link opens it.
-    // Coastal boat tours are a $300 whole-boat trip, so they open this form too.
-    if (q.get('charter') || act.indexOf('private') !== -1 || act.indexOf('fish') !== -1 || act.indexOf('coastal') !== -1) {
-      pick(CHARTERS[act] ? act : act.indexOf('fish') !== -1 ? 'fishing' : act.indexOf('coastal') !== -1 ? 'coastal' : 'whale');
+    // Coastal and photo tours are private speed boat trips, so they open this form too.
+    if (q.get('charter') || act.indexOf('private') !== -1 || act.indexOf('fish') !== -1 || act.indexOf('coastal') !== -1 || act.indexOf('photo') !== -1) {
+      pick(CHARTERS[act] ? act : act.indexOf('fish') !== -1 ? 'fishing' : act.indexOf('coastal') !== -1 ? 'coastal' : act.indexOf('photo') !== -1 ? 'photo' : 'whale');
     }
 
     function lkr(n) { return 'LKR ' + n.toLocaleString('en-US'); }
     var fx = function () { return window.MJL_FX; };
     function boatText(c) {
+      if (c.perHour) return 'priced per hour (rate confirmed on WhatsApp)';
       return '$' + c.boat + (fx() ? ' (≈ ' + fx().lkr(fx().toLkr(c.boat)) + ')' : '');
     }
     function ticketsText(n, total, each) {
@@ -1239,7 +1258,7 @@
     function labelOptions() {
       Array.prototype.forEach.call(type.options, function (o) {
         var c = CHARTERS[o.value];
-        if (c) o.textContent = c.name + ' – ' + boatText(c) + ' whole boat (up to ' + c.max + ')';
+        if (c) o.textContent = c.name + ' – ' + (c.perHour ? 'priced per hour' : boatText(c) + ' whole boat') + ' (up to ' + c.max + ')';
       });
     }
     document.addEventListener('mjl:fx', labelOptions);
@@ -1255,6 +1274,10 @@
 
       var each = c.ticket || WILDLIFE_TICKET;
       var tickets = n * each;
+      var hours = c.perHour ? parseInt($('cHours').value, 10) || 1 : 0;
+      var hoursText = hours + (hours === 1 ? ' hour' : ' hours');
+      var ticketLine = c.perHour ? 'Confirmed on WhatsApp' : ticketsText(n, tickets, each);
+      var boatLine = c.perHour ? boatText(c) : boatText(c) + ', whole boat';
       $('csType').textContent = c.name;
       $('csDate').textContent = date;
       $('csTime').textContent = time;
@@ -1263,17 +1286,21 @@
       $('csPhone').textContent = phone;
       $('csEmail').textContent = email || '—';
       $('csRequests').textContent = req || 'None';
-      $('csBoat').textContent = boatText(c) + ', whole boat';
-      $('csTickets').textContent = ticketsText(n, tickets, each);
+      $('csBoat').textContent = boatLine;
+      $('csTickets').textContent = ticketLine;
+      $('csHoursLabel').hidden = $('csHours').hidden = !c.perHour;
+      $('csHours').textContent = c.perHour ? hoursText : '—';
 
       var msg = [
         'Private Speed Boat Request - mirissajetliner.com', '',
-        'Charter: ' + c.name + ' (' + boatText(c) + ' whole boat, up to ' + c.max + ')',
-        'Date: ' + date, 'Preferred time: ' + time, 'Guests: ' + n,
-        'Wildlife tickets: ' + ticketsText(n, tickets, each),
+        'Charter: ' + c.name + ' (' + boatLine + ', up to ' + c.max + ')',
+        'Date: ' + date, 'Preferred time: ' + time
+      ].concat(c.perHour ? ['Hours: ' + hoursText] : []).concat([
+        'Guests: ' + n,
+        'Wildlife tickets: ' + ticketLine,
         'Name: ' + name, 'Phone: ' + phone, 'Email: ' + (email || '-'),
         'Requests: ' + (req || 'None')
-      ].join('\n');
+      ]).join('\n');
       $('cWhatsappBtn').href = 'https://wa.me/94777728439?text=' + encodeURIComponent(msg);
       summary.classList.add('active');
       $('cConfirmation').classList.remove('show');
