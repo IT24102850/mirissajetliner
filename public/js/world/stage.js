@@ -1,0 +1,346 @@
+import { THREE, EffectComposer, Pass, FullScreenQuad, UnrealBloomPass, ShaderPass, OutputPass, BokehPass, Sky, smooth, clamp01, lerp } from './lib.js';
+import { sampleCamera } from './camera-path.js';
+import { createAbove, SUN } from './sky-ocean.js';
+import { createBelow } from './underwater.js';
+import { createCreatures, MODEL_ORDER } from './creatures.js';
+import { loadGLB } from './assets.js';
+
+/**
+ * Renderer, composer, render loop and quality tiers.
+ *
+ * The over-under shot: while the camera is within ~0.5 m of the surface the
+ * scene is rendered twice — once dressed for above (sky, Water.js, no fog) and
+ * once for below (Snell's window, fog, rays) — and composited through a
+ * virtual dome port 0.6 m in front of the lens, with a wobbling meniscus band.
+ * Everywhere else only one render runs.
+ */
+
+// Underwater look by camera depth (y): fog colour/density, rays, snow, surface glow, dome lift, exposure.
+// Darker as the camera goes deeper; the finale (p > 0.72) lifts back to turquoise.
+const DEPTH = [
+  [0, '#1a6a8a', 0.018, 1.2, 0.5, 1.05, 1.15, 0.95],
+  [-15, '#0b2a3d', 0.024, 1.25, 1.0, 0.9, 1.0, 0.95],
+  [-35, '#040c14', 0.03, 0.4, 1.0, 0.7, 0.8, 0.92],
+];
+const FINALE = ['#1f7fa0', 0.019, 1.5, 0.7, 0.72, 1.1, 0.95];
+const ABOVE_EXPOSURE = 0.46;
+const _c1 = new THREE.Color(), _c2 = new THREE.Color();
+function lookFor(y, p) {
+  let i = 0;
+  while (i < DEPTH.length - 2 && y < DEPTH[i + 1][0]) i++;
+  const A = DEPTH[i], B = DEPTH[i + 1];
+  const t = clamp01((y - A[0]) / (B[0] - A[0]));
+  const L = { fog: _c1.set(A[1]).lerp(_c2.set(B[1]), t).clone(), density: lerp(A[2], B[2], t), rays: lerp(A[3], B[3], t), snow: lerp(A[4], B[4], t), glow: lerp(A[5], B[5], t), lift: lerp(A[6], B[6], t), exposure: lerp(A[7], B[7], t) };
+  const f = smooth(0.72, 0.86, p);
+  if (f > 0) {
+    L.fog.lerp(_c2.set(FINALE[0]), f);
+    L.density = lerp(L.density, FINALE[1], f); L.rays = lerp(L.rays, FINALE[2], f); L.snow = lerp(L.snow, FINALE[3], f);
+    L.glow = lerp(L.glow, FINALE[4], f); L.lift = lerp(L.lift, FINALE[5], f); L.exposure = lerp(L.exposure, FINALE[6], f);
+  }
+  return L;
+}
+
+class SplitPass extends Pass {
+  constructor(st) {
+    super();
+    this.st = st;
+    this.needsSwap = false;
+    const opt = { type: THREE.HalfFloatType };
+    this.rtA = new THREE.WebGLRenderTarget(1, 1, opt);
+    this.rtB = new THREE.WebGLRenderTarget(1, 1, opt);
+    this.u = {
+      tA: { value: this.rtA.texture }, tB: { value: this.rtB.texture },
+      uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() },
+      uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uLens: { value: 0.6 }, uBand: { value: 0.006 },
+    };
+    this.quad = new FullScreenQuad(new THREE.ShaderMaterial({
+      uniforms: this.u,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: /* glsl */`
+        uniform sampler2D tA, tB; uniform mat4 uInvProj, uCamWorld; uniform vec3 uCam; uniform float uTime, uLens, uBand;
+        varying vec2 vUv;
+        void main(){
+          vec4 v = uInvProj * vec4(vUv * 2.0 - 1.0, -1.0, 1.0); v /= v.w;
+          vec3 dirW = normalize((uCamWorld * vec4(normalize(v.xyz), 0.0)).xyz);
+          vec3 P = uCam + dirW * uLens;                       // point on the dome port
+          float wave = 0.026 * sin(P.x * 7.0 + uTime * 1.7) + 0.016 * sin(P.x * 13.0 - uTime * 2.3 + 1.3) + 0.01 * sin(P.z * 9.0 + uTime * 1.1);
+          float h = P.y - wave;                               // > 0: above water
+          vec2 off = vec2(sin(vUv.y * 60.0 + uTime * 2.0), cos(vUv.x * 50.0 + uTime * 1.7)) * 0.0022;
+          vec3 a = texture2D(tA, vUv).rgb;
+          vec3 b = texture2D(tB, vUv + off).rgb;
+          float below = smoothstep(uBand * 0.35, -uBand * 0.35, h);
+          vec3 col = mix(a, b, below);
+          // the meniscus: a thick, refracting band — sky smeared down into it
+          float m = 1.0 - smoothstep(0.0, uBand, abs(h));
+          vec3 smear = texture2D(tA, vUv + vec2(0.0, 0.03 * m) + off * 4.0).rgb;
+          col = mix(col, smear * 0.9 + vec3(0.06, 0.14, 0.17), m * 0.8);
+          col = mix(col, vec3(0.95, 0.97, 1.0), exp(-pow((h - uBand * 0.55) / (uBand * 0.22), 2.0)) * 0.55);  // bright upper edge
+          col *= 1.0 - 0.4 * exp(-pow((h + uBand * 0.6) / (uBand * 0.3), 2.0));                     // dark lower lip
+          gl_FragColor = vec4(col, 1.0);
+        }`,
+    }));
+  }
+  setSize(w, h) { this.rtA.setSize(w, h); this.rtB.setSize(w, h); }
+  render(renderer, writeBuffer, readBuffer) {
+    const { scene, camera } = this.st;
+    const mode = this.st.mode;
+    const target = this.renderToScreen ? null : readBuffer;
+    if (mode !== 'split') {
+      this.st.dress(mode);
+      renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, camera);
+      return;
+    }
+    // A half-submerged dome port: the top half sees from just above the
+    // water, the bottom half from just below it.
+    const y0 = camera.position.y;
+    camera.position.y = Math.max(y0, 0.12); camera.updateMatrixWorld();
+    this.st.dress('above'); renderer.setRenderTarget(this.rtA); renderer.clear(); renderer.render(scene, camera);
+    camera.position.y = Math.min(y0, -0.12); camera.updateMatrixWorld();
+    this.st.dress('below'); renderer.setRenderTarget(this.rtB); renderer.clear(); renderer.render(scene, camera);
+    camera.position.y = y0; camera.updateMatrixWorld();
+    this.u.uInvProj.value.copy(camera.projectionMatrixInverse);
+    this.u.uCamWorld.value.copy(camera.matrixWorld);
+    this.u.uCam.value.copy(camera.position);
+    renderer.setRenderTarget(target);
+    this.quad.render(renderer);
+  }
+}
+
+const GradeShader = {
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uUnder: { value: 0 }, uCA: { value: 0.0025 }, uScatter: { value: 0 }, uScatterCol: { value: new THREE.Color('#9fe6ff') }, uVig: { value: 0.5 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: /* glsl */`
+    uniform sampler2D tDiffuse; uniform float uTime, uUnder, uCA, uScatter, uVig; uniform vec3 uScatterCol; varying vec2 vUv;
+    void main(){
+      vec2 uv = vUv;
+      uv += uUnder * vec2(sin(uv.y * 22.0 + uTime * 1.3), cos(uv.x * 18.0 + uTime * 1.1)) * 0.0011;
+      vec2 c = uv - 0.5;
+      float ca = uCA * dot(c, c) * 4.0;
+      vec3 col = vec3(texture2D(tDiffuse, uv + c * ca).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv - c * ca).b);
+      col += uScatterCol * uScatter * smoothstep(0.4, 1.05, uv.y) * (0.65 + 0.35 * sin(uv.x * 5.0 + uTime * 0.25));
+      col *= mix(1.0, smoothstep(0.98, 0.22, length(c * vec2(1.0, 1.2))), uVig);
+      float g = fract(sin(dot(uv * 913.7 + fract(uTime * 7.31), vec2(12.9898, 78.233))) * 43758.5453);
+      col += (g - 0.5) * 0.03;
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+};
+
+export function createStage(canvas, { small, onFirstFrame }) {
+  const quality = { small, tier: 0 };
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: 'high-performance', stencil: false });
+  const maxDpr = small ? 1.25 : 1.75;
+  let dpr = Math.min(devicePixelRatio || 1, maxDpr);
+  renderer.setPixelRatio(dpr);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.95;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 20000);
+
+  const above = createAbove({ quality });
+  const below = createBelow({ quality });
+  const creatures = createCreatures({ quality });
+  const both = new THREE.Group();
+  both.add(above.boat, above.fluke, creatures.group);
+  // Lights live outside the above/below groups so the occlusion pass can keep them.
+  const lightsAbove = new THREE.Group(), lightsBelow = new THREE.Group();
+  lightsAbove.add(above.sun, above.hemi);
+  lightsBelow.add(below.sun, below.hemi, below.rim);
+  scene.add(above.group, below.group, both, lightsAbove, lightsBelow);
+
+  const fog = new THREE.FogExp2('#1a6a8a', 0.02);
+  // above water: warm haze toward the horizon, clear air near the camera
+  const fogAbove = new THREE.FogExp2(new THREE.Color().setRGB(1.05, 0.78, 0.6), 0.0022);
+
+  // Environment maps: the dawn sky above, a blue gradient below.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  const envSky = new Sky(); envSky.scale.setScalar(1000);
+  Object.keys(above.sky.material.uniforms).forEach((k) => { envSky.material.uniforms[k].value = above.sky.material.uniforms[k].value; });
+  envScene.add(envSky);
+  const envAbove = pmrem.fromScene(envScene, 0.02).texture;
+  const gScene = new THREE.Scene();
+  gScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide,
+    vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+    fragmentShader: 'varying vec3 vD; void main(){ float y = vD.y; vec3 c = mix(vec3(0.02,0.08,0.12), vec3(0.5,0.85,1.0), smoothstep(-0.6, 0.9, y)); gl_FragColor = vec4(c, 1.0); }' })));
+  const envBelow = pmrem.fromScene(gScene, 0.03).texture;
+  pmrem.dispose();
+
+  const st = {
+    scene, camera, mode: 'above',
+    dress(m) {
+      const up = m === 'above';
+      above.group.visible = up;
+      below.group.visible = !up;
+      lightsAbove.visible = up; lightsBelow.visible = !up;
+      scene.fog = up ? fogAbove : fog;
+      scene.environment = up ? envAbove : envBelow;
+    },
+  };
+
+  // ---------- Composer ----------
+  const composer = new EffectComposer(renderer);
+  const split = new SplitPass(st);
+  composer.addPass(split);
+  // depth of field: the nearest card stays sharp, the sea behind softens
+  const bokeh = new BokehPass(scene, camera, { focus: 14, aperture: 0.00006, maxblur: 0.004 });
+  bokeh.enabled = !small;
+  composer.addPass(bokeh);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.6, 0.82);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  const grade = new ShaderPass(GradeShader);
+  composer.addPass(grade);
+
+  // ---------- Sizing ----------
+  let W = 0, H = 0;
+  function resize() {
+    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+    if (w === W && h === H) return;
+    W = w; H = h;
+    renderer.setSize(w, h, false);
+    composer.setPixelRatio(dpr);
+    composer.setSize(w, h);
+    const aspect = w / h;
+    camera.aspect = aspect;
+    // keep at least ~64° horizontal on portrait phones
+    camera.fov = aspect >= 1 ? 42 : Math.min(78, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(32)) / aspect)));
+    camera.updateProjectionMatrix();
+    const pxPerM = (h * dpr) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    below.setScale(pxPerM);
+    above.splash.mat.uniforms.uScale.value = pxPerM;
+  }
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+
+  // ---------- Quality tiers (adaptive) ----------
+  let acc = 0, frames = 0, settle = 3;
+  function adapt(dt) {
+    if (settle > 0) { settle -= dt; return; }
+    acc += dt; frames++;
+    if (acc < 2) return;
+    const ms = (acc / frames) * 1000;
+    acc = 0; frames = 0;
+    if (ms > 20 && quality.tier < 3) {
+      quality.tier++;
+      // order: depth of field → bloom → particles → pixel ratio
+      if (quality.tier === 1) bokeh.enabled = false;
+      if (quality.tier === 2) { bloom.enabled = false; below.halfParticles(); }
+      if (quality.tier === 3) { dpr = 1; renderer.setPixelRatio(1); W = 0; resize(); }
+      settle = 2;
+    }
+  }
+
+  // ---------- Loading: cast in order dolphin → humpback → sperm → whale → blue;
+  //            the boat streams alongside from the start (it's in the opening frame) ----------
+  let boatReady = false;
+  const castP = MODEL_ORDER.reduce((chain, kind) => chain.then(() => creatures.load(kind)), Promise.resolve());
+  const boatP = loadGLB('/models/jetliner.glb').then((g) => { above.setBoat(g); boatReady = true; }).catch((e) => console.warn('[world] boat failed', e));
+  const allLoaded = Promise.all([boatP, castP]);
+
+  // ---------- Occlusion pass: animals in FRONT of a glass card are redrawn on a
+  //            transparent canvas above the CSS3D layer, limited by stencil to the
+  //            cards' own quads and depth-tested against them. Behind a card they
+  //            stay on the main canvas, seen through the card's frosted glass. ----------
+  let occ = null;
+  function setupOcclusion(occCanvas, occluders) {
+    let r2;
+    try { r2 = new THREE.WebGLRenderer({ canvas: occCanvas, alpha: true, antialias: !small, stencil: true, premultipliedAlpha: true }); } catch (e) { return; }
+    r2.setPixelRatio(dpr);
+    r2.outputColorSpace = THREE.SRGBColorSpace;
+    r2.toneMapping = THREE.ACESFilmicToneMapping;
+    r2.setClearColor(0x000000, 0);
+    const pm = new THREE.PMREMGenerator(r2);
+    const env = { above: pm.fromScene(envScene, 0.02).texture, below: pm.fromScene(gScene, 0.03).texture };
+    pm.dispose();
+    occ = { r2, occluders, env, mats: [], matsAt: 0, w: 0, h: 0 };
+  }
+  function renderOcclusion(active) {
+    if (!occ) return;
+    const { r2 } = occ;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (w !== occ.w || h !== occ.h) { occ.w = w; occ.h = h; r2.setPixelRatio(dpr); r2.setSize(w, h, false); }
+    if (!active || quality.tier >= 3) { if (occ.dirty) { r2.clear(); occ.dirty = false; } return; }
+    if (performance.now() - occ.matsAt > 2000) { occ.mats = creatures.materials().concat(boatMaterials()); occ.matsAt = performance.now(); }
+    const up = st.mode === 'above';
+    const keep = { a: above.group.visible, b: below.group.visible, env: scene.environment, fog: scene.fog };
+    above.group.visible = false; below.group.visible = false;
+    lightsAbove.visible = up; lightsBelow.visible = !up;
+    scene.fog = up ? fogAbove : fog;
+    scene.environment = up ? occ.env.above : occ.env.below;
+    occ.occluders.visible = true;
+    for (const m of occ.mats) { m.stencilWrite = true; m.stencilRef = 1; m.stencilFunc = THREE.EqualStencilFunc; m.stencilZPass = THREE.KeepStencilOp; }
+    r2.toneMappingExposure = renderer.toneMappingExposure;
+    r2.clear(true, true, true);
+    r2.render(scene, camera);
+    for (const m of occ.mats) { m.stencilWrite = false; m.stencilFunc = THREE.AlwaysStencilFunc; }
+    occ.occluders.visible = false;
+    above.group.visible = keep.a; below.group.visible = keep.b; scene.environment = keep.env; scene.fog = keep.fog;
+    occ.dirty = true;
+  }
+  function boatMaterials() {
+    const out = [];
+    above.boat.traverse((o) => { if (o.isMesh) [].concat(o.material).forEach((m) => m && out.push(m)); });
+    above.fluke.traverse((o) => { if (o.isMesh) out.push(o.material); });
+    return out;
+  }
+
+  // ---------- Per-frame ----------
+  const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+  const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
+  let first = true;
+
+  function render(p, dt, time) {
+    pointer.sx += (pointer.x - pointer.sx) * 0.05;
+    pointer.sy += (pointer.y - pointer.sy) * 0.05;
+    const roll = sampleCamera(p, camPos, camLook);
+    const right = camLook.clone().sub(camPos).cross(camera.up).normalize();
+    // mouse parallax: ±0.5 units toward the pointer, smoothed
+    camPos.addScaledVector(right, pointer.sx * 0.5).y += pointer.sy * 0.5 * (Math.abs(camPos.y) > 1 ? 1 : 0.15);
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+    if (roll) camera.rotateZ(roll);
+    camera.updateMatrixWorld();
+
+    const y = camera.position.y;
+    st.mode = y > 0.5 ? 'above' : y < -0.5 ? 'below' : 'split';
+    const lk = lookFor(Math.min(0, camera.position.y), p);
+    fog.color.copy(lk.fog);
+    fog.density = lk.density;
+    below.setLook(lk);
+    below.rayMat.uniforms.uTint.value.set(p > 0.74 ? '#8ff5ee' : '#bfeeff');
+    const under = st.mode === 'above' ? 0 : 1;
+    // Sky.js radiance is physical: above water wants ~0.45 (three's own ocean demo runs 0.5)
+    renderer.toneMappingExposure = st.mode === 'below' ? lk.exposure : ABOVE_EXPOSURE;
+    bloom.strength = (st.mode === 'below' ? 0.5 : 0.35) * (quality.tier >= 1 ? 0.7 : 1);
+    bloom.threshold = st.mode === 'below' ? 0.85 : 2.2;
+    bloom.radius = st.mode === 'below' ? 0.6 : 0.35;
+    bokeh.uniforms.aperture.value = st.mode === 'below' ? 0.00006 : 0.000012;
+
+    above.update(time, dt, p);
+    below.update(time, dt, camera, camLook);
+    creatures.update(dt, time, p, camera);
+
+    const g = grade.uniforms;
+    g.uTime.value = time;
+    g.uUnder.value = under;
+    g.uScatter.value = under ? 0.05 + 0.1 * smooth(0.8, 1, p) : 0;
+    // the light from the surface warms to amber on the final hold
+    g.uScatterCol.value.set('#9fe6ff').lerp(_c2.set('#ffc98a'), smooth(0.9, 1, p));
+    g.uVig.value = under ? 0.6 : 0.4;
+
+    composer.render(dt);
+    adapt(dt);
+    if (first) { first = false; onFirstFrame && onFirstFrame(); }
+  }
+
+  if (new URLSearchParams(location.search).has('debug')) window.__stage = { scene, camera, above, below, creatures, bloom, bokeh, grade, renderer };
+  return {
+    render, resize, allLoaded, quality, camera, scene, setupOcclusion, renderOcclusion,
+    setFocus(d) { bokeh.uniforms.focus.value = d; },
+    get boatReady() { return boatReady; },
+    setPointer(x, y) { pointer.x = x; pointer.y = y; },
+    depthInfo() { return { under: camera.position.y < 0 ? 1 : 0, deep: clamp01(-camera.position.y / 30) }; },
+  };
+}

@@ -1,0 +1,232 @@
+import { THREE, CSS3DRenderer, CSS3DObject, smooth, clamp01, lerp, rng } from './lib.js';
+import { sampleCamera } from './camera-path.js';
+
+/**
+ * The UI lives in the world. Every [data-at] element becomes a CSS3DObject at
+ * a real world position, rendered by CSS3DRenderer with the SAME camera as the
+ * WebGL ocean, so the camera flies past cards exactly as it flies past whales.
+ *
+ * Placement is authored as "where on screen, how far ahead, at which progress":
+ * the card is put at that spot in front of the camera pose at that progress,
+ * scaled so that 1 CSS px = 1 screen px there (crisp text at the beat).
+ *
+ * Each card also gets an invisible quad (`occluder`) at the same transform;
+ * the stage's occlusion pass uses them so animals can swim in front of cards.
+ */
+const UP = new THREE.Vector3(0, 1, 0);
+const _p = new THREE.Vector3(), _l = new THREE.Vector3(), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
+const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3();
+
+export function createCards({ layer, camera, small, scene }) {
+  const css = new CSS3DRenderer();
+  layer.appendChild(css.domElement);
+  const cssScene = new THREE.Scene();
+
+  const occluders = new THREE.Group();
+  occluders.visible = false;
+  scene.add(occluders);
+  const occMat = new THREE.MeshBasicMaterial({
+    colorWrite: false, depthWrite: true, side: THREE.DoubleSide,
+    stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp,
+  });
+  const occGeo = new THREE.PlaneGeometry(1, 1);
+
+  const R = rng(5);
+  const num = (el, k, d) => (el.dataset[k] !== undefined && el.dataset[k] !== '' ? parseFloat(el.dataset[k]) : d);
+  const items = [...document.querySelectorAll('#world [data-at]')].map((el) => {
+    const it = {
+      el,
+      at: num(el, 'at', 0), x: num(el, 'x', 0), y: num(el, 'y', 0), d: num(el, 'd', 12), rot: num(el, 'rot', 0),
+      m: el.dataset.m, mx: num(el, 'mx', 0), my: el.dataset.my !== undefined ? parseFloat(el.dataset.my) : null, mo: num(el, 'mo', null),
+      fx: el.dataset.fx || '',
+      glass: el.classList.contains('glass'),
+      count: el.querySelector('[data-count]'),
+      home: new THREE.Vector3(), scatter: new THREE.Vector3(), scale: 1, w: 0, h: 0,
+      op: -1, counted: false, win: null, tilt: { x: 0, y: 0, tx: 0, ty: 0 },
+    };
+    if (it.rot) it.rotQ = new THREE.Quaternion().setFromAxisAngle(UP, THREE.MathUtils.degToRad(it.rot));
+    it.obj = new CSS3DObject(el);
+    el.style.userSelect = '';            // keep the text selectable
+    el.style.pointerEvents = 'none';
+    cssScene.add(it.obj);
+    if (it.glass) {
+      it.occ = new THREE.Mesh(occGeo, occMat);
+      it.occ.renderOrder = -10;
+      occluders.add(it.occ);
+    }
+    it.hidden = small && it.m === '-';
+    if (it.hidden) it.obj.visible = false;
+    return it;
+  });
+  const cta = items.find((i) => i.el.classList.contains('cta-panel'));
+  const chips = items.filter((i) => i.fx === 'chip');
+  chips.forEach((c) => c.scatter.set((R() - 0.5) * 7, (R() - 0.5) * 5, (R() - 0.3) * 8));
+
+  // ---------- phones: one card in focus at a time, lower half of the screen ----------
+  if (small) {
+    const seq = items.filter((i) => !i.hidden && i.my === null && i.fx !== 'window').sort((a, b) => +a.m - +b.m);
+    const groups = [];
+    seq.forEach((i) => { const g = groups[groups.length - 1]; if (g && Math.abs(+g.m - +i.m) < 1e-4) g.list.push(i); else groups.push({ m: +i.m, list: [i] }); });
+    groups.forEach((g, k) => {
+      const a = k ? (groups[k - 1].m + g.m) / 2 : g.m - 0.03;
+      const b = k < groups.length - 1 ? (g.m + groups[k + 1].m) / 2 : g.m + 0.04;
+      g.list.forEach((i) => { i.win = [a, b]; });
+    });
+    items.filter((i) => !i.hidden && i.my !== null).forEach((i) => { i.win = [+i.m - 0.02, i.mo ?? 9]; });
+  }
+
+  // ---------- placement ----------
+  let W = innerWidth, H = innerHeight;
+  function frameAt(p) {
+    const roll = sampleCamera(p, _p, _l);
+    _f.copy(_l).sub(_p).normalize();
+    _r.copy(_f).cross(UP).normalize();
+    _u.copy(_r).cross(_f).normalize();
+    return roll;
+  }
+  function layout() {
+    W = innerWidth; H = innerHeight;
+    css.setSize(W, H);
+    const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const aspect = W / H;
+    const win = items.find((i) => i.fx === 'window');
+    if (win) { win.el.style.width = `${Math.round(W * 0.93)}px`; win.el.style.height = `${Math.round(H * 0.88)}px`; }
+    for (const it of items) {
+      const phone = small && it.fx !== 'window' && !it.hidden;
+      const at = phone && it.fx !== 'cta' ? +it.m : it.at;   // the finale keeps its final-hold framing
+      const x = phone ? it.mx : it.x;
+      const y = phone ? (it.my ?? -0.42) : it.y;
+      const d = phone ? (it.fx === 'cta' ? 12 : 10) : it.d;
+      frameAt(at);
+      it.home.copy(_p).addScaledVector(_f, d).addScaledVector(_r, x * d * tanH * aspect).addScaledVector(_u, y * d * tanH);
+      it.scale = (d * 2 * tanH) / H;
+      it.obj.scale.setScalar(it.scale);
+      it.w = it.el.offsetWidth; it.h = it.el.offsetHeight;
+    }
+    for (const c of chips) c.ctaPos = cta ? cta.home : c.home;
+  }
+
+  // hover tilt + pointer sheen
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    for (const it of items) {
+      if (!it.el.classList.contains('card')) continue;
+      it.el.addEventListener('pointermove', (e) => {
+        const r = it.el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        it.tilt.tx = (0.5 - y) * 0.2; it.tilt.ty = (x - 0.5) * 0.2;
+        it.el.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+        it.el.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+      });
+      it.el.addEventListener('pointerleave', () => { it.tilt.tx = 0; it.tilt.ty = 0; });
+    }
+  }
+
+  const timeline = document.getElementById('timeline');
+  const tlRows = timeline ? [...timeline.children] : [];
+  const map = document.querySelector('.map');
+  const corner = document.querySelector('.cta-panel__corner');
+  function countUp(el) {
+    const target = +el.dataset.count, t0 = performance.now();
+    const step = (now) => { const k = clamp01((now - t0) / 1200); el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+
+  const camF = new THREE.Vector3();
+  let first = true, focus = 14;
+  function update(p, dt, time) {
+    camera.getWorldDirection(camF);
+    const lag = first ? 1 : 1 - Math.exp(-dt * 5);
+    let nearest = Infinity;
+    for (const it of items) {
+      if (it.hidden) continue;
+      const o = it.obj;
+      // ---- position (with the special behaviours) ----
+      o.position.copy(it.home);
+      let extra = 1;
+      if (it.fx === 'chip') {
+        const gather = small ? 1 : smooth(0.7, 0.78, p);
+        o.position.addScaledVector(it.scatter, 1 - gather);
+        const merge = smooth(0.84, 0.9, p);
+        if (merge > 0 && it.ctaPos) o.position.lerp(it.ctaPos, merge);
+        o.scale.setScalar(it.scale * (1 - 0.55 * merge));
+        extra = 1 - merge;
+      }
+      // ---- orientation: face the camera, with a little lag ----
+      _q.copy(camera.quaternion);
+      if (it.rotQ) _q.multiply(it.rotQ);
+      if (it.fx === 'iso' && !small) {
+        const lie = 1 - smooth(0.0, 0.08, p);
+        _e.set(-1.0 * lie, 0, (it.x < 0 ? 0.45 : -0.45) * lie);
+        _q.multiply(new THREE.Quaternion().setFromEuler(_e));
+      }
+      const t = it.tilt; t.x += (t.tx - t.x) * 0.12; t.y += (t.ty - t.y) * 0.12;
+      if (t.x || t.y) _q.multiply(new THREE.Quaternion().setFromEuler(_e.set(t.x, t.y, 0)));
+      if (first) o.quaternion.copy(_q); else o.quaternion.slerp(_q, lag);
+
+      // ---- focus: fade + blur by distance, out once the camera passes ----
+      _v.copy(o.position).sub(camera.position);
+      const dist = _v.length();
+      const depth = _v.dot(camF);
+      let a, b;
+      if (it.win) {
+        // fades straddle each boundary, so neighbours crossfade instead of leaving a gap
+        a = smooth(it.win[0] - 0.007, it.win[0] + 0.007, p);
+        b = 1 - smooth(it.win[1] - 0.007, it.win[1] + 0.007, p);
+        if (depth < 1) b = 0;
+      } else {
+        const d0 = it.d;
+        a = 1 - smooth(d0 + 4, Math.max(25, d0 + 9), dist);
+        b = it.fx === 'cta' ? (depth > 1 ? 1 : 0) : smooth(d0 * 0.35, d0 * 0.68, depth);
+      }
+      const op = Math.max(0, Math.min(a, b) * extra);
+      const blur = 10 * (1 - a) + 6 * (1 - b);
+      const opR = Math.round(op * 1000) / 1000;
+      if (opR !== it.op) {
+        it.el.style.opacity = String(opR);
+        it.el.style.filter = blur > 0.3 && opR > 0 ? `blur(${blur.toFixed(1)}px)` : '';
+        const live = opR > 0.6;
+        it.el.classList.toggle('is-live', live);
+        it.el.style.pointerEvents = live ? 'auto' : 'none';
+        it.op = opR;
+      }
+      if (it.count) { if (op > 0.6 && !it.counted) { it.counted = true; countUp(it.count); } else if (op < 0.05) it.counted = false; }
+      if (op > 0.6 && it.glass && depth > 0) nearest = Math.min(nearest, depth);
+
+      // ---- half in the water ----
+      if (it.fx === 'wet') {
+        // same dome-port model as the over-under composite: a pixel is wet when
+        // its ray, 0.6 m out from the lens, is below the surface
+        const half = (it.h * it.scale) / 2;
+        _u.set(0, 1, 0).applyQuaternion(o.quaternion);
+        const cy = camera.position.y;
+        const ht = cy + _v.copy(o.position).addScaledVector(_u, half).sub(camera.position).normalize().y * 0.6;
+        const hb = cy + _v.copy(o.position).addScaledVector(_u, -half).sub(camera.position).normalize().y * 0.6;
+        const wl = cy > -0.6 && cy < 0.6 && ht > 0 && hb < 0 ? clamp01(ht / (ht - hb)) : 1;
+        it.el.classList.toggle('is-wet', wl < 1);
+        it.el.style.setProperty('--wl', `${(wl * 100).toFixed(1)}%`);
+      }
+      // ---- occluder quad for the animals pass ----
+      if (it.occ) {
+        it.occ.visible = op > 0.35;
+        it.occ.position.copy(o.position); it.occ.quaternion.copy(o.quaternion);
+        it.occ.scale.set(it.w * o.scale.x, it.h * o.scale.y, 1);
+      }
+    }
+    first = false;
+    if (nearest < Infinity) focus += (nearest - focus) * 0.08;
+
+    if (timeline) {
+      const f = clamp01((p - 0.245) / (0.34 - 0.245));
+      timeline.style.setProperty('--fill', f.toFixed(3));
+      tlRows.forEach((li, i) => li.classList.toggle('is-reached', f >= i / (tlRows.length - 1) - 0.001));
+    }
+    if (map) map.style.setProperty('--draw', smooth(small ? 0.69 : 0.585, small ? 0.715 : 0.625, p).toFixed(3));
+    if (corner) corner.style.setProperty('--sweep', `${(90 + Math.sin(time * 0.6) * 40).toFixed(1)}deg`);
+    css.render(cssScene, camera);
+  }
+
+  /** the progress at which a card is framed (for focus → fly-to) */
+  const anchorOf = (el) => { const it = items.find((i) => i.el === el || i.el.contains(el)); return it ? (small && it.m !== '-' ? +it.m : it.at) : null; };
+
+  return { update, layout, items, occluders, anchorOf, get focus() { return focus; }, anyVisible: () => items.some((i) => i.op > 0.35 && i.occ) };
+}
