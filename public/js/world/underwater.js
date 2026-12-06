@@ -1,5 +1,4 @@
 import { THREE, GLSL_CAUSTIC, GLSL_NOISE, mergeGeometries, rng, lerp } from './lib.js';
-import { SUN } from './sky-ocean.js';
 
 /**
  * Everything below y = 0: the underside of the surface (Snell's window),
@@ -41,7 +40,15 @@ export function addCaustics(material) {
   material.needsUpdate = true;
 }
 
-export function createBelow({ quality, R = rng(3) }) {
+/**
+ * Options (home defaults): sun vector, rayTint, seabed (false = open water),
+ * bubbles (column [x, z] list; [] = none), particles scale.
+ */
+const HOME_COLUMNS = [
+  [-4.5, -2], [3.8, -6], [-7, -12], [6, -16], [-12, -26], [12, -34], [-9, -48], [14, -58], [-14, -70],
+  [10, -84], [-16, -98], [16, -110], [-18, -124], [18, -136], [-10, -150], [12, -160], [-22, -168], [22, -176], [-6, -182], [6, -150],
+];
+export function createBelow({ quality, sun: SUN, rayTint = '#bfeeff', seabed: withSeabed = true, bubbles: cols = HOME_COLUMNS, R = rng(3) }) {
   const group = new THREE.Group();
   const fogColor = new THREE.Color('#1a6a8a');
 
@@ -114,7 +121,7 @@ export function createBelow({ quality, R = rng(3) }) {
   const rays = new THREE.Group();
   const rayMat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    uniforms: { uTime: { value: 0 }, uI: { value: 1 }, uTint: { value: new THREE.Color('#bfeeff') } },
+    uniforms: { uTime: { value: 0 }, uI: { value: 1 }, uTint: { value: new THREE.Color(rayTint) } },
     vertexShader: /* glsl */`varying vec2 vUv; varying float vD; varying float vSeed; attribute float aSeed;
       void main(){ vUv = uv; vSeed = aSeed; vec4 mv = modelViewMatrix * vec4(position,1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: /* glsl */`${GLSL_NOISE}
@@ -177,11 +184,7 @@ export function createBelow({ quality, R = rng(3) }) {
   group.add(snow);
 
   // ---------- Bubble columns ----------
-  const bubN = quality.small ? 500 : 1500;
-  const cols = [
-    [-4.5, -2], [3.8, -6], [-7, -12], [6, -16], [-12, -26], [12, -34], [-9, -48], [14, -58], [-14, -70],
-    [10, -84], [-16, -98], [16, -110], [-18, -124], [18, -136], [-10, -150], [12, -160], [-22, -168], [22, -176], [-6, -182], [6, -150],
-  ];
+  const bubN = cols.length ? (quality.small ? 500 : 1500) : 0;
   const bp = new Float32Array(bubN * 3), bm = new Float32Array(bubN * 4);
   for (let i = 0; i < bubN; i++) {
     const c = cols[i % cols.length];
@@ -217,8 +220,8 @@ export function createBelow({ quality, R = rng(3) }) {
   group.add(bubbles);
 
   // ---------- Seabed + reef shelf ----------
-  const seabed = makeSeabed(quality, R);
-  group.add(seabed.group);
+  const seabed = withSeabed ? makeSeabed(quality, R) : null;
+  if (seabed) group.add(seabed.group);
 
   // ---------- Lights for this half ----------
   const sun = new THREE.DirectionalLight('#d8f4ff', 1.6);

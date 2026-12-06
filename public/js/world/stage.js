@@ -1,9 +1,9 @@
 import { THREE, EffectComposer, Pass, FullScreenQuad, UnrealBloomPass, ShaderPass, OutputPass, BokehPass, Sky, smooth, clamp01, lerp } from './lib.js';
-import { sampleCamera } from './camera-path.js';
-import { createAbove, SUN } from './sky-ocean.js';
+import { createAbove } from './sky-ocean.js';
 import { createBelow } from './underwater.js';
-import { createCreatures, MODEL_ORDER } from './creatures.js';
+import { createCreatures } from './creatures.js';
 import { loadGLB } from './assets.js';
+import { resolveEnvironment, sunVector } from './environments.js';
 
 /**
  * Renderer, composer, render loop and quality tiers.
@@ -15,28 +15,22 @@ import { loadGLB } from './assets.js';
  * Everywhere else only one render runs.
  */
 
-// Underwater look by camera depth (y): fog colour/density, rays, snow, surface glow, dome lift, exposure.
-// Darker as the camera goes deeper; the finale (p > 0.72) lifts back to turquoise.
-const DEPTH = [
-  [0, '#1a6a8a', 0.018, 1.2, 0.5, 1.05, 1.15, 0.95],
-  [-15, '#0b2a3d', 0.024, 1.25, 1.0, 0.9, 1.0, 0.95],
-  [-35, '#040c14', 0.03, 0.4, 1.0, 0.7, 0.8, 0.92],
-];
-const FINALE = ['#1f7fa0', 0.019, 1.5, 0.7, 0.72, 1.1, 0.95];
-const ABOVE_EXPOSURE = 0.46;
+// Underwater look by camera depth (y), from the environment's depth table:
+// fog colour/density, rays, snow, surface glow, dome lift, exposure.
 const _c1 = new THREE.Color(), _c2 = new THREE.Color();
-function lookFor(y, p) {
+function lookFor(depth, y) {
   let i = 0;
-  while (i < DEPTH.length - 2 && y < DEPTH[i + 1][0]) i++;
-  const A = DEPTH[i], B = DEPTH[i + 1];
+  while (i < depth.length - 2 && y < depth[i + 1][0]) i++;
+  const A = depth[i], B = depth[i + 1];
   const t = clamp01((y - A[0]) / (B[0] - A[0]));
-  const L = { fog: _c1.set(A[1]).lerp(_c2.set(B[1]), t).clone(), density: lerp(A[2], B[2], t), rays: lerp(A[3], B[3], t), snow: lerp(A[4], B[4], t), glow: lerp(A[5], B[5], t), lift: lerp(A[6], B[6], t), exposure: lerp(A[7], B[7], t) };
-  const f = smooth(0.72, 0.86, p);
-  if (f > 0) {
-    L.fog.lerp(_c2.set(FINALE[0]), f);
-    L.density = lerp(L.density, FINALE[1], f); L.rays = lerp(L.rays, FINALE[2], f); L.snow = lerp(L.snow, FINALE[3], f);
-    L.glow = lerp(L.glow, FINALE[4], f); L.lift = lerp(L.lift, FINALE[5], f); L.exposure = lerp(L.exposure, FINALE[6], f);
-  }
+  return { fog: _c1.set(A[1]).lerp(_c2.set(B[1]), t).clone(), density: lerp(A[2], B[2], t), rays: lerp(A[3], B[3], t), snow: lerp(A[4], B[4], t), glow: lerp(A[5], B[5], t), lift: lerp(A[6], B[6], t), exposure: lerp(A[7], B[7], t) };
+}
+/** blend a look toward another row ([colour, density, rays, snow, glow, lift, exposure]) by f — pages use it for finales */
+export function blendLook(L, row, f) {
+  if (f <= 0) return L;
+  L.fog.lerp(_c2.set(row[0]), f);
+  L.density = lerp(L.density, row[1], f); L.rays = lerp(L.rays, row[2], f); L.snow = lerp(L.snow, row[3], f);
+  L.glow = lerp(L.glow, row[4], f); L.lift = lerp(L.lift, row[5], f); L.exposure = lerp(L.exposure, row[6], f);
   return L;
 }
 
@@ -125,7 +119,19 @@ const GradeShader = {
     }`,
 };
 
-export function createStage(canvas, { small, onFirstFrame }) {
+/**
+ * createStage(canvas, {
+ *   small, path,                 // camera path from createPath()
+ *   env,                         // preset name or { preset, ...overrides }
+ *   cast, load,                  // creatures (see creatures.js) and the GLB load order
+ *   above, below,                // props for sky-ocean / underwater (boat, fluke, birds, seabed, bubbles)
+ *   look(p, L, under),           // per-frame hook to adjust the look (finales, tints, scatter)
+ *   timeScale, minTier,          // reduced motion → 0.6; saveData → tier 3 from the start
+ *   onFirstFrame })
+ */
+export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [], load = [], above: aboveOpts = {}, below: belowOpts = {}, look: lookHook, timeScale = 1, minTier = 0, onFirstFrame }) {
+  const env = resolveEnvironment(envIn);
+  const SUN = sunVector(env.sun);
   const quality = { small, tier: 0 };
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: 'high-performance', stencil: false });
   const maxDpr = small ? 1.25 : 1.75;
@@ -138,9 +144,9 @@ export function createStage(canvas, { small, onFirstFrame }) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 20000);
 
-  const above = createAbove({ quality });
-  const below = createBelow({ quality });
-  const creatures = createCreatures({ quality });
+  const above = createAbove({ quality, env, sun: SUN, ...aboveOpts });
+  const below = createBelow({ quality, sun: SUN, rayTint: env.rayTint, ...belowOpts });
+  const creatures = createCreatures({ quality, cast, timeScale });
   const both = new THREE.Group();
   both.add(above.boat, above.fluke, creatures.group);
   // Lights live outside the above/below groups so the occlusion pass can keep them.
@@ -151,7 +157,7 @@ export function createStage(canvas, { small, onFirstFrame }) {
 
   const fog = new THREE.FogExp2('#1a6a8a', 0.02);
   // above water: warm haze toward the horizon, clear air near the camera
-  const fogAbove = new THREE.FogExp2(new THREE.Color().setRGB(1.05, 0.78, 0.6), 0.0022);
+  const fogAbove = new THREE.FogExp2(new THREE.Color().setRGB(...env.fogAbove.rgb), env.fogAbove.density);
 
   // Environment maps: the dawn sky above, a blue gradient below.
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -222,21 +228,27 @@ export function createStage(canvas, { small, onFirstFrame }) {
     if (acc < 2) return;
     const ms = (acc / frames) * 1000;
     acc = 0; frames = 0;
-    if (ms > 20 && quality.tier < 3) {
+    if (ms > 20 && quality.tier < 3) { setTier(quality.tier + 1); settle = 2; }
+  }
+  // order: depth of field → bloom → particles → pixel ratio
+  function setTier(n) {
+    while (quality.tier < n) {
       quality.tier++;
-      // order: depth of field → bloom → particles → pixel ratio
       if (quality.tier === 1) bokeh.enabled = false;
       if (quality.tier === 2) { bloom.enabled = false; below.halfParticles(); }
       if (quality.tier === 3) { dpr = 1; renderer.setPixelRatio(1); W = 0; resize(); }
-      settle = 2;
     }
   }
+  quality.setTier = setTier;
+  setTier(minTier);
 
-  // ---------- Loading: cast in order dolphin → humpback → sperm → whale → blue;
-  //            the boat streams alongside from the start (it's in the opening frame) ----------
+  // ---------- Loading: the cast one model at a time in the page's order;
+  //            the boat (if the page has one) streams alongside from the start ----------
   let boatReady = false;
-  const castP = MODEL_ORDER.reduce((chain, kind) => chain.then(() => creatures.load(kind)), Promise.resolve());
-  const boatP = loadGLB('/models/jetliner.glb').then((g) => { above.setBoat(g); boatReady = true; }).catch((e) => console.warn('[world] boat failed', e));
+  const castP = load.reduce((chain, kind) => chain.then(() => creatures.load(kind)), Promise.resolve());
+  const boatP = above.boat.visible
+    ? loadGLB('/models/jetliner.glb').then((g) => { above.setBoat(g); boatReady = true; }).catch((e) => console.warn('[world] boat failed', e))
+    : Promise.resolve();
   const allLoaded = Promise.all([boatP, castP]);
 
   // ---------- Occlusion pass: animals in FRONT of a glass card are redrawn on a
@@ -294,7 +306,7 @@ export function createStage(canvas, { small, onFirstFrame }) {
   function render(p, dt, time) {
     pointer.sx += (pointer.x - pointer.sx) * 0.05;
     pointer.sy += (pointer.y - pointer.sy) * 0.05;
-    const roll = sampleCamera(p, camPos, camLook);
+    const roll = path.sample(p, camPos, camLook);
     const right = camLook.clone().sub(camPos).cross(camera.up).normalize();
     // mouse parallax: ±0.5 units toward the pointer, smoothed
     camPos.addScaledVector(right, pointer.sx * 0.5).y += pointer.sy * 0.5 * (Math.abs(camPos.y) > 1 ? 1 : 0.15);
@@ -305,14 +317,16 @@ export function createStage(canvas, { small, onFirstFrame }) {
 
     const y = camera.position.y;
     st.mode = y > 0.5 ? 'above' : y < -0.5 ? 'below' : 'split';
-    const lk = lookFor(Math.min(0, camera.position.y), p);
+    const under = st.mode === 'above' ? 0 : 1;
+    const lk = lookFor(env.depth, Math.min(0, camera.position.y));
+    lk.rayTint = env.rayTint; lk.scatter = under ? 0.05 : 0; lk.scatterCol = _c1.set(env.scatter);
+    if (lookHook) lookHook(p, lk, under);
     fog.color.copy(lk.fog);
     fog.density = lk.density;
     below.setLook(lk);
-    below.rayMat.uniforms.uTint.value.set(p > 0.74 ? '#8ff5ee' : '#bfeeff');
-    const under = st.mode === 'above' ? 0 : 1;
+    below.rayMat.uniforms.uTint.value.set(lk.rayTint);
     // Sky.js radiance is physical: above water wants ~0.45 (three's own ocean demo runs 0.5)
-    renderer.toneMappingExposure = st.mode === 'below' ? lk.exposure : ABOVE_EXPOSURE;
+    renderer.toneMappingExposure = st.mode === 'below' ? lk.exposure : env.aboveExposure;
     bloom.strength = (st.mode === 'below' ? 0.5 : 0.35) * (quality.tier >= 1 ? 0.7 : 1);
     bloom.threshold = st.mode === 'below' ? 0.85 : 2.2;
     bloom.radius = st.mode === 'below' ? 0.6 : 0.35;
@@ -325,9 +339,8 @@ export function createStage(canvas, { small, onFirstFrame }) {
     const g = grade.uniforms;
     g.uTime.value = time;
     g.uUnder.value = under;
-    g.uScatter.value = under ? 0.05 + 0.1 * smooth(0.8, 1, p) : 0;
-    // the light from the surface warms to amber on the final hold
-    g.uScatterCol.value.set('#9fe6ff').lerp(_c2.set('#ffc98a'), smooth(0.9, 1, p));
+    g.uScatter.value = lk.scatter;
+    g.uScatterCol.value.copy(lk.scatterCol);
     g.uVig.value = under ? 0.6 : 0.4;
 
     composer.render(dt);

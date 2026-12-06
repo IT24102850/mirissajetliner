@@ -21,7 +21,7 @@ const MODELS = {
   // whale.glb, darkened to a Bryde's grey-brown; its facets are welded into smooth normals on load.
   bryde: { url: '/models/whale.glb', rate: 0.6, fallback: 'bryde', tint: '#5b5650', smooth: true },
 };
-export const MODEL_ORDER = ['dolphin', 'humpback', 'sperm', 'bryde', 'blue'];
+export const SPECIES = Object.keys(MODELS);
 
 const UP = new THREE.Vector3(0, 1, 0);
 const _v = new THREE.Vector3(), _t = new THREE.Vector3(), _t2 = new THREE.Vector3(), _s = new THREE.Vector3();
@@ -189,48 +189,18 @@ class Pod {
 }
 
 // ---------------------------------------------------------------------------
-export function createCreatures({ quality }) {
+/**
+ * cast: an array of entries, built in order (pods draw from one seeded PRNG):
+ *   { kind, length, path, speed, vis: [p0, p1], cue?: { from, to, at }, bank?, u0? }   → a single animal
+ *   { pod: n, path, speed, vis, cue?, spread?, lift?, u0? }                           → a dolphin pod (halved on phones)
+ * timeScale slows every clock (reduced motion runs at 0.6).
+ */
+export function createCreatures({ quality, cast = [], timeScale = 1 }) {
   const group = new THREE.Group();
   const R = rng(21);
   const small = quality.small;
   const pod = (n) => Math.max(3, Math.round(n * (small ? 0.5 : 1)));
-
-  const actors = [
-    // ---- Shallows (y 0…−12, z 0…−40): spinner pod streaking L→R just under the surface, blue whale deep behind
-    new Pod({ path: [[-46, -5, -22], [0, -4, -27], [46, -5.5, -22], [62, -9, -42], [32, -11, -62], [-32, -11, -62], [-62, -9, -42]],
-      speed: 7.5, vis: [0.13, 0.4], cue: { from: 0.15, to: 0.36, at: [-18, -4.5, -25] }, spread: 3.6 }, pod(12), group, R),
-    new Actor({ kind: 'blue', length: 24, path: [[-80, -20, -75], [0, -22, -82], [80, -20, -75], [60, -25, -140], [-60, -25, -140]],
-      speed: 2.2, vis: [0.2, 0.4], cue: { from: 0.22, to: 0.36, at: [-30, -21, -78] } }, group),
-
-    // ---- Mid-depth (y −12…−28, z −40…−90): blue whale close and huge, a second passing overhead at 55 %,
-    //      sperm + Bryde's mid-ground, small dolphin groups in the shafts
-    new Actor({ kind: 'blue', length: 24, path: [[60, -17, -72], [0, -18, -76], [-60, -17, -72], [-70, -22, -135], [70, -22, -135]],
-      speed: 3.2, vis: [0.33, 0.5], cue: { from: 0.35, to: 0.48, at: [26, -17.5, -74] } }, group),
-    new Actor({ kind: 'blue', length: 24, path: [[-60, -13, -84], [0, -12.5, -88], [60, -13, -84], [60, -9, -150], [-60, -9, -150]],
-      speed: 2.8, vis: [0.47, 0.63], cue: { from: 0.49, to: 0.6, at: [-20, -12.8, -86] } }, group),
-    new Actor({ kind: 'sperm', length: 13, path: [[-55, -24, -92], [0, -25, -97], [55, -24, -92], [40, -30, -150], [-40, -30, -150]],
-      speed: 1.9, vis: [0.35, 0.62], cue: { from: 0.36, to: 0.58, at: [-20, -24.5, -95] } }, group),
-    new Actor({ kind: 'bryde', length: 12, path: [[52, -12, -86], [0, -11, -91], [-52, -12, -86], [-40, -14, -140], [40, -14, -140]],
-      speed: 2.6, vis: [0.35, 0.6], cue: { from: 0.36, to: 0.58, at: [18, -11.5, -89] } }, group),
-    new Pod({ path: [[-22, -15, -58], [-6, -13, -64], [10, -16, -60], [24, -14, -70], [8, -17, -80], [-14, -15, -76]],
-      speed: 6, vis: [0.33, 0.6], cue: { from: 0.35, to: 0.58, at: [-6, -13, -64] }, spread: 2.2, lift: 2 }, pod(5), group, R),
-
-    // ---- Deep (y −28…−42, z −90…−140): humpback in the haze, two formations at different depths
-    new Actor({ kind: 'humpback', length: 14, path: [[-56, -33, -128], [0, -31, -133], [56, -33, -128], [56, -38, -185], [-56, -38, -185]],
-      speed: 2.4, vis: [0.56, 0.76], cue: { from: 0.59, to: 0.74, at: [-20, -32, -131] } }, group),
-    new Pod({ path: [[-38, -30, -110], [0, -28, -115], [38, -30, -110], [32, -33, -150], [-32, -33, -150]],
-      speed: 7, vis: [0.56, 0.76], cue: { from: 0.59, to: 0.74, at: [-18, -29, -113] }, spread: 2.6 }, pod(5), group, R),
-    new Pod({ path: [[42, -38, -120], [0, -39, -125], [-42, -38, -120], [-32, -40, -160], [32, -40, -160]],
-      speed: 6.5, vis: [0.56, 0.76], cue: { from: 0.59, to: 0.74, at: [20, -38.5, -123] }, spread: 2.4 }, pod(4), group, R),
-
-    // ---- Reef & finale (z −140…−180): a gathering of dolphins, blue whale gliding overhead near the light
-    new Pod({ path: [[-30, -26, -145], [0, -24, -150], [30, -26, -145], [20, -30, -175], [-20, -30, -175]],
-      speed: 6, vis: [0.72, 0.95], cue: { from: 0.74, to: 0.9, at: [-14, -25, -148] }, spread: 2.4 }, pod(6), group, R),
-    new Pod({ path: Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * Math.PI * 2; return [12 + Math.cos(a) * 6, -18 + Math.sin(a * 2) * 2.2, -170 + Math.sin(a) * 6]; }),
-      speed: 5.5, vis: [0.8, 1.01], spread: 1.4, lift: 1.6 }, pod(6), group, R),
-    new Actor({ kind: 'blue', length: 24, path: [[-62, -4, -172], [0, -3.5, -177], [62, -4, -172], [62, -2, -235], [-62, -2, -235]],
-      speed: 2.6, vis: [0.82, 1.01], cue: { from: 0.85, to: 1.01, at: [-26, -3.8, -175] } }, group),
-  ];
+  const actors = cast.map((d) => (d.pod ? new Pod(d, pod(d.pod), group, R) : new Actor(d, group)));
 
   // GLBs drop into every body of their kind as they arrive.
   const bodiesByKind = {};
@@ -292,6 +262,7 @@ export function createCreatures({ quality }) {
 
   const frustum = new THREE.Frustum(), m4 = new THREE.Matrix4();
   function update(dt, time, p, camera) {
+    dt *= timeScale; time *= timeScale;
     setSeaTime(time);
     m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     frustum.setFromProjectionMatrix(m4);

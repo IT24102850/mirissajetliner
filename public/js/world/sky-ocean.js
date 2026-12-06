@@ -2,26 +2,25 @@ import { THREE, Sky, Water, GLSL_NOISE, mergeGeometries, smooth, clamp01, lerp, 
 import { buildDeckSeats } from '../deck-seats.js';
 
 /**
- * Scene 1: dawn sky, cloud banks, the Water.js ocean, the Jetliner under way
- * with its wake, a few seabirds, and the fluke-up dive that breaks the surface
- * at p 0.20–0.28 (scroll-scrubbed, so it reverses cleanly).
+ * Above the surface: sky, cloud banks, the Water.js ocean, the Jetliner under
+ * way with its wake, a few seabirds, and an optional fluke-up dive scrubbed by
+ * scroll (so it reverses cleanly). Look comes from the environment preset;
+ * the props are per page:
+ *   boat:  { at: [x, z], heading } | false
+ *   fluke: { from, span, at: [x, z] } | false   (progress window of the dive)
+ *   birds: count (desktop; halved-ish on phones)
  */
-export const SUN = (() => {
-  const elev = 2.6, azim = 152; // low, right of frame
-  return new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - elev), THREE.MathUtils.degToRad(azim));
-})();
-
-export function createAbove({ quality }) {
+export function createAbove({ quality, env, sun: SUN, boat: boatOpt = { at: [11, -14], heading: 0.12 }, fluke: flukeOpt = false, birds: birdCount = 7 }) {
   const group = new THREE.Group();
 
   // ---------- Sky ----------
   const sky = new Sky();
   sky.scale.setScalar(10000);
   const su = sky.material.uniforms;
-  su.turbidity.value = 11;
-  su.rayleigh.value = 0.85;
-  su.mieCoefficient.value = 0.007;
-  su.mieDirectionalG.value = 0.88;
+  su.turbidity.value = env.sky.turbidity;
+  su.rayleigh.value = env.sky.rayleigh;
+  su.mieCoefficient.value = env.sky.mie;
+  su.mieDirectionalG.value = env.sky.mieG;
   su.sunPosition.value.copy(SUN);
   group.add(sky);
 
@@ -55,6 +54,7 @@ export function createAbove({ quality }) {
     }),
   );
   clouds.renderOrder = -1;
+  clouds.visible = !!env.clouds;
   group.add(clouds);
 
   // ---------- Ocean ----------
@@ -64,9 +64,9 @@ export function createAbove({ quality }) {
     textureHeight: quality.small ? 256 : 512,
     waterNormals: normals,
     sunDirection: SUN.clone(),
-    sunColor: 0xffd59a,
-    waterColor: 0x0a2a36,
-    distortionScale: 3.2,
+    sunColor: env.water.sunColor,
+    waterColor: env.water.color,
+    distortionScale: env.water.distortion,
     fog: true,
   });
   water.rotation.x = -Math.PI / 2;
@@ -74,14 +74,14 @@ export function createAbove({ quality }) {
   group.add(water);
 
   // ---------- Lights for this half ----------
-  const sun = new THREE.DirectionalLight('#ffd2a0', 4.5);
+  const sun = new THREE.DirectionalLight(...env.lights.sun);
   sun.position.copy(SUN).multiplyScalar(100);
-  const hemi = new THREE.HemisphereLight('#a9bed2', '#0a2a36', 2.2);
+  const hemi = new THREE.HemisphereLight(...env.lights.hemi);
 
   // ---------- The Jetliner + wake ----------
   const boat = new THREE.Group();
-  boat.position.set(11, 0, -14);
-  boat.rotation.y = 0.12; // a touch of quartering so the wake reads
+  boat.visible = !!boatOpt;
+  if (boatOpt) { boat.position.set(boatOpt.at[0], 0, boatOpt.at[1]); boat.rotation.y = boatOpt.heading ?? 0; }
   const hull = { bowX: -7.5, sternX: 7.5, beam: 2.4 };
   const wake = makeWake(hull);
   boat.add(wake);
@@ -108,7 +108,7 @@ export function createAbove({ quality }) {
   }
 
   // ---------- Seabirds ----------
-  const birds = makeBirds(quality.small ? 4 : 7);
+  const birds = makeBirds(quality.small ? Math.max(2, Math.round(birdCount * 0.57)) : birdCount);   // 7 → 4 on phones
   group.add(birds.group);
   // keep the birds out of the mirror pass — reflected, they read as debris
   const mirror = water.onBeforeRender;
@@ -116,8 +116,10 @@ export function createAbove({ quality }) {
 
   // ---------- Fluke-up dive + splash ----------
   const fluke = makeFluke();
-  const splash = makeSplash(quality.small ? 160 : 320);
-  group.add(splash.points);
+  const fAt = flukeOpt ? flukeOpt.at : [-3, -8];
+  const splash = makeSplash(quality.small ? 160 : 320, fAt);
+  splash.points.visible = false;
+  if (flukeOpt) group.add(splash.points);
 
   const tmp = new THREE.Vector3();
   function update(time, dt, p) {
@@ -129,12 +131,13 @@ export function createAbove({ quality }) {
     boat.rotation.z = Math.sin(time * 0.8 + 0.4) * 0.018;
     boat.rotation.x = Math.sin(time * 1.1) * 0.025;
     birds.update(time);
-    // Fluke-up dive: breaks the surface ahead at ~15 %, gone by ~21 %
-    const u = clamp01((p - 0.11) / 0.1);
+    if (!flukeOpt) return;
+    // Fluke-up dive, scrubbed across its progress window
+    const u = clamp01((p - flukeOpt.from) / flukeOpt.span);
     fluke.visible = u > 0 && u < 1;
     if (fluke.visible) {
       const rise = smooth(0, 0.42, u), sink = smooth(0.55, 1, u);
-      fluke.position.set(-3, lerp(-4.6, 0.55, rise) - sink * 7.5, -8);
+      fluke.position.set(fAt[0], lerp(-4.6, 0.55, rise) - sink * 7.5, fAt[1]);
       fluke.rotation.set(-lerp(1.15, 0.05, rise) + sink * 0.25, 0.5, 0);
       fluke.updateMatrixWorld();
     }
@@ -251,15 +254,15 @@ function makeFluke() {
   return m;
 }
 
-function makeSplash(count) {
+function makeSplash(count, [sx, sz]) {
   const R = rng(11);
   const base = new Float32Array(count * 3), vel = new Float32Array(count * 3), meta = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
     const drip = i % 5 === 0;
     const late = i % 3 === 0;
-    base[i * 3] = -3 + (R() - 0.5) * (drip ? 4.4 : 3.2);
+    base[i * 3] = sx + (R() - 0.5) * (drip ? 4.4 : 3.2);
     base[i * 3 + 1] = drip ? 1.2 + R() * 1.6 : 0.05;
-    base[i * 3 + 2] = -8 + (R() - 0.5) * 1.4;
+    base[i * 3 + 2] = sz + (R() - 0.5) * 1.4;
     const out = (R() - 0.5) * 2;
     vel[i * 3] = drip ? 0 : out * 3.2;
     vel[i * 3 + 1] = drip ? -0.5 : 3 + R() * 6.5;

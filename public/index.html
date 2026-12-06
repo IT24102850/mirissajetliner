@@ -26,7 +26,8 @@
       var gl = false;
       try { var c = document.createElement('canvas'); gl = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) {}
       var force = q.get('static');
-      var stat = force === '1' || (force !== '0' && !gl);
+      var pref = null; try { pref = localStorage.getItem('mj-view'); } catch (e) {}
+      var stat = force === '1' || (force !== '0' && (!gl || pref === 'simple'));
       if (reduce) d.classList.add('motion-calm');
       d.classList.add(stat ? 'mode-static' : 'mode-world');
       if (q.has('poster')) d.classList.add('mode-poster');
@@ -84,9 +85,10 @@
   <script type="importmap">{"imports":{"three":"/vendor/three@0.160.0/build/three.module.min.js","three/addons/":"/vendor/three@0.160.0/addons/"}}</script>
   <link rel="modulepreload" href="/vendor/three@0.160.0/build/three.module.min.js">
   <link rel="modulepreload" href="/js/world/lib.js">
-  <link rel="modulepreload" href="/js/world/stage.js">
+  <link rel="modulepreload" href="/js/world/kit.js">
+  <link rel="modulepreload" href="/js/world/pages/home.js">
 </head>
-<body>
+<body data-world="home">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -126,7 +128,7 @@
   </defs>
 </svg>
 
-<a class="skip-link" href="#crossing">Skip to the voyage details</a>
+<a class="skip-link" href="#crossing" data-skip-scene="crossing">Skip to the voyage details</a>
 <div class="load-bar" id="loadBar" aria-hidden="true"><span></span></div>
 
 <!-- ============ FIXED NAV (always on top of the world) ============ -->
@@ -363,6 +365,6 @@
 <script src="/vendor/gsap@3.12.5/gsap.min.js" defer></script>
 <script src="/vendor/gsap@3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="/vendor/lenis@1.1.13/lenis.min.js" defer></script>
-<script type="module" src="/js/world/main.js"></script>
+<script type="module" src="/js/site.js"></script>
 </body>
 </html>
