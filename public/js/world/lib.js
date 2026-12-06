@@ -1,19 +1,18 @@
 // One place for every third-party import, so the version is pinned once.
-const T = 'https://esm.sh/three@0.160.0';
-export * as THREE from 'https://esm.sh/three@0.160.0';
-export { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
-export * as SkeletonUtils from 'https://esm.sh/three@0.160.0/examples/jsm/utils/SkeletonUtils.js';
-export { mergeGeometries, mergeVertices } from 'https://esm.sh/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js';
-export { Sky } from 'https://esm.sh/three@0.160.0/examples/jsm/objects/Sky.js';
-export { Water } from 'https://esm.sh/three@0.160.0/examples/jsm/objects/Water.js';
-export { EffectComposer } from 'https://esm.sh/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js';
-export { Pass, FullScreenQuad } from 'https://esm.sh/three@0.160.0/examples/jsm/postprocessing/Pass.js';
-export { UnrealBloomPass } from 'https://esm.sh/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js';
-export { ShaderPass } from 'https://esm.sh/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js';
-export { OutputPass } from 'https://esm.sh/three@0.160.0/examples/jsm/postprocessing/OutputPass.js';
-export { BokehPass } from 'https://esm.sh/three@0.160.0/examples/jsm/postprocessing/BokehPass.js';
-export { CSS3DRenderer, CSS3DObject } from 'https://esm.sh/three@0.160.0/examples/jsm/renderers/CSS3DRenderer.js';
-export const THREE_URL = T;
+const T = 'three';
+export * as THREE from 'three';
+export { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+export * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+export { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+export { Sky } from 'three/addons/objects/Sky.js';
+export { Water } from 'three/addons/objects/Water.js';
+export { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+export { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+export { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+export { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+export { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+export { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+export { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 
 // Shared GLSL --------------------------------------------------------------
 // Tileable water caustic (after Dave_Hoskins / joltz0r). uv tiles every 1.0.

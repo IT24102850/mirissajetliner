@@ -1,4 +1,4 @@
-import * as THREE from 'https://esm.sh/three@0.160.0';
+import * as THREE from 'three';
 
 /**
  * Procedural cetaceans and the whale shark for the landing-page voyage.
