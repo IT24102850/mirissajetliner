@@ -12,9 +12,15 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://mirissajetliner.com/book-now" />
   <meta property="og:image" content="https://mirissajetliner.com/images/whale303.jpg" />
+  <!-- Booking widget: open the connections early and wake the backend
+       first thing, so its cold start overlaps the page load. -->
+  <link rel="preconnect" href="https://se-3090-se-002.vercel.app" />
+  <link rel="preconnect" href="https://sme-backend-lxsp.onrender.com" crossorigin />
+  <script src="/js/warm-booking.js" async></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/ocean-cinema.css" />
   <style>
     /* ===== RESET & VARIABLES (mirror index) ===== */
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -264,7 +270,12 @@
     .booking-section {
       margin-top: 20px;
     }
-    .booking-widget { max-width: 680px; margin: 0 auto; }
+    .booking-widget { max-width: 680px; margin: 0 auto; position: relative; }
+    /* Sits over the (transparent, still empty) iframe until the widget
+       reports in, so the box never reads as blank. */
+    .booking-widget .booking-loading { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
+    .booking-widget .booking-loading.is-static { position: static; padding: 0 0 14px; }
+    .booking-widget .booking-loading[hidden] { display: none; }
     .booking-alt { margin-top: 18px; text-align: center; font-size: 13px; color: var(--mist); }
     .booking-alt a { color: var(--dawn-soft); text-decoration: underline; text-underline-offset: 3px; }
 
@@ -594,6 +605,11 @@
 </style>
 </head>
 <body>
+<canvas id="oceanCanvas" aria-hidden="true"></canvas>
+<div class="cinema-vignette" aria-hidden="true"></div>
+<div class="cinema-grain" aria-hidden="true"></div>
+<div class="letterbox letterbox--top" aria-hidden="true"></div>
+<div class="letterbox letterbox--bottom" aria-hidden="true"></div>
 
 <!-- Background overlay -->
 <div class="body-overlay"></div>
@@ -629,7 +645,7 @@
 
   <!-- Pricing: shared boat -->
   <div class="section-head">
-    <div class="eyebrow">Shared Boat · Daily 06:30 &amp; 10:00</div>
+    <div class="eyebrow">Shared Boat · Daily 06:30 Departure (Boarding 06:00–06:30)</div>
     <h2>Whale Watching Tickets</h2>
     <p>Seats on our 120-passenger upper-deck vessel from Mirissa Harbour. Breakfast, Wi-Fi, life jackets and insurance included.</p>
   </div>
@@ -794,12 +810,53 @@
 
     <div class="booking-pane" id="paneShared" role="tabpanel" aria-labelledby="tabShared">
     <div class="booking-widget" id="unifyWidget">
+      <p class="booking-loading" id="unifyLoading" role="status">Loading booking form…</p>
       <div data-unify-booking="f15bae97-fa7e-42f5-95b7-b624db319ad2"
            data-service="Whale Watching"
            data-accent="#1b7a8c"
            data-theme="dark"
+           data-timezone="Asia/Colombo"
            data-whatsapp="94777728439"
-           data-min-height="820"><p class="booking-loading">Loading booking form…</p></div>
+           data-min-height="820"></div>
+      <script>
+        /* Load the form now, not when it scrolls into view. embed.js mounts
+           at DOMContentLoaded with loading="lazy" on the iframe; this page
+           exists for the form, so mount as soon as embed.js arrives and lift
+           the lazy flag. mount() is idempotent. */
+        window.__unifyEager = function () {
+          if (window.UnifyBooking) window.UnifyBooking.mount();
+          var frame = document.querySelector('#unifyWidget iframe');
+          if (frame) frame.setAttribute('loading', 'eager');
+        };
+        /* The widget posts its height every time it resizes. Its first post
+           is its own small "Loading…" card (the app has painted, but the
+           backend hasn't answered yet); once the tours arrive it grows to
+           the full form. So: hide this overlay on the first post, and if the
+           form isn't up after 6 s the backend is waking from sleep, so say
+           so above the widget's spinner. */
+        (function () {
+          var note = document.getElementById('unifyLoading');
+          var ready = false;
+          var slow = setTimeout(function () {
+            if (ready) return;
+            note.textContent = 'Waking up the booking system. The first load can take up to a minute…';
+            note.classList.add('is-static');
+            note.hidden = false;
+          }, 6000);
+          window.addEventListener('message', function onMsg(e) {
+            if (e.origin !== 'https://se-3090-se-002.vercel.app') return;
+            var d = e.data || {};
+            if (d.source !== 'unify-booking') return;
+            if (!note.classList.contains('is-static')) note.hidden = true;
+            if (d.type === 'unify-booking:height' && d.height >= 300) {
+              ready = true;
+              clearTimeout(slow);
+              note.hidden = true;
+              window.removeEventListener('message', onMsg);
+            }
+          });
+        })();
+      </script>
       <script>
         /* "Book Now" links elsewhere on the site add ?activity=<tour>. Open the
            Unify form on that tour (names as they are in Unify). Runs before
@@ -816,6 +873,7 @@
         })();
       </script>
       <script src="https://se-3090-se-002.vercel.app/embed.js" async
+              onload="window.__unifyEager()"
               onerror="window.__unifyFailed = true; if (window.__unifyFallback) window.__unifyFallback();"></script>
     </div>
 
@@ -842,9 +900,7 @@
 
       <label for="tourTime">Time Slot</label>
       <select id="tourTime" required>
-        <option value="" disabled selected>Select a time</option>
-        <option value="06:30">06:30 AM – Dawn Departure</option>
-        <option value="10:00">10:00 AM – Morning Cruise</option>
+        <option value="06:30" selected>06:30 AM – Morning Departure (Boarding 06:00–06:30)</option>
       </select>
 
       <label for="adultCount">Adult Tickets (11+)</label>
@@ -1330,6 +1386,21 @@
     } catch (e) {}
   })();
 </script>
+<!-- Cinema Film HUD Dock -->
+<div class="cinema-dock" id="cinemaDock" role="region" aria-label="Cinematic tour controls">
+  <button type="button" class="cinema-dock__btn" id="cinemaPlayBtn">
+    <span class="cinema-icon">▶</span><span>Play Film</span>
+  </button>
+  <div class="cinema-dock__meta">
+    <div class="cinema-dock__telemetry">
+      <span id="cinemaDepthLabel">DEPTH 004m</span>
+      <span id="cinemaTimeLabel">06:00 HRS</span>
+    </div>
+    <div class="cinema-dock__bar"><div class="cinema-dock__fill" id="cinemaProgressFill"></div></div>
+  </div>
+  <button type="button" class="cinema-dock__speed" id="cinemaSpeedBtn" title="Playback speed">1×</button>
+</div>
 <script src="/js/prices.js" defer></script>
+<script type="module" src="/js/ocean-cinema.js"></script>
 </body>
 </html>

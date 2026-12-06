@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <title>Mirissa Jetliner — Premium Whale Watching</title>
+  <link rel="stylesheet" href="/css/voyage.css">
   <style>
     /* ===== RESET & VARIABLES ===== */
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -42,6 +43,64 @@
       color: var(--ink);
       line-height: 1.6;
       overflow-x: hidden;
+    }
+
+    /* ===== 3D OCEAN STAGE & CINEMA OVERLAYS ===== */
+    #oceanCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 85% 75% at 55% 45%, transparent 45%, rgba(3, 13, 19, 0.72) 100%),
+        linear-gradient(180deg, rgba(3, 13, 19, 0.35) 0%, transparent 18%, transparent 82%, rgba(3, 13, 19, 0.75) 100%);
+    }
+    .cinema-grain {
+      position: fixed;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: radial-gradient(rgba(244, 250, 248, 0.8) 1px, transparent 0);
+      background-size: 24px 24px;
+      animation: grainShift 8s steps(6) infinite;
+    }
+    @keyframes grainShift {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-1%, 1%); }
+      50% { transform: translate(1%, -1%); }
+      75% { transform: translate(-0.5%, -0.5%); }
+    }
+    .letterbox {
+      position: fixed;
+      left: 0; right: 0;
+      height: 0;
+      background: #02080c;
+      z-index: 950;
+      pointer-events: none;
+      transition: height .65s cubic-bezier(.22, 1, .36, 1);
+    }
+    .letterbox--top { top: 0; border-bottom: 1px solid rgba(243, 163, 92, 0.14); }
+    .letterbox--bottom { bottom: 0; border-top: 1px solid rgba(243, 163, 92, 0.14); }
+    body.cinema-playing .letterbox { height: 22px; }
+    main, footer { position: relative; z-index: 2; }
+    html.no-webgl #oceanCanvas { display: none; }
+    html.no-webgl .hero {
+      background:
+        radial-gradient(ellipse 900px 500px at 50% 8%, rgba(243, 163, 92, 0.18), transparent 60%),
+        linear-gradient(180deg, rgba(3,13,19,.3) 0%, rgba(5,20,28,.7) 45%, var(--abyss) 100%),
+        url('images/whale303.jpg') center 30%/cover no-repeat;
     }
     a { color: inherit; text-decoration: none; }
     img { max-width: 100%; display: block; }
@@ -195,6 +254,99 @@
       transform: translateX(0);
       color: var(--dawn-soft);
     }
+    .depth-rail__readout {
+      margin-top: 14px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--dawn-soft);
+      opacity: 0.8;
+    }
+
+    /* ===== CINEMA FILM HUD DOCK ===== */
+    .cinema-dock {
+      position: fixed;
+      left: 28px;
+      bottom: 28px;
+      z-index: 960;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px 8px 10px;
+      border-radius: 999px;
+      background: rgba(5, 23, 33, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(223, 243, 240, 0.16);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+      transition: border-color .3s ease, box-shadow .3s ease;
+    }
+    .cinema-dock.playing {
+      border-color: rgba(243, 163, 92, 0.55);
+      box-shadow: 0 10px 36px rgba(243, 163, 92, 0.18);
+    }
+    .cinema-dock__btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--dawn);
+      color: var(--abyss);
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .cinema-dock__btn:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 18px rgba(243, 163, 92, 0.5);
+    }
+    .cinema-dock__meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 130px;
+    }
+    .cinema-dock__telemetry {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--mist);
+    }
+    .cinema-dock__telemetry span:first-child { color: var(--dawn-soft); }
+    .cinema-dock__bar {
+      width: 100%;
+      height: 2px;
+      background: rgba(223, 243, 240, 0.14);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .cinema-dock__fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--surface-teal), var(--dawn));
+      transition: width .1s linear;
+    }
+    .cinema-dock__speed {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--mist);
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color .2s ease, border-color .2s ease;
+    }
+    .cinema-dock__speed:hover { color: var(--dawn-soft); border-color: var(--dawn); }
     .mobile-progress {
       position: fixed;
       top: 0; left: 0;
@@ -217,12 +369,13 @@
       justify-content: center;
       padding: 140px 6% 100px;
       background:
-        radial-gradient(ellipse 900px 500px at 50% 8%, rgba(243, 163, 92, 0.18), transparent 60%),
-        linear-gradient(180deg, rgba(3,13,19,.3) 0%, rgba(5,20,28,.7) 45%, var(--abyss) 100%),
-        url('images/whale303.jpg') center 30%/cover no-repeat;
+        radial-gradient(ellipse 680px 560px at 22% 48%, rgba(3, 13, 19, 0.68) 0%, rgba(3, 13, 19, 0.25) 58%, transparent 82%),
+        linear-gradient(180deg, rgba(3,13,19,0.22) 0%, rgba(3,13,19,0.06) 55%, rgba(3,13,19,0.55) 100%);
       border-bottom: 1px solid var(--line);
     }
-    .hero__whale {
+    .hero__whale { display: none; }
+    html.no-webgl .hero__whale {
+      display: block;
       position: absolute;
       right: -40px;
       top: 12%;
@@ -230,6 +383,29 @@
       opacity: 0.10;
       pointer-events: none;
       animation: drift 20s infinite alternate ease-in-out;
+    }
+    .btn--cinema {
+      color: var(--dawn-soft);
+      border-color: rgba(243, 163, 92, 0.42);
+      background: rgba(7, 35, 48, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .btn--cinema:hover {
+      border-color: var(--dawn);
+      background: rgba(15, 63, 82, 0.72);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(243, 163, 92, 0.24);
+    }
+    .btn--cinema .dot-live {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--dawn);
+      box-shadow: 0 0 10px var(--dawn);
+      animation: pulse 1.8s ease-in-out infinite;
     }
     @keyframes drift { 0% { transform: translateX(0) rotate(-2deg); } 100% { transform: translateX(-20px) rotate(2deg); } }
     .hero__eyebrow {
@@ -415,12 +591,13 @@
       gap: 14px;
       align-items: flex-start;
       padding: 18px 24px;
-      border: 1px solid var(--line);
+      border: 1px solid rgba(223, 243, 240, 0.16);
       border-radius: 14px;
-      background: var(--card);
+      background: rgba(7, 35, 48, 0.48);
       font-size: 14px;
       color: var(--mist);
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
     }
     .callout b { color: var(--dawn-soft); font-weight: 600; }
 
@@ -439,17 +616,21 @@
       grid-template-columns: 1fr 1fr;
       gap: 1px;
       background: var(--line);
-      border: 1px solid var(--line);
+      border: 1px solid rgba(223, 243, 240, 0.16);
       border-radius: 16px;
       overflow: hidden;
       box-shadow: var(--shadow-glow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform .25s ease, box-shadow .3s ease;
+      transform-style: preserve-3d;
     }
     .readout__cell {
-      background: var(--deep);
+      background: rgba(7, 35, 48, 0.56);
       padding: 28px 24px;
       transition: background .3s ease;
     }
-    .readout__cell:hover { background: var(--mid); }
+    .readout__cell:hover { background: rgba(15, 63, 82, 0.72); }
     .readout__value {
       font-family: var(--mono);
       font-size: clamp(26px, 3.2vw, 36px);
@@ -466,17 +647,20 @@
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 1px;
       background: var(--line);
-      border: 1px solid var(--line);
+      border: 1px solid rgba(223, 243, 240, 0.16);
       border-radius: 16px;
       overflow: hidden;
       box-shadow: var(--shadow-glow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
     }
     .crew-card {
-      background: var(--deep);
+      background: rgba(7, 35, 48, 0.54);
       padding: 32px 28px;
-      transition: background .4s ease, transform .3s ease;
+      transition: background .4s ease, transform .25s ease;
+      transform-style: preserve-3d;
     }
-    .crew-card:hover { background: var(--mid); transform: translateY(-2px); }
+    .crew-card:hover { background: rgba(15, 63, 82, 0.72); transform: translateY(-2px); }
     .crew-card__badge {
       width: 48px; height: 48px;
       border-radius: 50%;
@@ -532,11 +716,14 @@
       padding: 90px 8%;
       border-radius: 28px;
       background:
-        radial-gradient(ellipse 700px 300px at 20% 0%, rgba(243,163,92,0.2), transparent 65%),
-        linear-gradient(160deg, var(--mid), var(--deep));
-      border: 1px solid var(--line);
+        radial-gradient(ellipse 700px 300px at 20% 0%, rgba(243,163,92,0.22), transparent 65%),
+        linear-gradient(160deg, rgba(15, 63, 82, 0.56), rgba(7, 35, 48, 0.62));
+      border: 1px solid rgba(223, 243, 240, 0.16);
       text-align: center;
       box-shadow: var(--shadow-glow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: transform .25s ease;
     }
     .cta-band h2 {
       font-family: var(--display);
@@ -599,7 +786,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      z-index: 850;
+      z-index: 960;
     }
     .social-dock a {
       width: 44px;
@@ -708,6 +895,11 @@
       .cta-band { padding: 60px 6%; margin: 24px 0 0; border-radius: 20px; }
       .social-dock { bottom: 80px; right: 16px; }
       .social-dock a { width: 40px; height: 40px; }
+      .cinema-dock { left: 12px; bottom: 78px; padding: 6px 10px 6px 8px; gap: 8px; }
+      .cinema-dock__meta { min-width: 96px; }
+      .cinema-dock__speed { display: none; }
+      .ocean-explorer { left: 12px; bottom: 128px; }
+      .species-spotlight { bottom: 180px; }
       .mobile-cta-bar { display: flex; }
       .footer-content { flex-direction: column; gap: 30px; }
     }
@@ -725,6 +917,7 @@
       }
     }
   </style>
+  <script src="/js/warm-booking.js" async></script>
 </head>
 <body>
 
@@ -776,28 +969,98 @@
       </div>
     </div>
   </div>
+  <div class="depth-rail__readout" id="railDepthReadout">004m</div>
 </nav>
 
 <main>
-  <!-- HERO -->
-  <section class="hero" id="hero">
-    <svg class="hero__whale" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
-      <path d="M40,180 C90,120 160,90 220,95 C210,60 240,20 300,10 C270,50 265,85 285,110 C330,105 370,130 390,170 C340,155 300,160 270,180 C240,230 170,260 110,245 C150,220 175,195 175,170 C130,175 70,190 40,180 Z"
-            fill="none" stroke="#f3a35c" stroke-width="1.8" opacity="0.6"/>
-    </svg>
-    <p class="hero__eyebrow">Mirissa Harbour · Daily at Dawn</p>
-    <h1>Where the Ocean Shows You Its Giants</h1>
-    <p class="hero__sub">Blue whales and spinner dolphins, a few miles off Sri Lanka's south coast — watched from the upper deck of a boat built for exactly this and nothing else.</p>
-    <div class="hero__actions">
-      <a href="/book-now" class="btn btn--solid">Check Prices &amp; Book</a>
-      <a href="/blog" class="btn btn--ghost">Read the Voyage Log</a>
+  <!-- VOYAGE: scroll-driven 3D story. js/voyage.js drives it; without WebGL
+       css/voyage.css falls back to these captions stacked over a photo. -->
+  <section class="voyage" id="hero" aria-label="The voyage, from cast-off to under the surface">
+    <div class="voyage__stage">
+      <canvas id="voyageCanvas" aria-hidden="true"></canvas>
+      <div class="voyage__shade" aria-hidden="true"></div>
+      <div class="voyage__splash" aria-hidden="true"></div>
+
+      <div class="voyage__caption voyage__caption--hero" data-from="0" data-to="0.055">
+        <p class="hero__eyebrow">Mirissa Harbour · Boarding 06:00–06:30</p>
+        <h1>Where the Ocean Shows You Its Giants</h1>
+        <p>Blue whales and spinner dolphins, a few miles off Sri Lanka's south coast — watched from the upper deck of a boat built for exactly this and nothing else.</p>
+        <div class="hero__actions">
+          <a href="/book-now" class="btn btn--solid">Check Prices &amp; Book</a>
+          <a href="/blog" class="btn btn--ghost">Read the Voyage Log</a>
+        </div>
+      </div>
+
+      <div class="voyage__caption" data-from="0.075" data-to="0.16">
+        <span class="voyage__kicker">06:30 · Cast off</span>
+        <h3>Out past the harbour wall</h3>
+        <p>The Jetliner heads south into open water. Within minutes spinner dolphins find the bow wave and ride it alongside.</p>
+      </div>
+      <div class="voyage__caption" data-from="0.175" data-to="0.255">
+        <span class="voyage__kicker">Blue water · November to April</span>
+        <h3>Then the blows</h3>
+        <p>First a plume of spray on the horizon. Then a back as long as the boat, rolling slowly through the swell.</p>
+      </div>
+
+      <div class="voyage__caption" data-from="0.285" data-to="0.345">
+        <span class="voyage__kicker">On board · 1 of 5</span>
+        <h3>The foredeck</h3>
+        <p>Open deck at the bow — closest to the dolphins, and where many of the first sightings are called.</p>
+      </div>
+      <div class="voyage__caption" data-from="0.365" data-to="0.435">
+        <span class="voyage__kicker">On board · 2 of 5</span>
+        <h3>The main cabin</h3>
+        <p>Breakfast is served on board: fruit, water and juice, tea or coffee.</p>
+        <ul class="voyage__facts">
+          <li>Onboard toilet</li>
+          <li>Seasick tablets &amp; first aid</li>
+        </ul>
+      </div>
+      <div class="voyage__caption" data-from="0.455" data-to="0.525">
+        <span class="voyage__kicker">On board · 3 of 5</span>
+        <h3>The upper deck</h3>
+        <p>Every seat is up here, under a shade canopy and positioned for sightlines. 120 seats, none of them behind a pillar.</p>
+      </div>
+      <div class="voyage__caption" data-from="0.545" data-to="0.605">
+        <span class="voyage__kicker">On board · 4 of 5</span>
+        <h3>Safety, without the fuss</h3>
+        <p>A life jacket for every seat, life rings on both rails and full passenger life insurance on every trip.</p>
+      </div>
+      <div class="voyage__caption" data-from="0.615" data-to="0.66">
+        <span class="voyage__kicker">On board · 5 of 5</span>
+        <h3>The crew</h3>
+        <p>Two coxswains, two life guards, a marine engineer and a zoologist. Free Wi-Fi and music for the ride out.</p>
+      </div>
+
+      <div class="voyage__caption" data-from="0.69" data-to="0.775">
+        <span class="voyage__kicker">Below the hull</span>
+        <h3>Now, under the surface</h3>
+        <p>The animals you're watching for, up close — the ones that share these waters with the Jetliner.</p>
+      </div>
+      <div class="voyage__caption" data-from="0.8" data-to="0.88">
+        <span class="voyage__kicker">Blue whale · up to 30 m</span>
+        <h3>The largest animal that has ever lived</h3>
+        <p>Bigger than any dinosaur, with a heart the size of a small car — and it lives almost entirely on krill.</p>
+      </div>
+      <div class="voyage__caption" data-from="0.895" data-to="1.0">
+        <span class="voyage__kicker">Sri Lankan waters · keep scrolling</span>
+        <h3>Who lives out here</h3>
+        <p>Close to thirty species of whales and dolphins have been recorded off Sri Lanka, and the world's biggest fish passes through too. Keep scrolling: they swim by while you read.</p>
+      </div>
+
+      <div class="voyage-pin" data-pin="bow" data-from="0.29" data-to="0.35" aria-hidden="true"><span class="voyage-pin__dot"></span><span class="voyage-pin__label">Foredeck</span></div>
+      <div class="voyage-pin" data-pin="cabin" data-from="0.37" data-to="0.44" aria-hidden="true"><span class="voyage-pin__dot"></span><span class="voyage-pin__label">Main cabin</span></div>
+      <div class="voyage-pin" data-pin="deck" data-from="0.46" data-to="0.53" aria-hidden="true"><span class="voyage-pin__dot"></span><span class="voyage-pin__label">Upper deck</span></div>
+      <div class="voyage-pin" data-pin="safety" data-from="0.55" data-to="0.61" aria-hidden="true"><span class="voyage-pin__dot"></span><span class="voyage-pin__label">Life rings</span></div>
+      <div class="voyage-pin" data-pin="crew" data-from="0.62" data-to="0.66" aria-hidden="true"><span class="voyage-pin__dot"></span><span class="voyage-pin__label">Helm &amp; crew</span></div>
+
+      <p class="voyage__loading" data-voyage-loading>Bringing the Jetliner alongside…</p>
+      <div class="voyage__cue" data-from="0" data-to="0.03" aria-hidden="true"><span></span>Scroll to set sail</div>
+      <div class="voyage__tags" aria-hidden="true"></div>
     </div>
-    <a href="#contact" class="hero__contact">
-      <span>✉ wowwhales@gmail.com</span>
-      <span>☎ +94 777 728 439</span>
-    </a>
-    <div class="scroll-cue"><div class="scroll-cue__line"></div> Scroll to descend</div>
-  </section>
+    <!-- Scroll length of the 3D acts; the deep column then scrolls over the sea. -->
+    <div class="voyage__track" aria-hidden="true"></div>
+    <div class="voyage__deep">
 
   <!-- THE CROSSING -->
   <section class="block reveal" id="crossing">
@@ -810,8 +1073,8 @@
         <div><div class="timeline__label">Pickup</div><div class="timeline__desc">Free transport to the harbour for anyone within 3km — arranged when you book.</div></div>
       </div>
       <div class="timeline__row">
-        <div class="timeline__time">06:00</div>
-        <div><div class="timeline__label">Boarding</div><div class="timeline__desc">Arrive at Mirissa Harbour, life jackets fitted, briefing on the upper deck.</div></div>
+        <div class="timeline__time">06:00–06:30</div>
+        <div><div class="timeline__label">Boarding</div><div class="timeline__desc">Arrive at Mirissa Harbour between 6:00 and 6:30 AM, life jackets fitted, briefing on the upper deck.</div></div>
       </div>
       <div class="timeline__row">
         <div class="timeline__time">06:30</div>
@@ -841,7 +1104,7 @@
         <p>Twin engines keep the ride steady rather than fast — no vibration underfoot, no listing when the boat turns to follow a pod. It's the difference between a rough morning and one you'd do again tomorrow.</p>
         <p>Every passenger is covered by full life insurance for the duration of the trip, on top of an onboard life jacket for every seat.</p>
       </div>
-      <div class="readout">
+      <div class="readout tilt-3d">
         <div class="readout__cell"><div class="readout__value">1700<span class="readout__unit">HP</span></div><div class="readout__label">Twin Engine Output</div></div>
         <div class="readout__cell"><div class="readout__value">15<span class="readout__unit">KN</span></div><div class="readout__label">Cruising Speed</div></div>
         <div class="readout__cell"><div class="readout__value">2</div><div class="readout__label">Engines, Independent</div></div>
@@ -856,10 +1119,10 @@
     <h2 class="block__title">The Crew</h2>
     <p class="block__intro">Six people, four certifications, one boat. Nobody aboard is filling in for the day.</p>
     <div class="crew-grid">
-      <div class="crew-card"><div class="crew-card__badge">CX</div><div class="crew-card__role">Coxswains (x2)</div><div class="crew-card__cert">Sri Lanka Tourist Board</div><div class="crew-card__desc">Handle the boat and the approach — reading the water, the pod, and the other traffic around it.</div></div>
-      <div class="crew-card"><div class="crew-card__badge">LG</div><div class="crew-card__role">Life Guards (x2)</div><div class="crew-card__cert">Wildlife Department</div><div class="crew-card__desc">Watch the passengers the way the coxswains watch the water.</div></div>
-      <div class="crew-card"><div class="crew-card__badge">ME</div><div class="crew-card__role">Marine Engineer</div><div class="crew-card__cert">Coastguard Certified</div><div class="crew-card__desc">Keeps both engines and the hull in the condition they need to be in before anyone boards.</div></div>
-      <div class="crew-card"><div class="crew-card__badge">ZO</div><div class="crew-card__role">Zoologist</div><div class="crew-card__cert">Harbour Cooperation</div><div class="crew-card__desc">Identifies species, reads behaviour, and calls the approach that keeps the animals undisturbed.</div></div>
+      <div class="crew-card tilt-3d"><div class="crew-card__badge">CX</div><div class="crew-card__role">Coxswains (x2)</div><div class="crew-card__cert">Sri Lanka Tourist Board</div><div class="crew-card__desc">Handle the boat and the approach — reading the water, the pod, and the other traffic around it.</div></div>
+      <div class="crew-card tilt-3d"><div class="crew-card__badge">LG</div><div class="crew-card__role">Life Guards (x2)</div><div class="crew-card__cert">Wildlife Department</div><div class="crew-card__desc">Watch the passengers the way the coxswains watch the water.</div></div>
+      <div class="crew-card tilt-3d"><div class="crew-card__badge">ME</div><div class="crew-card__role">Marine Engineer</div><div class="crew-card__cert">Coastguard Certified</div><div class="crew-card__desc">Keeps both engines and the hull in the condition they need to be in before anyone boards.</div></div>
+      <div class="crew-card tilt-3d"><div class="crew-card__badge">ZO</div><div class="crew-card__role">Zoologist</div><div class="crew-card__cert">Harbour Cooperation</div><div class="crew-card__desc">Identifies species, reads behaviour, and calls the approach that keeps the animals undisturbed.</div></div>
     </div>
     <div class="registered-strip">
       <div>Insured by <span>Sri Lanka Insurance</span></div>
@@ -894,6 +1157,8 @@
         <a href="/contact-us" class="btn btn--ghost">Ask a Question</a>
       </div>
       <p style="margin-top:18px;font-size:14px;">Want the boat to yourselves? <a href="/book-now#private-charters" style="color:var(--dawn-soft);text-decoration:underline;text-underline-offset:3px;">Private speed boat charters</a>: whale watching from $300, deep sea fishing from $400, for the whole boat.</p>
+    </div>
+  </section>
     </div>
   </section>
 </main>
@@ -1012,5 +1277,6 @@
     lastScroll = currentScroll;
   }, { passive: true });
 </script>
+<script type="module" src="/js/voyage.js"></script>
 </body>
 </html>

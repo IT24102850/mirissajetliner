@@ -333,8 +333,15 @@
     .charter-band .price small { display: block; font-size: 13px; color: var(--mist); font-family: var(--body); margin-top: 2px; }
     .charter-band .tag { display: inline-block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dawn-soft); border: 1px solid rgba(243,163,92,0.4); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; align-self: center; width: auto; }
 </style>
+  <link rel="stylesheet" href="/css/ocean-cinema.css" />
+  <script src="/js/warm-booking.js" async></script>
 </head>
 <body>
+<canvas id="oceanCanvas" aria-hidden="true"></canvas>
+<div class="cinema-vignette" aria-hidden="true"></div>
+<div class="cinema-grain" aria-hidden="true"></div>
+<div class="letterbox letterbox--top" aria-hidden="true"></div>
+<div class="letterbox letterbox--bottom" aria-hidden="true"></div>
 
 <!-- Background overlay -->
 <div class="body-overlay"></div>
@@ -393,7 +400,7 @@
     <div class="activity-card">
       <div class="icon">🐋</div>
       <h3>Whale Watching</h3>
-      <p>Daily departures at 06:30 and 10:00 to spot blue whales, sperm whales, and dolphins. Upper-deck seating, expert crew, all-inclusive. <span data-lkr="11000">LKR 11,000</span> per adult, <span data-lkr="5500">LKR 5,500</span> per child (below 11), infants free.</p>
+      <p>One morning departure daily at 06:30 (boarding 06:00–06:30) to spot blue whales, sperm whales, and dolphins. Upper-deck seating, expert crew, all-inclusive. <span data-lkr="11000">LKR 11,000</span> per adult, <span data-lkr="5500">LKR 5,500</span> per child (below 11), infants free.</p>
       <a href="/book-now?activity=Whale%20Watching#booking-form" class="btn">Book Now</a>
     </div>
 
@@ -491,5 +498,20 @@
   });
 </script>
 <script src="/js/prices.js" defer></script>
+<!-- Cinema Film HUD Dock -->
+<div class="cinema-dock" id="cinemaDock" role="region" aria-label="Cinematic tour controls">
+  <button type="button" class="cinema-dock__btn" id="cinemaPlayBtn">
+    <span class="cinema-icon">▶</span><span>Play Film</span>
+  </button>
+  <div class="cinema-dock__meta">
+    <div class="cinema-dock__telemetry">
+      <span id="cinemaDepthLabel">DEPTH 004m</span>
+      <span id="cinemaTimeLabel">06:00 HRS</span>
+    </div>
+    <div class="cinema-dock__bar"><div class="cinema-dock__fill" id="cinemaProgressFill"></div></div>
+  </div>
+  <button type="button" class="cinema-dock__speed" id="cinemaSpeedBtn" title="Playback speed">1×</button>
+</div>
+<script type="module" src="/js/ocean-cinema.js"></script>
 </body>
 </html>

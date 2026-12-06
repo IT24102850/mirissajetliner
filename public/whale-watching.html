@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
   <title>Whale Watching Mirissa — Best Time & Tours | Mirissa Jetliner</title>
   <meta name="description" content="Discover whale watching in Mirissa — blue whales, sperm whales and dolphins. Trip details, best time to visit, pricing and secure booking options with Mirissa Jetliner.">
   <link rel="canonical" href="https://mirissajetliner.com/whale-watching">
@@ -10,176 +10,372 @@
   <meta property="og:description" content="Discover blue whales, sperm whales and dolphins on guided tours from Mirissa Harbour. Learn best times, itinerary and how to book with Mirissa Jetliner.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://mirissajetliner.com/whale-watching">
-  <meta property="og:image" content="https://mirissajetliner.com/public/images/whales/animals-whale-wallpaper-preview.jpg">
+  <meta property="og:image" content="https://mirissajetliner.com/images/whales/animals-whale-wallpaper-preview.jpg">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#030d13">
   <link rel="icon" href="./images/gallery/favicon.ico">
-  <link rel="icon" href="https://mirissajetliner.com/images/gallery/favicon.ico">
-  <link rel="apple-touch-icon" href="https://mirissajetliner.com/images/logo-512.png">
+  <link rel="apple-touch-icon" href="./images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    body{font-family:Roboto, Arial, sans-serif;background:#001; color:#eaf8f7;margin:0;padding:0;line-height:1.6}
-    /* Keep content below the fixed, transparent header */
-    .container{max-width:1100px;margin:0 auto;padding:calc(28px + 80px) 28px 28px}
-    .hero{display:grid;grid-template-columns:1fr;gap:18px;align-items:center}
-    .hero img{width:100%;height:420px;object-fit:cover;border-radius:12px;box-shadow:0 8px 30px rgba(0,196,204,0.12)}
-    h1{font-size:clamp(28px,4.5vw,40px);color:#00c4cc;margin:6px 0}
-    h2{color:#8a2be2;margin-top:22px}
-    p.lead{color:#bfeef0;font-weight:600}
-    .grid{display:grid;grid-template-columns:1fr 320px;gap:20px;margin-top:18px}
-    .card{background:rgba(1,2,2,0.55);padding:16px;border-radius:10px}
-    .cta{display:inline-block;padding:12px 18px;border-radius:10px;background:linear-gradient(45deg,#00c4cc,#8a2be2);color:#001;font-weight:800;text-decoration:none}
-    ul{padding-left:18px}
-    .faq{margin-top:18px}
-    @media(max-width:900px){.grid{grid-template-columns:1fr}.hero img{height:260px}}
-    @media(max-width:768px){
-      /* header is smaller on mobile — reduce the top offset */
-      .container{padding-top:calc(28px + 62px)}
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --abyss: #030d13;
+      --deep: #072330;
+      --mid: #0f3f52;
+      --surface-teal: #1b7a8c;
+      --dawn: #f3a35c;
+      --dawn-soft: #ffd9a0;
+      --foam: #f4faf8;
+      --ink: #dff3f0;
+      --mist: #8fb4bc;
+      --line: rgba(223, 243, 240, 0.12);
+      --card: rgba(244, 250, 248, 0.045);
+      --display: 'Fraunces', Georgia, serif;
+      --body: 'Inter', -apple-system, sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --shadow-glow: 0 20px 40px -12px rgba(0,0,0,0.7);
+    }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body {
+      font-family: var(--body);
+      background: var(--abyss);
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    ul { list-style: none; }
+    :focus-visible { outline: 2px solid var(--dawn); outline-offset: 3px; border-radius: 4px; }
+
+    /* ===== HEADER ===== */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 6%;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      background: transparent;
+      transition: background .4s ease, border-color .4s ease, padding .3s ease, box-shadow .3s ease;
+    }
+    .header.scrolled {
+      background: rgba(3, 13, 19, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 6%;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.4);
+    }
+    .logo a { display: flex; align-items: center; gap: 10px; }
+    .logo img { width: 28px; height: 28px; border-radius: 6px; box-shadow: 0 0 12px rgba(243,163,92,0.2); }
+    .logo span { font-family: var(--display); font-size: 20px; font-weight: 500; letter-spacing: 0.02em; color: var(--foam); }
+    .nav-menu { display: flex; align-items: center; gap: 36px; }
+    .nav-menu a {
+      font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500;
+      color: var(--mist); position: relative; padding-bottom: 4px; transition: color .25s;
+    }
+    .nav-menu a::after { content: ''; position: absolute; left: 0; bottom: 0; width: 0; height: 1.5px; background: var(--dawn); transition: width .3s ease; }
+    .nav-menu a:hover { color: var(--foam); }
+    .nav-menu a:hover::after { width: 100%; }
+    .mobile-menu-btn { display: none; background: none; border: none; color: var(--foam); font-size: 26px; cursor: pointer; z-index: 1001; padding: 4px 8px; }
+
+    /* ===== PAGE CONTENT ===== */
+    .container { max-width: 1200px; margin: 0 auto; padding: 130px 6% 80px; }
+    .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; margin-bottom: 56px; }
+    .hero__eyebrow {
+      font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--dawn-soft); margin-bottom: 14px; display: inline-flex; align-items: center; gap: 12px;
+    }
+    .hero__eyebrow::before { content: ''; width: 28px; height: 1.5px; background: var(--dawn); }
+    h1 {
+      font-family: var(--display); font-weight: 500; font-size: clamp(34px, 5vw, 56px);
+      line-height: 1.08; color: var(--foam); letter-spacing: -0.02em;
+    }
+    p.lead { margin-top: 18px; color: var(--mist); font-size: 17px; max-width: 52ch; }
+    .hero__img {
+      width: 100%; height: 360px; object-fit: cover; border-radius: 20px;
+      border: 1px solid rgba(223, 243, 240, 0.16); box-shadow: var(--shadow-glow);
+    }
+    .btn {
+      display: inline-block; margin-top: 26px; padding: 14px 30px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+      background: var(--dawn); color: var(--abyss); transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -8px rgba(243,163,92,0.55); }
+
+    .grid { display: grid; grid-template-columns: 1fr 340px; gap: 28px; align-items: start; }
+    main { display: flex; flex-direction: column; gap: 24px; }
+    aside { display: flex; flex-direction: column; gap: 24px; position: sticky; top: 100px; }
+    .card {
+      padding: 28px; border-radius: 18px; border: 1px solid var(--line);
+      background: var(--card); box-shadow: var(--shadow-glow);
+    }
+    .card h2 { font-family: var(--display); font-weight: 500; font-size: 26px; color: var(--foam); margin-bottom: 12px; }
+    .card h3 { font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dawn-soft); margin: 18px 0 10px; }
+    .card p, .card li { color: var(--mist); font-size: 15px; }
+    .card p + p { margin-top: 10px; }
+    .card ul, .card ol { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+    .card ul { list-style: disc; }
+    .card ol { list-style: decimal; }
+    .card strong { color: var(--ink); font-weight: 500; }
+
+    /* Footer */
+    footer {
+      margin-top: 60px; padding: 60px 6% 40px; border-top: 1px solid var(--line);
+      background: radial-gradient(ellipse at 50% 0%, rgba(15,63,82,0.2), transparent 70%);
+    }
+    .footer-content { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 40px; max-width: 1200px; margin: 0 auto; }
+    .footer-section h2 { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--surface-teal); margin-bottom: 14px; font-weight: 500; }
+    .footer-section ul li { margin-bottom: 8px; }
+    .footer-section ul li a { color: var(--mist); font-size: 14px; transition: color .2s; }
+    .footer-section ul li a:hover { color: var(--dawn-soft); }
+    .footer-bottom {
+      max-width: 1200px; margin: 40px auto 0; padding-top: 22px; border-top: 1px solid var(--line);
+      font-size: 12.5px; color: var(--mist); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      aside { position: static; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 12px 5%; }
+      .mobile-menu-btn { display: block; }
+      .nav-menu {
+        position: fixed; top: 0; right: 0; height: 100vh; width: 76%; max-width: 320px;
+        background: rgba(3,13,19,0.97); backdrop-filter: blur(16px);
+        flex-direction: column; align-items: flex-start; justify-content: center; gap: 28px; padding: 0 40px;
+        transform: translateX(100%); transition: transform .4s cubic-bezier(.25,.46,.45,.94); border-left: 1px solid var(--line);
+      }
+      .nav-menu.active { transform: translateX(0); }
+      .container { padding-top: 105px; }
+      .hero__img { height: 240px; }
     }
   </style>
+  <link rel="stylesheet" href="/css/ocean-cinema.css">
+  <script src="/js/warm-booking.js" async></script>
 </head>
 <body>
-  <div class="container">
-    <header class="hero">
-      <div>
-        <h1>Whale Watching Mirissa — Best Time, Tours & Booking</h1>
-        <p class="lead">Join experienced naturalists and captains on our eco-friendly whale watching tours. High sighting rates for blue whales and dolphins in season — safe, sustainable, unforgettable.</p>
-        <p><a class="cta" href="/book-now?activity=Whale%20Watching">Check Availability & Book</a></p>
-      </div>
-      <img src="./images/whales/animals-whale-wallpaper-preview.jpg" alt="Blue whale near Mirissa - Mirissa Jetliner" loading="lazy">
-    </header>
+<canvas id="oceanCanvas" aria-hidden="true"></canvas>
+<div class="cinema-vignette" aria-hidden="true"></div>
+<div class="cinema-grain" aria-hidden="true"></div>
+<div class="letterbox letterbox--top" aria-hidden="true"></div>
+<div class="letterbox letterbox--bottom" aria-hidden="true"></div>
 
-    <div class="grid">
-      <main>
-        <section class="card">
-          <h2>Why Whale Watching in Mirissa?</h2>
-          <p>Mirissa is one of the world’s best places to see large whales — especially blue whales — thanks to deep feeding grounds nearby. Our tours combine expert guides, specialist boat design and a strong conservation approach to ensure great sightings with minimal disturbance.</p>
-          <h3>Top Reasons to Choose Us</h3>
-          <ul>
-            <li>High sighting probability (seasonal): blue whales, sperm whales, dolphins.</li>
-            <li>Experienced crew & marine guides with local knowledge.</li>
-            <li>Upper-deck seating for unobstructed viewing and photography.</li>
-            <li>Comfortable vessel, life jackets, refreshments and insurance.</li>
-          </ul>
-        </section>
-
-        <section class="card">
-          <h2>Best Time to Visit</h2>
-          <p>Blue whales and many large baleen species are most commonly seen between <strong>November and April</strong>. Sperm whales and other species are often observed year-round in certain locations — we advise early morning departures for calmer seas and optimal sightings.</p>
-        </section>
-
-        <section class="card">
-          <h2>What to Expect on a Tour</h2>
-          <ol>
-            <li>Departure from Mirissa Harbour at the scheduled time (usually 6:30 AM).</li>
-            <li>Short safety briefing and distribution of life jackets.</li>
-            <li>Search and slow-approach to sightings following WDCS guidelines.</li>
-            <li>Opportunity for photography, onboard commentary and spotting several species.</li>
-            <li>Return to harbour with light refreshments served.</li>
-          </ol>
-          <p><strong>Duration:</strong> Typically 3–5 hours. Bring sunscreen, hat, motion-sickness remedies and a camera.</p>
-        </section>
-
-        <section class="card">
-          <h2>Itinerary & Pricing</h2>
-          <p>We offer standard adult and child tickets. Prices vary by activity — check live availability and final prices on the booking widget.</p>
-          <ul>
-            <li>Adult ticket (11 years and above): <span data-lkr="11000">LKR 11,000</span></li>
-            <li>Child ticket (below 11 years): <span data-lkr="5500">LKR 5,500</span></li>
-            <li>Group and private charter options available — contact us for a custom quote.</li>
-          </ul>
-          <p><a class="cta" href="/book-now?activity=Whale%20Watching">Reserve Now via WhatsApp</a></p>
-        </section>
-
-        <section class="card">
-          <h2>Safety & Conservation</h2>
-          <p>We follow international whale watching guidelines: maintaining safe distances, minimizing pursuit, and avoiding loud noise. Safety briefings and life jackets are provided to all passengers. Our crew are trained in first aid and emergency procedures.</p>
-        </section>
-
-        <section class="card faq">
-          <h2>Frequently Asked Questions</h2>
-          <h3>Are sightings guaranteed?</h3>
-          <p>Sightings cannot be guaranteed — wildlife is unpredictable — but Mirissa has a high seasonal sighting rate for blue whales. We provide advice on best seasons and offer rebooking options in case of cancellations for weather or safety.</p>
-
-          <h3>What should I bring?</h3>
-          <p>Sunscreen, hat, light jacket, camera, seasickness medication (if needed), and water. We provide light refreshments on most trips.</p>
-
-          <h3>How long is the tour?</h3>
-          <p>3–5 hours depending on sightings and sea conditions.</p>
-
-          <h3>Can I pay by card?</h3>
-          <p>We offer secure online payment options and an easy WhatsApp booking flow. For groups or charters we can arrange other payment methods — contact us for details.</p>
-        </section>
-      </main>
-
-      <aside>
-        <div class="card">
-          <h3>Quick Booking</h3>
-          <p><strong>Departure:</strong> Daily (seasonal) — arrive 30 minutes before departure.</p>
-          <p><strong>Meeting point:</strong> Mirissa Harbour</p>
-          <p><strong>Phone:</strong> <a href="tel:+94777728439">+94 777 728 439</a></p>
-          <p><a class="cta" href="/book-now?activity=Whale%20Watching">Book Now</a></p>
-        </div>
-
-        <div class="card" style="margin-top:18px">
-          <h3>What You’ll See</h3>
-          <ul>
-            <li>Blue whales</li>
-            <li>Sperm whales</li>
-            <li>Spinner & bottlenose dolphins</li>
-            <li>Sea turtles (occasionally)</li>
-          </ul>
-          <img src="./images/whales/sperm.jpg" alt="Sperm whale sighting" style="width:100%;border-radius:8px;margin-top:10px" loading="lazy">
-        </div>
-      </aside>
-    </div>
-
-    <footer style="margin-top:28px;text-align:center;color:#9feae8;font-size:14px">
-      <p>Mirissa Jetliner — Responsible whale watching from Mirissa Harbour • <a href="/contact-us">Contact Us</a> • <a href="/book-now">Book</a></p>
-    </footer>
+<header class="header" id="siteHeader">
+  <div class="logo">
+    <a href="/">
+      <img src="./images/gallery/favicon.ico" alt="Mirissa Jetliner">
+      <span>Mirissa Jetliner</span>
+    </a>
   </div>
+  <button class="mobile-menu-btn" id="menuToggle" aria-label="Toggle menu">☰</button>
+  <nav class="nav-menu" id="navMenu">
+    <a href="/">Home</a>
+    <a href="/about-us">About Us</a>
+    <a href="/activities">Activities</a>
+    <a href="/blog">Blog</a>
+    <a href="/gallery">Gallery</a>
+    <a href="/contact-us">Contact</a>
+    <a href="/research">Research</a>
+  </nav>
+</header>
 
-  <!-- JSON-LD: LocalBusiness + FAQPage -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "TravelAgency",
-        "name": "Mirissa Jetliner",
-        "url": "https://mirissajetliner.com",
-        "telephone": "+94 777 728 439",
-        "email": "wowwhales@gmail.com",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "No. 126, Kapparathota",
-          "addressLocality": "Weligama",
-          "addressRegion": "Southern Province",
-          "addressCountry": "LK"
-        },
-        "logo": "https://mirissajetliner.com/images/logo-512.png"
+<div class="container">
+  <section class="hero">
+    <div>
+      <p class="hero__eyebrow">Mirissa Harbour · Boarding 06:00–06:30</p>
+      <h1>Whale Watching Mirissa — Best Time, Tours &amp; Booking</h1>
+      <p class="lead">Join experienced naturalists and captains on our eco-friendly whale watching tours. High sighting rates for blue whales and dolphins in season — safe, sustainable, unforgettable.</p>
+      <a class="btn" href="/book-now?activity=Whale%20Watching">Check Availability &amp; Book</a>
+    </div>
+    <img class="hero__img" src="./images/whales/animals-whale-wallpaper-preview.jpg" alt="Blue whale near Mirissa - Mirissa Jetliner" loading="lazy">
+  </section>
+
+  <div class="grid">
+    <main>
+      <section class="card tilt-3d">
+        <h2>Why Whale Watching in Mirissa?</h2>
+        <p>Mirissa is one of the world’s best places to see large whales — especially blue whales — thanks to deep feeding grounds nearby. Our tours combine expert guides, specialist boat design and a strong conservation approach to ensure great sightings with minimal disturbance.</p>
+        <h3>Top Reasons to Choose Us</h3>
+        <ul>
+          <li>High sighting probability (seasonal): blue whales, sperm whales, dolphins.</li>
+          <li>Experienced crew &amp; marine guides with local knowledge.</li>
+          <li>Upper-deck seating for unobstructed viewing and photography.</li>
+          <li>Comfortable vessel, life jackets, refreshments and insurance.</li>
+        </ul>
+      </section>
+
+      <section class="card tilt-3d">
+        <h2>Best Time to Visit</h2>
+        <p>Blue whales and many large baleen species are most commonly seen between <strong>November and April</strong>. Sperm whales and other species are often observed year-round in certain locations — we advise early morning departures for calmer seas and optimal sightings.</p>
+      </section>
+
+      <section class="card tilt-3d">
+        <h2>What to Expect on a Tour</h2>
+        <ol>
+          <li>Boarding at Mirissa Harbour between <strong>6:00 and 6:30 AM</strong>, with cast off at <strong>6:30 AM</strong> daily.</li>
+          <li>Short safety briefing and distribution of life jackets on the upper deck.</li>
+          <li>Search and slow-approach to sightings following WDCS guidelines.</li>
+          <li>Opportunity for photography, onboard commentary and spotting several species.</li>
+          <li>Return to harbour with light refreshments served.</li>
+        </ol>
+        <p><strong>Duration:</strong> Typically 3–5 hours. Bring sunscreen, hat, motion-sickness remedies and a camera.</p>
+      </section>
+
+      <section class="card tilt-3d">
+        <h2>Itinerary &amp; Pricing</h2>
+        <p>We offer standard adult and child tickets. Prices vary by activity — check live availability and final prices on the booking widget.</p>
+        <ul>
+          <li>Adult ticket (11 years and above): <span data-lkr="11000">LKR 11,000</span></li>
+          <li>Child ticket (below 11 years): <span data-lkr="5500">LKR 5,500</span></li>
+          <li>Group and private charter options available — contact us for a custom quote.</li>
+        </ul>
+        <a class="btn" href="/book-now?activity=Whale%20Watching">Reserve Now</a>
+      </section>
+
+      <section class="card tilt-3d">
+        <h2>Safety &amp; Conservation</h2>
+        <p>We follow international whale watching guidelines: maintaining safe distances, minimizing pursuit, and avoiding loud noise. Safety briefings and life jackets are provided to all passengers. Our crew are trained in first aid and emergency procedures.</p>
+      </section>
+
+      <section class="card tilt-3d faq">
+        <h2>Frequently Asked Questions</h2>
+        <h3>Are sightings guaranteed?</h3>
+        <p>Sightings cannot be guaranteed — wildlife is unpredictable — but Mirissa has a high seasonal sighting rate for blue whales. We provide advice on best seasons and offer rebooking options in case of cancellations for weather or safety.</p>
+
+        <h3>What should I bring?</h3>
+        <p>Sunscreen, hat, light jacket, camera, seasickness medication (if needed), and water. We provide light refreshments on most trips.</p>
+
+        <h3>How long is the tour?</h3>
+        <p>3–5 hours depending on sightings and sea conditions.</p>
+
+        <h3>Can I pay by card?</h3>
+        <p>We offer secure online payment options and an easy WhatsApp booking flow. For groups or charters we can arrange other payment methods — contact us for details.</p>
+      </section>
+    </main>
+
+    <aside>
+      <div class="card tilt-3d">
+        <h2>Quick Booking</h2>
+        <p><strong>Boarding:</strong> Daily 6:00 – 6:30 AM (departs 6:30 AM)</p>
+        <p><strong>Meeting point:</strong> Mirissa Harbour</p>
+        <p><strong>Phone:</strong> <a href="tel:+94777728439" style="color:var(--dawn-soft);">+94 777 728 439</a></p>
+        <a class="btn" href="/book-now?activity=Whale%20Watching">Book Now</a>
+      </div>
+
+      <div class="card tilt-3d">
+        <h2>What You’ll See</h2>
+        <ul>
+          <li>Blue whales</li>
+          <li>Sperm whales</li>
+          <li>Spinner &amp; bottlenose dolphins</li>
+          <li>Sea turtles (occasionally)</li>
+        </ul>
+        <img src="./images/whales/sperm.jpg" alt="Sperm whale sighting" style="width:100%;border-radius:12px;margin-top:16px;" loading="lazy">
+      </div>
+    </aside>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-content">
+    <div class="footer-section">
+      <h2>Navigate</h2>
+      <ul><li><a href="/">Home</a></li><li><a href="/about-us">About Us</a></li><li><a href="/activities">Activities</a></li><li><a href="/gallery">Gallery</a></li><li><a href="/research">Research</a></li></ul>
+    </div>
+    <div class="footer-section">
+      <h2>Book</h2>
+      <ul><li><a href="/book-now">Prices &amp; Booking</a></li><li><a href="/contact-us">Contact Us</a></li><li><a href="/blog">Voyage Log</a></li></ul>
+    </div>
+    <div class="footer-section">
+      <h2>Reach Us</h2>
+      <ul><li><a href="mailto:wowwhales@gmail.com">wowwhales@gmail.com</a></li><li><a href="tel:+94777728439">+94 777 728 439</a></li><li><a href="/contact-us">Mirissa Harbour, Sri Lanka</a></li></ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Mirissa Jetliner. All rights reserved.</span>
+    <span>Boarding 06:00–06:30 · Departs daily, 06:30, Mirissa Harbour.</span>
+  </div>
+</footer>
+
+<!-- Cinema Film HUD Dock -->
+<div class="cinema-dock" id="cinemaDock" role="region" aria-label="Cinematic tour controls">
+  <button type="button" class="cinema-dock__btn" id="cinemaPlayBtn">
+    <span class="cinema-icon">▶</span><span>Play Film</span>
+  </button>
+  <div class="cinema-dock__meta">
+    <div class="cinema-dock__telemetry">
+      <span id="cinemaDepthLabel">DEPTH 004m</span>
+      <span id="cinemaTimeLabel">06:00 HRS</span>
+    </div>
+    <div class="cinema-dock__bar"><div class="cinema-dock__fill" id="cinemaProgressFill"></div></div>
+  </div>
+  <button type="button" class="cinema-dock__speed" id="cinemaSpeedBtn" title="Playback speed">1×</button>
+</div>
+
+<!-- JSON-LD: LocalBusiness + FAQPage -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TravelAgency",
+      "name": "Mirissa Jetliner",
+      "url": "https://mirissajetliner.com",
+      "telephone": "+94 777 728 439",
+      "email": "wowwhales@gmail.com",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "No. 126, Kapparathota",
+        "addressLocality": "Weligama",
+        "addressRegion": "Southern Province",
+        "addressCountry": "LK"
       },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Are sightings guaranteed?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Sightings cannot be guaranteed, but Mirissa has a high seasonal sighting rate. We offer rebooking in case of weather cancellations." }
-          },
-          {
-            "@type": "Question",
-            "name": "What should I bring?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Sunscreen, hat, camera, motion-sickness remedies, and a light jacket. We supply refreshments on most tours." }
-          },
-          {
-            "@type": "Question",
-            "name": "How long is the tour?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Tours typically last 3–5 hours depending on sightings and sea conditions." }
-          }
-        ]
-      }
-    ]
+      "logo": "https://mirissajetliner.com/images/logo-512.png"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are sightings guaranteed?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Sightings cannot be guaranteed, but Mirissa has a high seasonal sighting rate. We offer rebooking in case of weather cancellations." }
+        },
+        {
+          "@type": "Question",
+          "name": "What should I bring?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Sunscreen, hat, camera, motion-sickness remedies, and a light jacket. We supply refreshments on most tours." }
+        },
+        {
+          "@type": "Question",
+          "name": "How long is the tour?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Tours typically last 3–5 hours depending on sightings and sea conditions." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script>
+  const menuToggle = document.getElementById('menuToggle');
+  const navMenu = document.getElementById('navMenu');
+  if (menuToggle && navMenu) {
+    menuToggle.addEventListener('click', () => navMenu.classList.toggle('active'));
+    navMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navMenu.classList.remove('active')));
   }
-  </script>
+  const header = document.getElementById('siteHeader');
+  const onScrollHeader = () => { if (header) header.classList.toggle('scrolled', window.scrollY > 40); };
+  document.addEventListener('scroll', onScrollHeader, { passive: true });
+  onScrollHeader();
+</script>
 <script src="/js/prices.js" defer></script>
+<script type="module" src="/js/ocean-cinema.js"></script>
 </body>
 </html>

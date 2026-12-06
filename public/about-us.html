@@ -479,8 +479,15 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="/css/ocean-cinema.css" />
+  <script src="/js/warm-booking.js" async></script>
 </head>
 <body>
+<canvas id="oceanCanvas" aria-hidden="true"></canvas>
+<div class="cinema-vignette" aria-hidden="true"></div>
+<div class="cinema-grain" aria-hidden="true"></div>
+<div class="letterbox letterbox--top" aria-hidden="true"></div>
+<div class="letterbox letterbox--bottom" aria-hidden="true"></div>
 
 <!-- ===== MOBILE PROGRESS ===== -->
 <div class="mobile-progress" id="mobileProgress"></div>
@@ -693,5 +700,20 @@
     observer.observe(el);
   });
 </script>
+<!-- Cinema Film HUD Dock -->
+<div class="cinema-dock" id="cinemaDock" role="region" aria-label="Cinematic tour controls">
+  <button type="button" class="cinema-dock__btn" id="cinemaPlayBtn">
+    <span class="cinema-icon">▶</span><span>Play Film</span>
+  </button>
+  <div class="cinema-dock__meta">
+    <div class="cinema-dock__telemetry">
+      <span id="cinemaDepthLabel">DEPTH 004m</span>
+      <span id="cinemaTimeLabel">06:00 HRS</span>
+    </div>
+    <div class="cinema-dock__bar"><div class="cinema-dock__fill" id="cinemaProgressFill"></div></div>
+  </div>
+  <button type="button" class="cinema-dock__speed" id="cinemaSpeedBtn" title="Playback speed">1×</button>
+</div>
+<script type="module" src="/js/ocean-cinema.js"></script>
 </body>
 </html>
