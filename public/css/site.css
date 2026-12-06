@@ -585,3 +585,37 @@ body.working .site-footer { margin: 0 auto 40px; }
   .site-footer__copy { margin-left: 0; }
   .anchors--rail { display: none; }
 }
+
+/* ======================================================================
+   PAGE TRANSITIONS — one continuous ocean (js/world/transition.js)
+   ====================================================================== */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-old .45s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: vt-new .45s cubic-bezier(0, 0, .2, 1) .05s both; }
+::view-transition-group(root) { animation-duration: .5s; }
+@keyframes vt-old { to { filter: blur(10px) brightness(.35); opacity: 0; } }
+@keyframes vt-new { from { opacity: 0; } }
+.motion-calm::view-transition-old(root), .motion-calm::view-transition-new(root) { animation-duration: .2s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root) { animation-name: vt-new; animation-direction: reverse; } }
+
+/* the veil: depth colour + rising bubbles (no extra DOM — a pseudo-element on <html>) */
+html.vt-veil::after {
+  content: ''; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+  background-color: var(--vt-color, var(--midnight));
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(220,245,255,.55) 0 2px, rgba(220,245,255,.12) 3px, transparent 5px),
+    radial-gradient(circle at 50% 50%, rgba(220,245,255,.45) 0 1.5px, transparent 4px),
+    radial-gradient(circle at 50% 50%, rgba(220,245,255,.35) 0 3px, rgba(220,245,255,.08) 4px, transparent 7px),
+    radial-gradient(120% 80% at 50% 110%, rgba(0,0,0,.35), transparent 60%);
+  background-size: 140px 180px, 90px 130px, 230px 260px, 100% 100%;
+  background-position: 20px 0, 60px 40px, 0 90px, 0 0;
+  animation: vt-bubbles 1.4s linear infinite;
+  opacity: 1; transition: opacity .6s cubic-bezier(.22,.61,.36,1);
+}
+html.vt-leaving::after { animation: vt-bubbles 1.4s linear infinite, vt-veil-in .45s cubic-bezier(.4,0,1,1) both; }
+html.vt-leaving body { filter: blur(8px) brightness(.55); transition: filter .45s cubic-bezier(.4,0,1,1); }
+html.vt-veil.vt-lift::after { opacity: 0; }
+@keyframes vt-bubbles { to { background-position: 20px -180px, 60px -90px, 0 -170px, 0 0; } }
+@keyframes vt-veil-in { from { opacity: 0; } }
+.motion-calm.vt-veil::after { animation: none; background-image: none; }
+.motion-calm.vt-leaving body { filter: none; }

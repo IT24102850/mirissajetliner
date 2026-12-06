@@ -158,7 +158,7 @@ export async function createWorld(cfg) {
   }
 
   // ---------- loop ----------
-  let last = performance.now(), time = 0, lastDraw = 0, tourT = 0;
+  let last = performance.now(), time = 0, lastDraw = 0, tourT = 0, frameNo = 0;
   const minFrame = cfg.fps ? 1000 / cfg.fps - 2 : 0;
   function kick() { last = performance.now(); requestAnimationFrame(frame); }
   document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) kick(); });
@@ -178,6 +178,7 @@ export async function createWorld(cfg) {
     const p = state.p;
     window.__world.p = p;
     window.__world.tier = stage.quality.tier;
+    if ((++frameNo % 20) === 0) window.__world.colour = stage.colour();
     chrome(p);
     stage.render(p, dt, time);           // camera + ocean + animals
     if (cards) {

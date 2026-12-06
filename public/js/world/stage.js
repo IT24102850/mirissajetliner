@@ -355,5 +355,7 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
     get boatReady() { return boatReady; },
     setPointer(x, y) { pointer.x = x; pointer.y = y; },
     depthInfo() { return { under: camera.position.y < 0 ? 1 : 0, deep: clamp01(-camera.position.y / 30) }; },
+    /** the colour of the water around the camera (page transitions start in it) */
+    colour() { return st.mode === 'above' ? '#0e3a52' : `#${fog.color.getHexString()}`; },
   };
 }

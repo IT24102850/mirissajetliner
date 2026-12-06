@@ -10,6 +10,8 @@
  * If that fails it retries once after 1.5 s, then falls back to the static
  * layout and shows a notice that can try again.
  */
+import '/js/world/transition.js';
+
 const root = document.documentElement;
 const VIEW_KEY = 'mj-view';
 

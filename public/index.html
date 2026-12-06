@@ -32,6 +32,18 @@
       if (reduce) d.classList.add('motion-calm');
       d.classList.add(stat ? 'mode-static' : 'mode-world');
       if (q.has('poster')) d.classList.add('mode-poster');
+      // Chromium sometimes skips a cross-document view transition it started (it can't capture a heavy
+      // page) and reports the leftover rejection here. The veil already covers that cut, so drop just that error.
+      addEventListener('unhandledrejection', function (e) {
+        var r = e.reason;
+        if (r && r.name === 'InvalidStateError' && /^Transition was aborted/.test(r.message || '')) e.preventDefault();
+      });
+      // arriving from another page: start under the same depth colour (js/world/transition.js lifts it)
+      try {
+        var vt = JSON.parse(sessionStorage.getItem('mj-vt') || 'null');
+        sessionStorage.removeItem('mj-vt');
+        if (vt && Date.now() - vt.t < 4000) { d.classList.add('vt-veil'); d.style.setProperty('--vt-color', vt.c); }
+      } catch (e) {}
     })();
   </script>
   <!-- /@head-mode -->
