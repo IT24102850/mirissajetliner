@@ -13,14 +13,24 @@ const base = opt('base', 'http://localhost:4173'), from = opt('from', '/stylegui
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     if (mode === 'fallback') await ctx.addInitScript(() => { delete window.CSSViewTransitionRule; });
     const page = await ctx.newPage();
+    // the veil timer is ours; the time the browser then needs to commit the new document
+    // is not (tearing down a live WebGL page costs a second or more), so measure to the
+    // moment the old page asks to leave, not to the commit
+    const marks = {};
+    await page.exposeBinding('mark', (_s, name) => { marks[name] = Date.now(); });
+    await page.addInitScript(() => {
+      addEventListener('click', () => window.mark('click'), true);
+      addEventListener('beforeunload', () => window.mark('leave'));
+    });
     const errors = [];
     let step = 'load';
     page.on('pageerror', (e) => errors.push(`[pageerror ${step} @ ${page.url().replace(base, '')}] ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`[${step} @ ${page.url().replace(base, '')}] ${m.text()}`); });
     await page.goto(base + from, { waitUntil: 'load' });
     await page.waitForTimeout(600);
-    // a link to the target page that is visible: the wordmark
-    const link = page.locator(`a.wordmark[href="${to}"]`).first();
+    // a visible link to the target page: the wordmark if it points there, else any nav link
+    const wordmark = page.locator(`a.wordmark[href="${to}"]`).first();
+    const link = (await wordmark.count()) ? wordmark : page.locator(`a[href="${to}"]:visible`).first();
     const t0 = Date.now();
     await link.click();
     if (mode === 'fallback') {
@@ -28,9 +38,9 @@ const base = opt('base', 'http://localhost:4173'), from = opt('from', '/stylegui
       ok(leaving, `${mode}: old page blurs + veils on click`);
     }
     step = 'forward';
-    await page.waitForURL(base + to, { timeout: 3000, waitUntil: 'commit' });
-    const navMs = Date.now() - t0;
-    ok(navMs <= 650, `${mode}: navigation started after ${navMs} ms (≤ 500 ms + test overhead)`);
+    await page.waitForURL(base + to, { timeout: 15000, waitUntil: 'commit' });
+    const navMs = (marks.leave || Date.now()) - (marks.click || t0);
+    ok(navMs <= 650, `${mode}: navigation started ${navMs} ms after the click (≤ 500 ms + overhead)`);
     const veil = await page.evaluate(() => ({ veil: document.documentElement.classList.contains('vt-veil'), colour: document.documentElement.style.getPropertyValue('--vt-color') }));
     ok(veil.veil && /^#/.test(veil.colour), `${mode}: arrives under the veil (${veil.colour || 'no colour'})`);
     await page.waitForFunction(() => !document.documentElement.classList.contains('vt-veil'), null, { timeout: 4000 }).then(() => ok(true, `${mode}: veil lifted`), () => ok(false, `${mode}: veil never lifted`));

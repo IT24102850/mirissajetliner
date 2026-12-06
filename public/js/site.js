@@ -47,6 +47,16 @@ document.querySelectorAll('[data-view-toggle]').forEach((btn) => {
   });
 });
 
+// ---------- Template B: the nav turns solid once the panels scroll under it ----------
+if (document.body.classList.contains('working')) {
+  const nav = document.getElementById('siteNav');
+  if (nav) {
+    const stick = () => nav.classList.toggle('is-stuck', scrollY > 40);
+    addEventListener('scroll', stick, { passive: true });
+    stick();
+  }
+}
+
 // ---------- shared components (tabs, lightbox, toast/copy, forms, count-up) ----------
 if (document.querySelector('[data-copy], [role="tablist"], [data-lightbox], form[data-validate], [data-count]')) {
   import('/js/ui.js').then((m) => m.initUI(document)).catch((e) => console.warn('[ui]', e));

@@ -18,7 +18,12 @@ const OUT_MS = 450;
 const nativeVT = 'CSSViewTransitionRule' in window && 'onpagereveal' in window;
 
 const depthColour = () => (window.__world && window.__world.colour) || getComputedStyle(root).getPropertyValue('--midnight').trim() || '#081b29';
-const handOver = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), c: depthColour() })); } catch (e) { /* storage off: no veil */ } };
+const handOver = () => {
+  try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), c: depthColour() })); } catch (e) { /* storage off: no veil */ }
+  // this page is leaving: stop its render loop so its frames don't compete with the
+  // navigation (tearing down a live WebGL page is slow enough on its own)
+  if (window.__world) window.__world.leaving = true;
+};
 
 function isInternalNav(a, e) {
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;

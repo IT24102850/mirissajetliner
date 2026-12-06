@@ -420,8 +420,8 @@ button[disabled].btn-amber, button[disabled].btn-ghost, .btn-amber[aria-disabled
 .price-card__price { font: 800 30px/1 var(--f-display); color: var(--amber); }
 .price-card__price small { font: 500 13px var(--f-ui); color: var(--ink-3); margin-left: 6px; }
 .price-card__list { display: grid; gap: 6px; font-size: 13.5px; color: var(--ink-2); }
-.price-card__list li { display: flex; gap: 8px; }
-.price-card__list li::before { content: ''; flex: none; width: 6px; height: 6px; margin-top: 7px; border-radius: 50%; background: var(--amber); }
+.price-card__list li { position: relative; padding-left: 14px; }
+.price-card__list li::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
 .price-card__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 6px; }
 .price-alt { display: block; font: 500 12px/1.3 var(--f-ui); color: var(--ink-3); margin-top: 4px; }
 
@@ -506,10 +506,23 @@ button[disabled].btn-amber, button[disabled].btn-ghost, .btn-amber[aria-disabled
 body.working main { position: relative; z-index: 2; }
 .page-intro { position: relative; min-height: var(--intro-h, 120vh); display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--gutter) 12vh; }
 .page-intro__inner { position: sticky; bottom: 12vh; max-width: 760px; }
+/* One scrim for the whole page, on the fixed stage: the intro's type sits low over a
+   bright dawn sea, and a scrim that lived on the section would show a seam where it ended. */
+.mode-world body.working .stage::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;   /* over #oceanCanvas (z-index 1) */
+  background: linear-gradient(180deg, rgba(4,12,20,0) 16%, rgba(4,12,20,.5) 52%, rgba(4,12,20,.86));
+}
+/* the intro sits over a bright dawn sea: hold the small type legible on it */
+.page-intro .eyebrow { text-shadow: 0 1px 12px rgba(4,12,20,.9); }
+.page-intro .lede { color: var(--ink); text-shadow: 0 1px 14px rgba(4,12,20,.75); }
 .panel-wrap { width: min(1120px, 100% - 2 * var(--gutter)); margin: 0 auto; display: grid; gap: 28px; padding-bottom: 96px; }
 .panel { padding: clamp(20px, 3vw, 36px); scroll-margin-top: 88px; }
 .panel > .eyebrow + .scene-h2 { margin-top: 8px; }
 .panel__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 22px; }
+body.working { --nav-shade: 1; }
+/* panels scroll under the bar, so it turns solid once the page moves (site.js) */
+.site-nav.is-stuck { background: rgba(4,12,20,.82); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); border-bottom: 1px solid rgba(255,255,255,.08); }
+.site-nav.is-stuck::before { opacity: 0; }
 .mode-static body.working { background: linear-gradient(180deg, var(--midnight), var(--deep) 40%, var(--midnight)); }
 .mode-static .page-intro { min-height: 70vh; background: linear-gradient(180deg, rgba(4,12,20,.25), rgba(8,27,41,.95)), var(--intro-img, none) center / cover; }
 
@@ -598,24 +611,119 @@ body.working .site-footer { margin: 0 auto 40px; }
 .motion-calm::view-transition-old(root), .motion-calm::view-transition-new(root) { animation-duration: .2s; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root) { animation-name: vt-new; animation-direction: reverse; } }
 
-/* the veil: depth colour + rising bubbles (no extra DOM — a pseudo-element on <html>) */
+/* The veil: depth colour on ::after, rising bubbles on ::before (no extra DOM).
+   The bubbles move with a transform, not background-position, so the whole thing stays on
+   the compositor — repainting a full-screen layer every frame over a live WebGL canvas
+   stalls the main thread and delays the navigation itself. All three bubble tiles are
+   180px tall so one translate loops them seamlessly. */
 html.vt-veil::after {
-  content: ''; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+  content: ''; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; will-change: opacity;
   background-color: var(--vt-color, var(--midnight));
+  background-image: radial-gradient(120% 80% at 50% 110%, rgba(0,0,0,.35), transparent 60%);
+}
+html.vt-veil::before {
+  content: ''; position: fixed; left: 0; right: 0; top: 0; height: calc(100% + 180px);
+  z-index: 2147483001; pointer-events: none; will-change: transform, opacity;
   background-image:
     radial-gradient(circle at 50% 50%, rgba(220,245,255,.55) 0 2px, rgba(220,245,255,.12) 3px, transparent 5px),
     radial-gradient(circle at 50% 50%, rgba(220,245,255,.45) 0 1.5px, transparent 4px),
-    radial-gradient(circle at 50% 50%, rgba(220,245,255,.35) 0 3px, rgba(220,245,255,.08) 4px, transparent 7px),
-    radial-gradient(120% 80% at 50% 110%, rgba(0,0,0,.35), transparent 60%);
-  background-size: 140px 180px, 90px 130px, 230px 260px, 100% 100%;
-  background-position: 20px 0, 60px 40px, 0 90px, 0 0;
+    radial-gradient(circle at 50% 50%, rgba(220,245,255,.35) 0 3px, rgba(220,245,255,.08) 4px, transparent 7px);
+  background-size: 140px 180px, 90px 180px, 230px 180px;
+  background-position: 20px 0, 60px 40px, 0 90px;
   animation: vt-bubbles 1.4s linear infinite;
-  opacity: 1; transition: opacity .6s cubic-bezier(.22,.61,.36,1);
 }
-html.vt-leaving::after { animation: vt-bubbles 1.4s linear infinite, vt-veil-in .45s cubic-bezier(.4,0,1,1) both; }
-html.vt-leaving body { filter: blur(8px) brightness(.55); transition: filter .45s cubic-bezier(.4,0,1,1); }
-html.vt-veil.vt-lift::after { opacity: 0; }
-@keyframes vt-bubbles { to { background-position: 20px -180px, 60px -90px, 0 -170px, 0 0; } }
+html.vt-veil::before, html.vt-veil::after { opacity: 1; transition: opacity .6s cubic-bezier(.22,.61,.36,1); }
+html.vt-leaving::before, html.vt-leaving::after { animation-name: vt-bubbles, vt-veil-in; animation-duration: 1.4s, .45s; animation-timing-function: linear, cubic-bezier(.4,0,1,1); animation-iteration-count: infinite, 1; animation-fill-mode: none, both; }
+html.vt-leaving::after { animation-name: vt-veil-in; animation-duration: .45s; animation-iteration-count: 1; }
+html.vt-veil.vt-lift::before, html.vt-veil.vt-lift::after { opacity: 0; }
+@keyframes vt-bubbles { to { transform: translate3d(0, -180px, 0); } }
 @keyframes vt-veil-in { from { opacity: 0; } }
-.motion-calm.vt-veil::after { animation: none; background-image: none; }
+.motion-calm.vt-veil::before { display: none; }
+/* Blurring the whole body costs a full rasterize of the page every frame. Over a live
+   WebGL canvas that stalls the main thread for seconds and delays the navigation itself,
+   so the blur is only for pages without a 3D canvas — the veil covers the cut either way. */
+html.mode-static.vt-leaving body { filter: blur(8px) brightness(.55); transition: filter .45s cubic-bezier(.4,0,1,1); }
 .motion-calm.vt-leaving body { filter: none; }
+
+/* ======================================================================
+   /book-now — Template B, usability first
+   Layout rule: the Unify iframe sits in a solid container. No
+   backdrop-filter and no transforms on it or on any ancestor.
+   ====================================================================== */
+.page-book { --intro-h: 120vh; }
+.jump-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.jump-chips .glass-chip { min-height: 44px; white-space: normal; }
+/* cards inside a glass panel: no second blur layer (cheap on phones) */
+.panel .glass-card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255,255,255,.045); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+.panel__grid--4 { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.price-card__price--ask { font-size: 24px; }
+
+.charter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-top: 22px; }
+.charter-card { display: grid; grid-template-columns: minmax(130px, 38%) 1fr; padding: 0; }
+.charter-card picture { border-radius: var(--radius-card) 0 0 var(--radius-card); overflow: hidden; background: rgba(4,12,20,.55); }
+/* these are posters with the offer printed on them — show them whole, never cropped */
+.charter-card img { width: 100%; height: 100%; object-fit: contain; }
+.charter-card__body { padding: 20px; }
+.charter-extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }
+.charter-extras__tile { display: flex; flex-direction: column; gap: 6px; }
+.charter-extras__tile b { font: 700 16px/1.2 var(--f-display); color: var(--amber); }
+.charter-extras__tile span { font-size: 13.5px; color: var(--ink-2); }
+.charter-extras__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.booking-section .booking-switch { margin: 22px 0 20px; }
+.booking-widget { position: relative; max-width: 680px; margin: 0 auto; min-height: 320px; border-radius: 14px; background: rgba(8,27,41,.92); }
+.booking-widget iframe { display: block; width: 100%; border: 0; }
+.booking-widget .booking-loading { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; padding: 40px 16px; text-align: center; color: var(--ink-2); font-size: 14px; }
+.booking-widget .booking-loading.is-static { position: static; padding: 0 0 14px; }
+.booking-widget .booking-loading[hidden] { display: none; }
+.booking-fallback { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+.booking-fallback[hidden], .booking-widget[hidden] { display: none; }
+.booking-form__h, .booking-summary__h { font: 700 19px/1.2 var(--f-display); text-transform: uppercase; }
+.booking-form .error { display: none; }
+.booking-summary { display: none; }
+.booking-summary.active { display: block; }
+#panePrivate .booking-summary.active, #paneTours .booking-summary.active { margin-top: 20px; }
+.total-value--ask { font-size: 18px; }
+
+/* Snorkeling / Scuba Diving toggle switch (two radios styled as one segmented pill) */
+.tour-toggle { border: 0; margin: 0; padding: 0; min-width: 0; }
+.tour-toggle legend { padding: 0; margin-bottom: 6px; font: 600 12px/1.2 var(--f-ui); letter-spacing: .04em; color: var(--ink-2); }
+.tour-toggle__track { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--radius-pill); border: 1px solid var(--glass-line); background: rgba(8,27,41,.6); }
+.tour-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.tour-toggle label { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; padding: 6px 12px; border-radius: var(--radius-pill); cursor: pointer; text-align: center; color: var(--ink-2); transition: background .25s var(--ease-cine), color .25s; }
+.tour-toggle label span { font: 700 14px/1.1 var(--f-ui); }
+.tour-toggle label small { font-size: 11.5px; line-height: 1.2; opacity: .8; }
+.tour-toggle label:hover { color: var(--ink); }
+.tour-toggle input:checked + label { color: #1c1305; background: var(--amber-grad); }
+.tour-toggle input:focus-visible + label { outline: 2px solid var(--amber); outline-offset: 2px; }
+.summary-grid { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin-top: 14px; font-size: 14px; }
+.summary-grid .label { color: var(--ink-3); }
+.summary-grid .value { color: var(--ink); overflow-wrap: anywhere; }
+.summary-grid [hidden] { display: none; }
+.total-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--glass-line); }
+.total-label { font: 600 12px/1.2 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.total-value { font: 800 26px/1 var(--f-display); color: var(--amber); }
+.booking-summary .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.booking-summary .btn--whatsapp { background: #25d366; color: #052e14; box-shadow: none; }
+.booking-summary .btn--whatsapp .i { color: currentColor; }
+.confirmation-note { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 14px; background: rgba(37,211,102,.1); border: 1px solid rgba(37,211,102,.35); }
+.confirmation-note.show { display: block; }
+.btn--submit { width: 100%; }
+.charter-note { margin-top: 12px; font-size: 13px; color: var(--ink-3); }
+.charter-note a, .booking-alt a { color: var(--amber); text-decoration: underline; text-underline-offset: 3px; }
+.booking-widget-foot { margin-top: 20px; text-align: center; }
+.booking-alt { font-size: 14px; color: var(--ink-2); }
+#bookBar { transition: transform .3s var(--ease-cine), opacity .3s; }
+#bookBar.is-away { transform: translateY(140%); opacity: 0; pointer-events: none; }
+
+@media (max-width: 759px) {
+  .page-book { --intro-h: 80vh; }
+  body.page-book { padding-bottom: 84px; }
+  .booking-fallback { grid-template-columns: 1fr; }
+  .charter-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .charter-card { grid-template-columns: 1fr; }
+  .charter-card picture { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+  .charter-card img { height: auto; }
+}

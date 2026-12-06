@@ -10,7 +10,8 @@ import { createPath, createScenes } from './camera-path.js';
  *     cards: { root, chips, iso },  // CSS3D card options (see cards3d.js)
  *     scroll: { scrub, mode },      // mode 'journey' (whole page drives p) | 'intro' (first introVh only)
  *     fps,                          // cap (Template B backgrounds run at 30)
- *     pauseOnInput,                 // stop rendering while a form field has focus
+ *     pauseOnInput,                 // stop rendering while a form field (or an embedded iframe) has focus
+ *     drift,                        // slow camera sway in world units (Template B backgrounds)
  *     onFrame(p, dt, time),         // page hook after the cards update
  *   }) → { stage, cards, path, scenes, goTo, get progress() }
  *
@@ -45,7 +46,7 @@ export async function createWorld(cfg) {
   const anchors = [...document.querySelectorAll('[data-anchor]')];
   const scrollMode = cfg.scroll?.mode || 'journey';
 
-  window.__world = { ready: false, loaded: false, p: 0, tier: 0, tourDone: false };
+  window.__world = { ready: false, loaded: false, p: 0, tier: 0, tourDone: false, leaving: false };
 
   const [{ createStage }, { createCards }, { onLoadProgress }] = await Promise.all([
     import('./stage.js'), import('./cards3d.js'), import('./assets.js'),
@@ -64,7 +65,7 @@ export async function createWorld(cfg) {
   // ---------- the world ----------
   const stage = createStage(canvas, {
     small, path, env: cfg.env, cast: cfg.cast, load: cfg.load, above: cfg.above, below: cfg.below, look: cfg.look,
-    timeScale: calm ? 0.6 : 1, minTier: saveData ? 3 : 0,
+    timeScale: calm ? 0.6 : 1, minTier: saveData ? 3 : 0, drift: (cfg.drift || 0) * (calm ? 0.5 : 1),
     onFirstFrame: () => { root.classList.add('is-rendering'); window.__world.ready = true; },
   });
   const cards = cssLayer
@@ -155,6 +156,9 @@ export async function createWorld(cfg) {
     const isField = (el) => el && el.matches && el.matches('input, select, textarea, [contenteditable="true"]');
     document.addEventListener('focusin', (e) => { inputPaused = isField(e.target); });
     document.addEventListener('focusout', () => { setTimeout(() => { inputPaused = isField(document.activeElement); if (!inputPaused) kick(); }, 0); });
+    // typing inside an embedded form (e.g. the booking iframe) blurs this window with the iframe active
+    addEventListener('blur', () => { setTimeout(() => { if (document.activeElement && document.activeElement.tagName === 'IFRAME') inputPaused = true; }, 0); });
+    addEventListener('focus', () => { if (inputPaused && !isField(document.activeElement)) { inputPaused = false; kick(); } });
   }
 
   // ---------- loop ----------
@@ -163,7 +167,7 @@ export async function createWorld(cfg) {
   function kick() { last = performance.now(); requestAnimationFrame(frame); }
   document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) kick(); });
   function frame(now) {
-    if (!running || inputPaused) return;
+    if (!running || inputPaused || window.__world.leaving) return;
     if (minFrame && now - lastDraw < minFrame) { requestAnimationFrame(frame); return; }
     lastDraw = now;
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
@@ -178,7 +182,8 @@ export async function createWorld(cfg) {
     const p = state.p;
     window.__world.p = p;
     window.__world.tier = stage.quality.tier;
-    if ((++frameNo % 20) === 0) window.__world.colour = stage.colour();
+    window.__world.frames = ++frameNo;
+    if ((frameNo % 20) === 0) window.__world.colour = stage.colour();
     chrome(p);
     stage.render(p, dt, time);           // camera + ocean + animals
     if (cards) {

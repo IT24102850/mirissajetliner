@@ -1,1112 +1,727 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
-  <link rel="icon" type="image/x-icon" href="./images/gallery/favicon.ico" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Book Now - Mirissa Jetliner Whale Watching</title>
-  <meta name="description" content="Book your premium whale watching tour with Mirissa Jetliner. Secure your spot for an unforgettable adventure in Mirissa, Sri Lanka." />
-  <link rel="canonical" href="https://mirissajetliner.com/book-now" />
-  <meta property="og:title" content="Book Now - Mirissa Jetliner" />
-  <meta property="og:description" content="Secure your whale watching tour with Mirissa Jetliner. Premium tours, certified crew, all-inclusive." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://mirissajetliner.com/book-now" />
-  <meta property="og:image" content="https://mirissajetliner.com/images/whale303.jpg" />
+  <meta name="description" content="Book your premium whale watching tour with Mirissa Jetliner. Secure your spot for an unforgettable adventure in Mirissa, Sri Lanka.">
+  <link rel="canonical" href="https://www.mirissajetliner.com/book-now">
+  <meta name="theme-color" content="#081b29">
+  <meta property="og:title" content="Book Now - Mirissa Jetliner">
+  <meta property="og:description" content="Secure your whale watching tour with Mirissa Jetliner. Premium tours, certified crew, all-inclusive.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.mirissajetliner.com/book-now">
+  <meta property="og:image" content="https://www.mirissajetliner.com/images/whale303.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/images/gallery/favicon.ico">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <!-- @head-mode -->
+  <!-- Render mode before first paint: 3D unless WebGL is missing, ?static=1, or Simple view was chosen.
+       Reduced motion keeps 3D (motion-calm). Shared partial: edit partials/head-mode.html, then npm run partials. -->
+  <script>
+    (function () {
+      var d = document.documentElement, q = new URLSearchParams(location.search);
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var gl = false;
+      try { var c = document.createElement('canvas'); gl = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) {}
+      var force = q.get('static');
+      var pref = null; try { pref = localStorage.getItem('mj-view'); } catch (e) {}
+      var stat = force === '1' || (force !== '0' && (!gl || pref === 'simple'));
+      if (reduce) d.classList.add('motion-calm');
+      d.classList.add(stat ? 'mode-static' : 'mode-world');
+      if (q.has('poster')) d.classList.add('mode-poster');
+      // Chromium sometimes skips a cross-document view transition it started (it can't capture a heavy
+      // page) and reports the leftover rejection here. The veil already covers that cut, so drop just that error.
+      addEventListener('unhandledrejection', function (e) {
+        var r = e.reason;
+        if (r && r.name === 'InvalidStateError' && /^Transition was aborted/.test(r.message || '')) e.preventDefault();
+      });
+      // arriving from another page: start under the same depth colour (js/world/transition.js lifts it)
+      try {
+        var vt = JSON.parse(sessionStorage.getItem('mj-vt') || 'null');
+        sessionStorage.removeItem('mj-vt');
+        if (vt && Date.now() - vt.t < 4000) { d.classList.add('vt-veil'); d.style.setProperty('--vt-color', vt.c); }
+      } catch (e) {}
+    })();
+  </script>
+  <!-- /@head-mode -->
   <!-- Booking widget: open the connections early and wake the backend
        first thing, so its cold start overlaps the page load. -->
-  <link rel="preconnect" href="https://se-3090-se-002.vercel.app" />
-  <link rel="preconnect" href="https://sme-backend-lxsp.onrender.com" crossorigin />
+  <link rel="preconnect" href="https://se-3090-se-002.vercel.app">
+  <link rel="preconnect" href="https://sme-backend-lxsp.onrender.com" crossorigin>
   <script src="/js/warm-booking.js" async></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/ocean-cinema.css" />
-  <style>
-    /* ===== RESET & VARIABLES (mirror index) ===== */
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    :root {
-      --abyss: #030d13;
-      --deep: #072330;
-      --mid: #0f3f52;
-      --surface-teal: #1b7a8c;
-      --dawn: #f3a35c;
-      --dawn-soft: #ffd9a0;
-      --foam: #f4faf8;
-      --ink: #dff3f0;
-      --mist: #8fb4bc;
-      --line: rgba(223, 243, 240, 0.12);
-      --card: rgba(244, 250, 248, 0.045);
-      --card-hover: rgba(244, 250, 248, 0.08);
-      --display: 'Fraunces', Georgia, serif;
-      --body: 'Inter', -apple-system, sans-serif;
-      --mono: 'IBM Plex Mono', ui-monospace, monospace;
-      --shadow-glow: 0 20px 40px -12px rgba(0,0,0,0.7);
-    }
-    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
-    body {
-      font-family: var(--body);
-      background: var(--abyss);
-      color: var(--ink);
-      line-height: 1.6;
-      overflow-x: hidden;
-      background-image: url('images/whale303.jpg');
-      background-size: cover;
-      background-position: center 30%;
-      background-attachment: fixed;
-    }
-    a { color: inherit; text-decoration: none; }
-    img { max-width: 100%; display: block; }
-    ul { list-style: none; }
-    :focus-visible {
-      outline: 2px solid var(--dawn);
-      outline-offset: 3px;
-      border-radius: 4px;
-    }
-
-    /* ===== OVERLAY ===== */
-    .body-overlay {
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(3,13,19,.6) 0%, rgba(5,20,28,.85) 45%, var(--abyss) 100%);
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    /* ===== HEADER ===== */
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 18px 6%;
-      position: fixed;
-      width: 100%;
-      top: 0;
-      z-index: 1000;
-      background: transparent;
-      transition: background .4s ease, border-color .4s ease, padding .3s ease, box-shadow .3s ease;
-    }
-    .header.scrolled {
-      background: rgba(3, 13, 19, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 6%;
-      box-shadow: 0 4px 30px rgba(0,0,0,0.4);
-    }
-    .logo { display: flex; align-items: center; gap: 10px; }
-    .logo a { display: flex; align-items: center; gap: 10px; }
-    .logo img { width: 28px; height: 28px; border-radius: 6px; box-shadow: 0 0 12px rgba(243,163,92,0.2); }
-    .logo span {
-      font-family: var(--display);
-      font-size: 20px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      color: var(--foam);
-      text-shadow: 0 0 20px rgba(243,163,92,0.15);
-    }
-    .nav-menu { display: flex; align-items: center; gap: 36px; }
-    .nav-menu a {
-      font-size: 13px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      font-weight: 500;
-      color: var(--mist);
-      position: relative;
-      padding-bottom: 4px;
-      transition: color .25s;
-    }
-    .nav-menu a::after {
-      content: '';
-      position: absolute;
-      left: 0; bottom: 0;
-      width: 0; height: 1.5px;
-      background: var(--dawn);
-      transition: width .3s ease;
-    }
-    .nav-menu a:hover { color: var(--foam); }
-    .nav-menu a:hover::after { width: 100%; }
-    .mobile-menu-btn {
-      display: none;
-      background: none;
-      border: none;
-      color: var(--foam);
-      font-size: 26px;
-      cursor: pointer;
-      z-index: 1001;
-      padding: 4px 8px;
-    }
-
-    /* ===== MAIN CONTENT ===== */
-    .main-content {
-      position: relative;
-      z-index: 1;
-      padding: 120px 6% 80px;
-      max-width: 1280px;
-      margin: 0 auto;
-    }
-
-    /* Hero */
-    .page-hero {
-      text-align: center;
-      padding: 40px 0 30px;
-    }
-    .page-hero h1 {
-      font-family: var(--display);
-      font-size: clamp(40px, 6vw, 64px);
-      font-weight: 500;
-      color: var(--foam);
-      letter-spacing: -0.01em;
-      text-shadow: 0 4px 40px rgba(0,0,0,0.5);
-    }
-    .page-hero p {
-      max-width: 55ch;
-      margin: 18px auto 0;
-      color: var(--mist);
-      font-size: 17px;
-    }
-    .page-hero .eyebrow {
-      font-family: var(--mono);
-      font-size: 12px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--dawn-soft);
-      margin-bottom: 16px;
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .page-hero .eyebrow::before {
-      content: '';
-      width: 32px; height: 1.5px;
-      background: var(--dawn);
-      box-shadow: 0 0 10px rgba(243,163,92,0.5);
-    }
-    .page-hero .eyebrow::after {
-      content: '';
-      width: 32px; height: 1.5px;
-      background: var(--dawn);
-      box-shadow: 0 0 10px rgba(243,163,92,0.5);
-    }
-
-    /* Pricing Cards */
-    .pricing-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 24px;
-      margin: 30px 0 40px;
-    }
-    .pricing-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 28px 24px;
-      text-align: center;
-      backdrop-filter: blur(4px);
-      box-shadow: var(--shadow-glow);
-      transition: all .3s ease;
-    }
-    .pricing-card:hover {
-      transform: translateY(-5px);
-      background: var(--card-hover);
-      border-color: rgba(223, 243, 240, 0.2);
-    }
-    .pricing-card h3 {
-      font-family: var(--display);
-      font-size: 24px;
-      color: var(--dawn-soft);
-      font-weight: 500;
-      margin-bottom: 8px;
-    }
-    .pricing-card .price {
-      font-family: var(--mono);
-      font-size: 32px;
-      color: var(--dawn);
-      margin: 12px 0;
-    }
-    .pricing-card .price small {
-      font-size: 16px;
-      color: var(--mist);
-    }
-    .pricing-card ul {
-      text-align: left;
-      margin: 16px 0;
-    }
-    .pricing-card ul li {
-      padding-left: 20px;
-      position: relative;
-      margin-bottom: 6px;
-      color: var(--mist);
-      font-size: 14px;
-    }
-    .pricing-card ul li::before {
-      content: '＋';
-      position: absolute;
-      left: 0;
-      color: var(--dawn);
-      font-family: var(--mono);
-      font-size: 12px;
-    }
-    .pricing-card .btn {
-      padding: 12px 32px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      transition: all .3s ease;
-      display: inline-block;
-      border: 1px solid transparent;
-      cursor: pointer;
-      background: var(--dawn);
-      color: var(--abyss);
-      margin-top: 8px;
-    }
-    .pricing-card .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 26px -8px rgba(243,163,92,0.6);
-    }
-
-    /* Booking Form */
-    .booking-section {
-      margin-top: 20px;
-    }
-    .booking-widget { max-width: 680px; margin: 0 auto; position: relative; }
-    /* Sits over the (transparent, still empty) iframe until the widget
-       reports in, so the box never reads as blank. */
-    .booking-widget .booking-loading { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
-    .booking-widget .booking-loading.is-static { position: static; padding: 0 0 14px; }
-    .booking-widget .booking-loading[hidden] { display: none; }
-    .booking-alt { margin-top: 18px; text-align: center; font-size: 13px; color: var(--mist); }
-    .booking-alt a { color: var(--dawn-soft); text-decoration: underline; text-underline-offset: 3px; }
-
-    /* Fallback: the original WhatsApp form, shown only if the Unify widget
-       cannot load (Unify not deployed yet, network blocked, wrong host). */
-    .booking-fallback {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 40px;
-      align-items: start;
-    }
-    .booking-fallback[hidden], .booking-widget[hidden] { display: none; }
-    .booking-loading { padding: 40px 0; text-align: center; color: var(--mist); font-size: 14px; }
-    .booking-form {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 32px 28px;
-      backdrop-filter: blur(4px);
-      box-shadow: var(--shadow-glow);
-    }
-    .booking-form h2 {
-      font-family: var(--display);
-      font-size: 26px;
-      color: var(--dawn-soft);
-      font-weight: 500;
-      margin-bottom: 20px;
-    }
-    .booking-form label {
-      font-size: 13px;
-      color: var(--mist);
-      display: block;
-      margin-bottom: 4px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .booking-form input,
-    .booking-form select,
-    .booking-form textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: rgba(3, 13, 19, 0.5);
-      color: var(--foam);
-      font-family: var(--body);
-      font-size: 14px;
-      transition: border-color .3s ease;
-      margin-bottom: 16px;
-    }
-    .booking-form input:focus,
-    .booking-form select:focus,
-    .booking-form textarea:focus {
-      border-color: var(--dawn);
-      outline: none;
-    }
-    .booking-form textarea {
-      height: 80px;
-      resize: vertical;
-    }
-    .booking-form .btn--submit {
-      padding: 14px 32px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      transition: all .3s ease;
-      display: inline-block;
-      border: 1px solid transparent;
-      cursor: pointer;
-      background: var(--dawn);
-      color: var(--abyss);
-      width: 100%;
-    }
-    .booking-form .btn--submit:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 26px -8px rgba(243,163,92,0.6);
-    }
-    .booking-form .error {
-      color: #ff6b6b;
-      font-size: 13px;
-      margin: -8px 0 12px;
-      display: none;
-    }
-
-    /* Booking Summary */
-    .booking-summary {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 32px 28px;
-      backdrop-filter: blur(4px);
-      box-shadow: var(--shadow-glow);
-      display: none;
-    }
-    .booking-summary.active {
-      display: block;
-    }
-    .booking-summary h3 {
-      font-family: var(--display);
-      font-size: 24px;
-      color: var(--dawn-soft);
-      font-weight: 500;
-      margin-bottom: 16px;
-      text-align: center;
-    }
-    .summary-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px 16px;
-      margin-bottom: 16px;
-    }
-    .summary-grid .label {
-      color: var(--mist);
-      font-size: 13px;
-      font-weight: 500;
-    }
-    .summary-grid .value {
-      color: var(--foam);
-      font-size: 14px;
-      font-weight: 600;
-      text-align: right;
-    }
-    .total-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 14px 0;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 16px;
-    }
-    .total-row .total-label {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--mist);
-    }
-    .total-row .total-value {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--dawn);
-    }
-    .booking-summary .actions {
-      display: flex;
-      gap: 12px;
-    }
-    .booking-summary .actions .btn {
-      padding: 12px 24px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      transition: all .3s ease;
-      display: inline-block;
-      border: 1px solid transparent;
-      cursor: pointer;
-      flex: 1;
-      text-align: center;
-    }
-    .booking-summary .actions .btn--secondary {
-      background: transparent;
-      border-color: var(--line);
-      color: var(--mist);
-    }
-    .booking-summary .actions .btn--secondary:hover {
-      border-color: var(--dawn);
-      color: var(--foam);
-    }
-    .booking-summary .actions .btn--whatsapp {
-      background: #25D366;
-      color: #fff;
-    }
-    .booking-summary .actions .btn--whatsapp:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.4);
-    }
-    .booking-summary .confirmation-note {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 10px;
-      background: rgba(37, 211, 102, 0.08);
-      border: 1px solid rgba(37, 211, 102, 0.2);
-      text-align: center;
-      font-size: 14px;
-      color: var(--mist);
-      display: none;
-    }
-    .booking-summary .confirmation-note.show {
-      display: block;
-    }
-    .booking-summary .confirmation-note strong {
-      color: var(--dawn-soft);
-    }
-
-    /* ===== SOCIAL DOCK — premium, glossy ===== */
-    .social-dock {
-      position: fixed;
-      bottom: 28px;
-      right: 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      z-index: 850;
-    }
-    .social-dock a {
-      width: 44px;
-      height: 44px;
-      background: rgba(7, 35, 48, 0.7);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid var(--line);
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform .3s cubic-bezier(.34,1.56,.64,1), border-color .3s ease, background .3s ease, box-shadow .3s ease;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
-    }
-    .social-dock a:hover {
-      transform: translateY(-4px) scale(1.05);
-      border-color: var(--dawn);
-      background: rgba(15, 63, 82, 0.9);
-      box-shadow: 0 8px 28px rgba(243,163,92,0.25);
-    }
-    .social-dock svg {
-      width: 18px;
-      height: 18px;
-      stroke: var(--mist);
-      fill: none;
-      transition: stroke .3s ease, fill .3s ease;
-    }
-    .social-dock a[data-fill] svg { fill: var(--mist); stroke: none; }
-    .social-dock a:hover svg { stroke: var(--dawn-soft); }
-    .social-dock a:hover svg[data-fillicon] { fill: var(--dawn-soft); }
-    .social-dock a:hover svg { fill: var(--dawn-soft); }
-    /* ===== RESPONSIVE ===== */
-    @media (max-width: 768px) {
-      .header { padding: 12px 5%; }
-      .mobile-menu-btn { display: block; }
-      .nav-menu {
-        position: fixed;
-        top: 0; right: 0;
-        height: 100vh;
-        width: 76%;
-        max-width: 320px;
-        background: rgba(3,13,19,0.97);
-        backdrop-filter: blur(16px);
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
-        gap: 28px;
-        padding: 0 40px;
-        transform: translateX(100%);
-        transition: transform .4s cubic-bezier(.25,.46,.45,.94);
-        border-left: 1px solid var(--line);
-        box-shadow: -8px 0 40px rgba(0,0,0,0.5);
-      }
-      .nav-menu.active { transform: translateX(0); }
-      .main-content { padding: 100px 5% 50px; }
-      .page-hero { padding: 20px 0 20px; }
-      .pricing-grid { grid-template-columns: 1fr; }
-      .booking-fallback { grid-template-columns: 1fr; gap: 30px; }
-      .booking-form { padding: 24px 18px; }
-      .booking-summary { padding: 24px 18px; }
-      .summary-grid { grid-template-columns: 1fr 1fr; gap: 4px 12px; }
-      .booking-summary .actions { flex-direction: column; }
-      .booking-form h2 { font-size: 22px; }
-      .booking-summary h3 { font-size: 20px; }
-      .social-dock { bottom: 80px; right: 16px; }
-      .social-dock a { width: 40px; height: 40px; }
-    }
-    @media (max-width: 480px) {
-      .page-hero h1 { font-size: 32px; }
-      .pricing-card .price { font-size: 26px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
-    }
-  
-    /* ===== Private speed boat charters ===== */
-    .section-head { text-align: center; margin: 56px auto 6px; max-width: 720px; }
-    .section-head .eyebrow { justify-content: center; }
-    .section-head h2 { font-family: var(--display); font-weight: 500; font-size: clamp(26px, 4vw, 36px); color: var(--foam); margin: 6px 0 8px; }
-    .section-head p { color: var(--mist); font-size: 15px; }
-    .charter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin: 26px 0 18px; }
-    .charter-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-glow); display: flex; flex-direction: column; transition: transform .3s ease, border-color .3s ease; }
-    .charter-card:hover { transform: translateY(-4px); border-color: rgba(223,243,240,0.22); }
-    .charter-card img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
-    .charter-card .body { padding: 22px 22px 26px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-    .charter-card h3 { font-family: var(--display); font-weight: 500; font-size: 24px; color: var(--dawn-soft); }
-    .charter-card .price { font-family: var(--mono); font-size: 30px; color: var(--dawn); }
-    .charter-card .price small { font-size: 14px; color: var(--mist); font-family: var(--body); }
-    .charter-card ul li { padding-left: 20px; position: relative; margin-bottom: 5px; color: var(--mist); font-size: 14px; }
-    .charter-card ul li::before { content: '\FF0B'; position: absolute; left: 0; color: var(--dawn); font-family: var(--mono); font-size: 12px; }
-    .charter-card .btn { margin-top: auto; align-self: flex-start; padding: 12px 28px; border-radius: 999px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; background: var(--dawn); color: var(--abyss); transition: transform .3s ease, box-shadow .3s ease; }
-    .charter-card .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px -8px rgba(243,163,92,0.6); }
-    .charter-extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 8px; }
-    .charter-extras .tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
-    .charter-extras .tile b { display: block; color: var(--dawn-soft); font-family: var(--mono); font-size: 18px; margin-bottom: 2px; }
-    .charter-extras .tile span { color: var(--mist); font-size: 13.5px; }
-    .charter-extras .tile a { color: var(--dawn-soft); text-decoration: underline; text-underline-offset: 3px; }
-    /* Contact tile: two tap-friendly buttons instead of inline links. */
-    .charter-extras .tile.contact b { margin-bottom: 10px; }
-    .contact-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .charter-extras .tile .contact-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px;
-      font-size: 13.5px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: transform .2s ease, background .2s ease, border-color .2s ease; }
-    .charter-extras .tile .contact-btn svg { width: 16px; height: 16px; flex: none; }
-    .charter-extras .tile .contact-btn.call { color: var(--dawn-soft); border: 1px solid rgba(243,163,92,0.45); background: rgba(243,163,92,0.08); }
-    .charter-extras .tile .contact-btn.call:hover { background: rgba(243,163,92,0.16); border-color: var(--dawn); transform: translateY(-1px); }
-    .charter-extras .tile .contact-btn.wa { color: #04140c; background: #25d366; border: 1px solid #25d366; }
-    .charter-extras .tile .contact-btn.wa:hover { background: #3be07a; transform: translateY(-1px); }
-
-    /* Shared / private switch above the booking forms */
-    .booking-switch { display: flex; gap: 6px; justify-content: center; margin: 0 auto 22px; padding: 5px; border: 1px solid var(--line); border-radius: 999px; width: max-content; max-width: 100%; background: rgba(3,13,19,.55); }
-    .booking-switch button { border: 0; background: transparent; color: var(--mist); font: 600 13px var(--body); letter-spacing: .03em; padding: 10px 18px; border-radius: 999px; cursor: pointer; }
-    .booking-switch button[aria-selected="true"] { background: var(--dawn); color: var(--abyss); }
-    .booking-pane[hidden] { display: none; }
-    .charter-note { font-size: 13px; color: var(--mist); margin: 10px 0 0; }
-    .booking-form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-    @media (max-width: 560px) { .booking-form .row2 { grid-template-columns: 1fr; } .booking-switch button { padding: 9px 12px; font-size: 12px; } }
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
   <script type="importmap">{"imports":{"three":"/vendor/three@0.160.0/build/three.module.min.js","three/addons/":"/vendor/three@0.160.0/addons/"}}</script>
+  <link rel="modulepreload" href="/js/world/kit.js">
+  <link rel="modulepreload" href="/js/world/pages/book-now.js">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["LocalBusiness", "TravelAgency"],
+        "@id": "https://www.mirissajetliner.com/#business",
+        "name": "Mirissa Jetliner",
+        "url": "https://www.mirissajetliner.com/",
+        "telephone": "+94777728439",
+        "email": "wowwhales@gmail.com",
+        "address": { "@type": "PostalAddress", "streetAddress": "Mirissa Harbour", "addressLocality": "Mirissa", "addressRegion": "Southern Province", "addressCountry": "LK" },
+        "geo": { "@type": "GeoCoordinates", "latitude": 5.944, "longitude": 80.459 }
+      },
+      {
+        "@type": "TouristTrip",
+        "name": "Shared Whale Watching — Mirissa",
+        "description": "Seats on a 120-passenger upper-deck vessel from Mirissa Harbour. Daily 06:30 departure (boarding 06:00–06:30). Breakfast, Wi-Fi, life jackets and insurance included.",
+        "provider": { "@id": "https://www.mirissajetliner.com/#business" },
+        "offers": [
+          { "@type": "Offer", "name": "Adult Ticket (11 years and above)", "price": "11000", "priceCurrency": "LKR", "url": "https://www.mirissajetliner.com/book-now", "availability": "https://schema.org/InStock" },
+          { "@type": "Offer", "name": "Child Ticket (below 11 years)", "price": "5500", "priceCurrency": "LKR", "url": "https://www.mirissajetliner.com/book-now", "availability": "https://schema.org/InStock" }
+        ]
+      },
+      {
+        "@type": "TouristTrip",
+        "name": "Snorkeling — Mirissa",
+        "provider": { "@id": "https://www.mirissajetliner.com/#business" },
+        "offers": [
+          { "@type": "Offer", "name": "Adult", "price": "25", "priceCurrency": "USD", "url": "https://www.mirissajetliner.com/book-now" },
+          { "@type": "Offer", "name": "Child (under 12)", "price": "12.50", "priceCurrency": "USD", "url": "https://www.mirissajetliner.com/book-now" }
+        ]
+      },
+      {
+        "@type": "TouristTrip",
+        "name": "Coastal Boat Tour — Mirissa",
+        "provider": { "@id": "https://www.mirissajetliner.com/#business" },
+        "offers": { "@type": "Offer", "name": "Whole boat, plus wildlife ticket LKR 7,000 per person", "price": "300", "priceCurrency": "USD", "url": "https://www.mirissajetliner.com/book-now" }
+      },
+      {
+        "@type": "TouristTrip",
+        "name": "Private Whale Watching — Mirissa",
+        "provider": { "@id": "https://www.mirissajetliner.com/#business" },
+        "offers": { "@type": "Offer", "name": "Whole boat, up to 8 passengers", "price": "300", "priceCurrency": "USD", "url": "https://www.mirissajetliner.com/book-now" }
+      },
+      {
+        "@type": "TouristTrip",
+        "name": "Private Deep Sea Fishing — Mirissa",
+        "provider": { "@id": "https://www.mirissajetliner.com/#business" },
+        "offers": { "@type": "Offer", "name": "Whole boat, up to 10 passengers", "price": "400", "priceCurrency": "USD", "url": "https://www.mirissajetliner.com/book-now" }
+      }
+    ]
+  }
+  </script>
 </head>
-<body>
-<canvas id="oceanCanvas" aria-hidden="true"></canvas>
-<div class="cinema-vignette" aria-hidden="true"></div>
-<div class="cinema-grain" aria-hidden="true"></div>
-<div class="letterbox letterbox--top" aria-hidden="true"></div>
-<div class="letterbox letterbox--bottom" aria-hidden="true"></div>
-
-<!-- Background overlay -->
-<div class="body-overlay"></div>
-
-<!-- ===== HEADER ===== -->
-<header class="header" id="siteHeader">
-  <div class="logo">
-    <a href="/">
-      <img src="./images/gallery/favicon.ico" alt="Mirissa Jetliner Logo">
-      <span>Mirissa Jetliner</span>
-    </a>
-  </div>
-  <button class="mobile-menu-btn" id="menuToggle" aria-label="Toggle menu">☰</button>
-  <nav class="nav-menu" id="navMenu">
-    <a href="/">Home</a>
-    <a href="/about-us">About Us</a>
-    <a href="/blog">Blog</a>
-    <a href="/activities">Activities</a>
-    <a href="/gallery">Gallery</a>
-    <a href="/contact-us">Contact</a>
-    <a href="/research">Research</a>
+<body class="working page-book" data-world="book-now">
+<!-- @icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 19 12 7 20 7 4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-anchor" viewBox="0 0 24 24"><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/></symbol>
+    <symbol id="i-ship" viewBox="0 0 24 24"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-cloudsun" viewBox="0 0 24 24"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.95 12.65a4 4 0 0 0-5.93-4.13"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></symbol>
+    <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></symbol>
+    <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2"/><path d="M10 2v2"/><path d="M14 2v2"/></symbol>
+    <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+    <symbol id="i-aid" viewBox="0 0 24 24"><path d="M12 11v4"/><path d="M14 13h-4"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/></symbol>
+    <symbol id="i-buoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.36 18.36a9 9 0 0 0 0-12.72"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.53 2.3a.53.53 0 0 1 .95 0l2.31 4.68a2.12 2.12 0 0 0 1.6 1.16l5.16.76a.53.53 0 0 1 .3.9l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.01a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 9.8a.53.53 0 0 1 .3-.9l5.16-.76a2.12 2.12 0 0 0 1.6-1.16z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-fluke" viewBox="0 0 48 32"><path d="M24 31c-.6-5.4-1.6-9.6-4.4-13C16 13.6 9.8 13 5.2 9.6 3 8 1.6 5.6 1 3c3.6 1.2 7.6 1.4 11.6 2.6 5 1.4 9 4.6 11.4 8.4 2.4-3.8 6.4-7 11.4-8.4C39.4 4.4 43.4 4.2 47 3c-.6 2.6-2 5-4.2 6.6C38.2 13 32 13.6 28.4 18c-2.8 3.4-3.8 7.6-4.4 13Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/></symbol>
+    <symbol id="i-mask" viewBox="0 0 24 24"><path d="M2 10a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v1a4 4 0 0 1-4 4h-2.5l-1.5-2h-4l-1.5 2H6a4 4 0 0 1-4-4z"/><path d="M19 15v3a3 3 0 0 1-3 3h-1"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol>
+    <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></symbol>
+  </defs>
+</svg>
+<!-- /@icons -->
+<!-- @nav bookbar=off skip=booking-form skiplabel="Skip to the booking form" -->
+<a class="skip-link" href="#booking-form" data-skip-scene="">Skip to the booking form</a>
+<div class="load-bar" id="loadBar" aria-hidden="true"><span></span></div>
+<header class="site-nav" id="siteNav">
+  <a class="wordmark" href="/" aria-label="Mirissa Jetliner home">MIRISSA JETLINER</a>
+  <nav class="site-links" aria-label="Site">
+    <a href="/whale-watching" data-nav="whale-watching">Whale Watching</a>
+    <a href="/activities" data-nav="activities">Activities</a>
+    <a href="/gallery" data-nav="gallery">Gallery</a>
+    <a href="/blog" data-nav="blog">Blog</a>
+    <a href="/about-us" data-nav="about-us">About</a>
+    <a href="/contact-us" data-nav="contact-us">Contact</a>
   </nav>
+  <div class="nav-right">
+    <a class="btn-amber btn-amber--sm" href="/book-now" data-nav="book-now" aria-current="page">Book Now</a>
+    <button class="glass-icon-btn" id="menuOpen" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menuSheet"><svg class="i"><use href="#i-menu"/></svg></button>
+  </div>
 </header>
-
-<!-- ===== MAIN ===== -->
-<main class="main-content">
-  <!-- Hero -->
-  <section class="page-hero">
-    <div class="eyebrow">Secure Your Spot</div>
-    <h1>Book Your Adventure</h1>
-    <p>Reserve a seat on our premium whale watching vessel, or charter a private speed boat just for your group.</p>
-  </section>
-
-  <!-- Pricing: shared boat -->
-  <div class="section-head">
-    <div class="eyebrow">Shared Boat · Daily 06:30 Departure (Boarding 06:00–06:30)</div>
-    <h2>Whale Watching Tickets</h2>
-    <p>Seats on our 120-passenger upper-deck vessel from Mirissa Harbour. Breakfast, Wi-Fi, life jackets and insurance included.</p>
+<div class="menu-sheet" id="menuSheet" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+  <button class="glass-icon-btn menu-sheet__close" id="menuClose" type="button" aria-label="Close menu"><svg class="i"><use href="#i-x"/></svg></button>
+  <nav class="menu-sheet__cols" aria-label="All pages">
+    <div>
+      <p class="eyebrow">Tours</p>
+      <a href="/whale-watching" data-nav="whale-watching">Whale Watching</a>
+      <a href="/activities" data-nav="activities">Activities &amp; Private Charters</a>
+      <a href="/out-activities" data-nav="out-activities">Snorkeling, Diving &amp; Tours</a>
+      <a href="/book-now" data-nav="book-now" aria-current="page">Prices &amp; Booking</a>
+    </div>
+    <div>
+      <p class="eyebrow">Mirissa Jetliner</p>
+      <a href="/" data-nav="home">Home</a>
+      <a href="/gallery" data-nav="gallery">Gallery</a>
+      <a href="/blog" data-nav="blog">Voyage Log</a>
+      <a href="/research" data-nav="research">Research</a>
+      <a href="/about-us" data-nav="about-us">About Us</a>
+      <a href="/contact-us" data-nav="contact-us">Contact</a>
+    </div>
+  </nav>
+  <div class="menu-sheet__foot">
+    <p class="menu-sheet__contact"><a href="https://wa.me/94777728439" rel="noopener">WhatsApp</a> · <a href="tel:+94777728439">+94 77 772 8439</a> · <a href="mailto:wowwhales@gmail.com">wowwhales@gmail.com</a></p>
+    <button class="btn-ghost btn-ghost--sm" type="button" data-view-toggle><svg class="i"><use href="#i-layers"/></svg><span class="view-3d">Switch to Simple view</span><span class="view-simple">Switch to 3D view</span></button>
   </div>
-  <section class="pricing-grid">
-    <div class="pricing-card">
-      <h3>Adult Ticket</h3>
-      <div class="price" data-lkr="11000">LKR 11,000 <small>/ person</small></div>
-      <ul>
-        <li>11 years and above</li>
-        <li>Breakfast &amp; refreshments</li>
-        <li>Life jacket &amp; insurance</li>
-        <li>Free Wi-Fi &amp; music</li>
-      </ul>
-      <a href="#booking-form" class="btn" onclick="window.__showBooking && window.__showBooking('shared')">Book Now</a>
-    </div>
-    <div class="pricing-card">
-      <h3>Child Ticket</h3>
-      <div class="price" data-lkr="5500">LKR 5,500 <small>/ person</small></div>
-      <ul>
-        <li>Below 11 years</li>
-        <li>Breakfast &amp; refreshments</li>
-        <li>Life jacket &amp; insurance</li>
-        <li>Free Wi-Fi &amp; music</li>
-      </ul>
-      <a href="#booking-form" class="btn" onclick="window.__showBooking && window.__showBooking('shared')">Book Now</a>
-    </div>
-  </section>
+</div>
+<!-- /@nav -->
 
+<div class="stage" aria-hidden="true"><canvas id="oceanCanvas"></canvas></div>
 
-
-  <!-- Pricing: other shared tours (same prices as the Unify booking form) -->
-  <div class="section-head" id="other-tours">
-    <div class="eyebrow">More Tours · Season November&ndash;April</div>
-    <h2>Snorkeling, Diving, Coastal &amp; Photo Tours</h2>
-    <p>Book a place on our tours below. For scuba diving, message us on WhatsApp for the price. Coastal and photo tours are private speed boat trips: book them in the Private speed boat form. Infants travel free, and hotel pickup is free within 3&nbsp;km of Mirissa Harbour. All trips depend on the weather.</p>
-  </div>
-  <section class="pricing-grid">
-    <div class="pricing-card">
-      <h3>Snorkeling</h3>
-      <div class="price" data-usd="25">$25 <small style="white-space:nowrap">/ adult</small></div>
-      <ul>
-        <li>Child (under 12): <span data-usd="12.5">$12.50</span></li>
-        <li>About 3 hours</li>
-        <li>All snorkel gear, guided small group</li>
-        <li>Protected reef areas</li>
-      </ul>
-      <a href="?activity=Snorkeling#booking-form" class="btn">Book Now</a>
-    </div>
-    <div class="pricing-card">
-      <h3>Scuba Diving</h3>
-      <div class="price">Ask us <small style="white-space:nowrap">for the price</small></div>
-      <ul>
-        <li>Ages 12 and over</li>
-        <li>About 4 hours</li>
-        <li>Certified dive operator, guided dive</li>
-        <li>Full equipment rental</li>
-      </ul>
-      <a href="https://wa.me/94777728439?text=Hi%20Mirissa%20Jetliner%2C%20I%27d%20like%20to%20know%20the%20price%20for%20Scuba%20Diving." class="btn" target="_blank" rel="noopener">Get Price on WhatsApp</a>
-    </div>
-    <div class="pricing-card">
-      <h3>Coastal Boat Tour</h3>
-      <div class="price" data-usd="300">$300 <small style="white-space:nowrap">/ whole boat</small></div>
-      <ul>
-        <li>Plus wildlife ticket: <span data-lkr="7000">LKR 7,000</span> per person</li>
-        <li>About 2.5 hours</li>
-        <li>Birdwatching &amp; sunset views</li>
-        <li>Refreshments on board</li>
-      </ul>
-      <a href="?charter=coastal#booking-form" class="btn" data-charter="coastal">Book Now</a>
-    </div>
-    <div class="pricing-card">
-      <h3>Photo Tour</h3>
-      <div class="price">Per hour <small style="white-space:nowrap">price on request</small></div>
-      <ul>
-        <li>Private speed boat, priced by the hour</li>
-        <li>We confirm the hourly rate on WhatsApp</li>
-        <li>Expert photography guidance</li>
-        <li>Marine life &amp; coastal landscapes</li>
-      </ul>
-      <a href="?charter=photo#booking-form" class="btn" data-charter="photo">Book Now</a>
+<main id="main">
+  <!-- ===== Intro: a short flight from the surface into the water ===== -->
+  <section class="page-intro" id="intro">
+    <div class="page-intro__inner">
+      <p class="eyebrow">Secure Your Spot</p>
+      <h1 class="scene-h1">Book Your Adventure</h1>
+      <p class="lede">Reserve a seat on our premium whale watching vessel, or charter a private speed boat just for your group.</p>
+      <nav class="jump-chips" aria-label="On this page">
+        <a class="glass-chip" href="#tickets"><svg class="i i-amber"><use href="#i-fluke"/></svg>Whale Watching Tickets</a>
+        <a class="glass-chip" href="#other-tours"><svg class="i i-amber"><use href="#i-mask"/></svg>Snorkeling, Diving, Coastal &amp; Photo Tours</a>
+        <a class="glass-chip" href="#private-charters"><svg class="i i-amber"><use href="#i-ship"/></svg>The Whole Boat, Just for Your Group</a>
+      </nav>
     </div>
   </section>
 
-  <!-- Pricing: private speed boat charters -->
-  <div class="section-head" id="private-charters">
-    <div class="eyebrow">Private Speed Boat Charters</div>
-    <h2>The Whole Boat, Just for Your Group</h2>
-    <p>Exclusive private charters with Nihal Whale Watching: whale watching, deep sea fishing, fishing tours and sunset photos.</p>
-  </div>
-  <section class="charter-grid">
-    <article class="charter-card">
-      <picture>
-        <source srcset="./images/private/private-whale-watching.webp" type="image/webp">
-        <img src="./images/private/private-whale-watching.jpg" alt="Private whale watching speed boat: $300 for the whole boat, up to 8 passengers" loading="lazy" width="1080" height="1350">
-      </picture>
-      <div class="body">
-        <h3>Private Whale Watching</h3>
-        <div class="price" data-usd="300">$300 <small>for the whole boat</small></div>
-        <ul>
-          <li>Up to 8 passengers</li>
-          <li>Whale watching, plus deep sea fishing with 3 fishing rods, fishing tours or sunset photos</li>
-          <li>Life jackets, safety insurance, toilet facilities</li>
-        </ul>
-        <a href="?charter=whale#booking-form" class="btn" data-charter="whale">Request this boat</a>
+  <div class="panel-wrap">
+    <!-- ===== Shared boat tickets ===== -->
+    <section class="panel glass-card glass-card--dark" id="tickets" aria-labelledby="tickets-h">
+      <p class="eyebrow">Shared Boat · Daily 06:30 Departure (Boarding 06:00–06:30)</p>
+      <h2 class="scene-h2" id="tickets-h">Whale Watching Tickets</h2>
+      <p class="lede">Seats on our 120-passenger upper-deck vessel from Mirissa Harbour. Breakfast, Wi-Fi, life jackets and insurance included.</p>
+      <div class="panel__grid">
+        <article class="glass-card price-card">
+          <h3 class="price-card__name">Adult Ticket</h3>
+          <p class="price-card__price" data-lkr="11000">LKR 11,000 <small>/ person</small></p>
+          <ul class="price-card__list">
+            <li>11 years and above</li>
+            <li>Breakfast &amp; refreshments</li>
+            <li>Life jacket &amp; insurance</li>
+            <li>Free Wi-Fi &amp; music</li>
+          </ul>
+          <div class="price-card__actions"><a href="#booking-form" class="btn-amber btn-amber--sm" onclick="window.__showBooking && window.__showBooking('shared')">Book Now</a></div>
+        </article>
+        <article class="glass-card price-card">
+          <h3 class="price-card__name">Child Ticket</h3>
+          <p class="price-card__price" data-lkr="5500">LKR 5,500 <small>/ person</small></p>
+          <ul class="price-card__list">
+            <li>Below 11 years</li>
+            <li>Breakfast &amp; refreshments</li>
+            <li>Life jacket &amp; insurance</li>
+            <li>Free Wi-Fi &amp; music</li>
+          </ul>
+          <div class="price-card__actions"><a href="#booking-form" class="btn-amber btn-amber--sm" onclick="window.__showBooking && window.__showBooking('shared')">Book Now</a></div>
+        </article>
       </div>
-    </article>
-    <article class="charter-card">
-      <picture>
-        <source srcset="./images/private/private-deep-sea-fishing.webp" type="image/webp">
-        <img src="./images/private/private-deep-sea-fishing.jpg" alt="Private deep sea fishing speed boat: $400 for the whole boat, up to 10 passengers" loading="lazy" width="1080" height="1350">
-      </picture>
-      <div class="body">
-        <h3>Private Deep Sea Fishing</h3>
-        <div class="price" data-usd="400">$400 <small>for the whole boat</small></div>
-        <ul>
-          <li>Up to 10 passengers · twin Suzuki 200 engines</li>
-          <li>3 fishing rods provided on board</li>
-          <li>Also: fishing tours, whale watching, sunset photos</li>
-          <li>Life jackets for every guest, safety insurance</li>
-        </ul>
-        <a href="?charter=fishing#booking-form" class="btn" data-charter="fishing">Request this boat</a>
-      </div>
-    </article>
-  </section>
-  <div class="charter-extras">
-    <div class="tile"><b data-lkr="6500">LKR 6,500</b><span>Wildlife ticket, per person</span></div>
-    <div class="tile"><b>On board</b><span>Breakfast, water, king coconut, fruits, Coca-Cola or Sprite</span></div>
-    <div class="tile contact">
-      <b>Call or WhatsApp</b>
-      <div class="contact-actions">
-        <a class="contact-btn call" href="tel:+94777728439" aria-label="Call +94 77 772 8439">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          +94 77 772 8439
-        </a>
-        <a class="contact-btn wa" href="https://wa.me/94777728439" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.04 21.5h-.01a9.43 9.43 0 0 1-4.81-1.32l-.35-.2-3.58.94.96-3.49-.23-.36a9.42 9.42 0 0 1-1.44-5.03c0-5.21 4.24-9.45 9.46-9.45 2.53 0 4.9.99 6.69 2.78a9.39 9.39 0 0 1 2.77 6.68c0 5.21-4.24 9.45-9.46 9.45zM20.1 3.88A11.32 11.32 0 0 0 12.04.54C5.76.54.65 5.65.65 11.93c0 2.01.52 3.97 1.52 5.7L.55 23.46l5.97-1.57a11.36 11.36 0 0 0 5.52 1.4h.01c6.27 0 11.38-5.11 11.39-11.39a11.32 11.32 0 0 0-3.34-8.02z"/></svg>
-          WhatsApp
-        </a>
-      </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- Booking -->
-  <!-- Booking: the Unify widget.
-       Bookings placed here go straight to the Unify dashboard as Pending
-       reservations (source "Website"), with live departure times and seats
-       remaining. Configure the two values below:
-         data-unify-booking  the Mirissa Jetliner tenant id in Unify
-         data-whatsapp       the WhatsApp number: confirming also opens a chat
-                             with the booking details, like the old form did
-         script src          the deployed Unify frontend + /embed.js
-       Docs: unify repo -> docs/website-booking-widget.md -->
-  <section class="booking-section" id="booking-form">
-    <div class="section-head" style="margin-top:20px">
-      <div class="eyebrow">Book Now</div>
-      <h2>Reserve Your Trip</h2>
-    </div>
-    <div class="booking-switch" role="tablist" aria-label="Booking type">
-      <button type="button" role="tab" id="tabShared" aria-controls="paneShared" aria-selected="true">Shared boat seats</button>
-      <button type="button" role="tab" id="tabPrivate" aria-controls="panePrivate" aria-selected="false">Private speed boat</button>
-    </div>
-
-    <div class="booking-pane" id="paneShared" role="tabpanel" aria-labelledby="tabShared">
-    <div class="booking-widget" id="unifyWidget">
-      <p class="booking-loading" id="unifyLoading" role="status">Loading booking form…</p>
-      <div data-unify-booking="f15bae97-fa7e-42f5-95b7-b624db319ad2"
-           data-service="Whale Watching"
-           data-accent="#1b7a8c"
-           data-theme="dark"
-           data-timezone="Asia/Colombo"
-           data-whatsapp="94777728439"
-           data-min-height="820"></div>
-      <script>
-        /* Load the form now, not when it scrolls into view. embed.js mounts
-           at DOMContentLoaded with loading="lazy" on the iframe; this page
-           exists for the form, so mount as soon as embed.js arrives and lift
-           the lazy flag. mount() is idempotent. */
-        window.__unifyEager = function () {
-          if (window.UnifyBooking) window.UnifyBooking.mount();
-          var frame = document.querySelector('#unifyWidget iframe');
-          if (frame) frame.setAttribute('loading', 'eager');
-        };
-        /* The widget posts its height every time it resizes. Its first post
-           is its own small "Loading…" card (the app has painted, but the
-           backend hasn't answered yet); once the tours arrive it grows to
-           the full form. So: hide this overlay on the first post, and if the
-           form isn't up after 6 s the backend is waking from sleep, so say
-           so above the widget's spinner. */
-        (function () {
-          var note = document.getElementById('unifyLoading');
-          var ready = false;
-          var slow = setTimeout(function () {
-            if (ready) return;
-            note.textContent = 'Waking up the booking system. The first load can take up to a minute…';
-            note.classList.add('is-static');
-            note.hidden = false;
-          }, 6000);
-          window.addEventListener('message', function onMsg(e) {
-            if (e.origin !== 'https://se-3090-se-002.vercel.app') return;
-            var d = e.data || {};
-            if (d.source !== 'unify-booking') return;
-            if (!note.classList.contains('is-static')) note.hidden = true;
-            if (d.type === 'unify-booking:height' && d.height >= 300) {
-              ready = true;
-              clearTimeout(slow);
-              note.hidden = true;
-              window.removeEventListener('message', onMsg);
-            }
-          });
-        })();
-      </script>
-      <script>
-        /* "Book Now" links elsewhere on the site add ?activity=<tour>. Open the
-           Unify form on that tour (names as they are in Unify). Runs before
-           embed.js, which reads data-service when it mounts the form. */
-        (function () {
-          var tours = {
-            'whale watching': 'Whale Watching',
-            'snorkeling': 'Snorkeling',
-            'scuba diving': 'Scuba Diving'
-          };
-          var activity = (new URLSearchParams(location.search).get('activity') || '').trim().toLowerCase();
-          var host = document.querySelector('#unifyWidget [data-unify-booking]');
-          if (host && tours[activity]) host.setAttribute('data-service', tours[activity]);
-        })();
-      </script>
-      <script src="https://se-3090-se-002.vercel.app/embed.js" async
-              onload="window.__unifyEager()"
-              onerror="window.__unifyFailed = true; if (window.__unifyFallback) window.__unifyFallback();"></script>
-    </div>
-
-    <!-- Fallback: the original WhatsApp form. Hidden while the Unify widget
-         is working; shown automatically if embed.js fails to load or does
-         not mount within a few seconds, so the page always has a way to book. -->
-    <div class="booking-fallback" id="bookingFallback" hidden>
-    <!-- Form -->
-    <div class="booking-form">
-      <h2>Reserve Your Seats</h2>
-      <div class="error" id="formError">Please fill in all required fields.</div>
-
-      <label for="fullName">Full Name</label>
-      <input type="text" id="fullName" placeholder="Enter your full name" required />
-
-      <label for="email">Email Address</label>
-      <input type="email" id="email" placeholder="Enter your email" required />
-
-      <label for="phone">Phone Number</label>
-      <input type="tel" id="phone" placeholder="Enter your phone number" required />
-
-      <label for="tourDate">Tour Date</label>
-      <input type="date" id="tourDate" required />
-
-      <label for="tourTime">Time Slot</label>
-      <select id="tourTime" required>
-        <option value="06:30" selected>06:30 AM – Morning Departure (Boarding 06:00–06:30)</option>
-      </select>
-
-      <label for="adultCount">Adult Tickets (11+)</label>
-      <select id="adultCount">
-        <option value="0">0</option>
-        <option value="1">1</option>
-        <option value="2">2</option>
-        <option value="3">3</option>
-        <option value="4">4</option>
-        <option value="5">5</option>
-      </select>
-
-      <label for="childCount">Child Tickets (under 11)</label>
-      <select id="childCount">
-        <option value="0">0</option>
-        <option value="1">1</option>
-        <option value="2">2</option>
-        <option value="3">3</option>
-        <option value="4">4</option>
-        <option value="5">5</option>
-      </select>
-
-      <label for="specialRequests">Special Requests (optional)</label>
-      <textarea id="specialRequests" placeholder="Dietary needs, mobility assistance, etc."></textarea>
-
-      <button class="btn--submit" id="previewBtn">Preview Booking</button>
-    </div>
-
-    <!-- Summary -->
-    <div class="booking-summary" id="bookingSummary">
-      <h3>Booking Summary</h3>
-      <div class="summary-grid">
-        <div class="label">Name</div>
-        <div class="value" id="sName">—</div>
-        <div class="label">Email</div>
-        <div class="value" id="sEmail">—</div>
-        <div class="label">Phone</div>
-        <div class="value" id="sPhone">—</div>
-        <div class="label">Date</div>
-        <div class="value" id="sDate">—</div>
-        <div class="label">Time</div>
-        <div class="value" id="sTime">—</div>
-        <div class="label">Adult Tickets</div>
-        <div class="value" id="sAdult">—</div>
-        <div class="label">Child Tickets</div>
-        <div class="value" id="sChild">—</div>
-        <div class="label">Special Requests</div>
-        <div class="value" id="sRequests">—</div>
-      </div>
-      <div class="total-row">
-        <span class="total-label">Total Price</span>
-        <span class="total-value" id="sTotal">LKR 0</span>
-      </div>
-      <div class="actions">
-        <button class="btn btn--secondary" id="editBtn">Edit Booking</button>
-        <a class="btn btn--whatsapp" id="whatsappBtn" href="#" target="_blank" rel="noopener">Send via WhatsApp</a>
-      </div>
-      <div class="confirmation-note" id="confirmationNote">
-        ✅ Booking sent via WhatsApp. We'll contact you shortly to confirm.
-      </div>
-    </div>
-    </div>
-
-    </div><!-- /paneShared -->
-
-    <!-- Private speed boat charter request: sent to WhatsApp. -->
-    <div class="booking-pane" id="panePrivate" role="tabpanel" aria-labelledby="tabPrivate" hidden>
-      <div class="booking-form" id="charterForm">
-        <h2>Request a Private Speed Boat</h2>
-        <div class="error" id="charterError">Please enter the date, your name and a phone number.</div>
-
-        <label for="cType">Charter</label>
-        <select id="cType">
-          <option value="whale">Private Whale Watching – $300 whole boat (up to 8)</option>
-          <option value="fishing">Private Deep Sea Fishing – $400 whole boat (up to 10)</option>
-          <option value="coastal">Coastal Boat Tour – $300 whole boat (up to 8)</option>
-          <option value="photo">Photo Tour – priced per hour (up to 8)</option>
-        </select>
-
-        <div class="row2">
-          <div>
-            <label for="cDate">Date</label>
-            <input type="date" id="cDate" required />
+    <!-- ===== Other tours: snorkeling and diving use the Snorkeling & diving form,
+         coastal and photo tours the Private speed boat form (neither uses Unify) ===== -->
+    <section class="panel glass-card glass-card--dark" id="other-tours" aria-labelledby="other-h">
+      <p class="eyebrow">More Tours · Season November&ndash;April</p>
+      <h2 class="scene-h2" id="other-h">Snorkeling, Diving, Coastal &amp; Photo Tours</h2>
+      <p class="lede">Book snorkeling and scuba diving in the Snorkeling &amp; diving form; we confirm the scuba price on WhatsApp. Coastal and photo tours are private speed boat trips: book them in the Private speed boat form. Infants travel free, and hotel pickup is free within 3&nbsp;km of Mirissa Harbour. All trips depend on the weather.</p>
+      <div class="panel__grid panel__grid--4">
+        <article class="glass-card price-card">
+          <h3 class="price-card__name">Snorkeling</h3>
+          <p class="price-card__price" data-usd="25">$25 <small>/ adult</small></p>
+          <ul class="price-card__list">
+            <li>Child (under 12):&nbsp;<span data-usd="12.5">$12.50</span></li>
+            <li>About 3 hours</li>
+            <li>All snorkel gear, guided small group</li>
+            <li>Protected reef areas</li>
+          </ul>
+          <div class="price-card__actions"><a href="?tour=snorkel#booking-form" class="btn-amber btn-amber--sm" data-tour="snorkel">Book Now</a></div>
+        </article>
+        <article class="glass-card price-card">
+          <h3 class="price-card__name">Scuba Diving</h3>
+          <p class="price-card__price price-card__price--ask">Ask us <small>for the price</small></p>
+          <ul class="price-card__list">
+            <li>Ages 12 and over</li>
+            <li>About 4 hours</li>
+            <li>Certified dive operator, guided dive</li>
+            <li>Full equipment rental</li>
+          </ul>
+          <div class="price-card__actions">
+            <a href="?tour=scuba#booking-form" class="btn-amber btn-amber--sm" data-tour="scuba">Book Now</a>
+            <a href="https://wa.me/94777728439?text=Hi%20Mirissa%20Jetliner%2C%20I%27d%20like%20to%20know%20the%20price%20for%20Scuba%20Diving." class="btn-ghost btn-ghost--sm" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>Get Price</a>
           </div>
-          <div>
-            <label for="cTime">Preferred time</label>
+        </article>
+        <article class="glass-card price-card">
+          <h3 class="price-card__name">Coastal Boat Tour</h3>
+          <p class="price-card__price" data-usd="300">$300 <small>/ whole boat</small></p>
+          <ul class="price-card__list">
+            <li>Plus wildlife ticket:&nbsp;<span data-lkr="7000">LKR 7,000</span>&nbsp;per person</li>
+            <li>About 2.5 hours</li>
+            <li>Birdwatching &amp; sunset views</li>
+            <li>Refreshments on board</li>
+          </ul>
+          <div class="price-card__actions"><a href="?charter=coastal#booking-form" class="btn-amber btn-amber--sm" data-charter="coastal">Book Now</a></div>
+        </article>
+        <article class="glass-card price-card">
+          <h3 class="price-card__name">Photo Tour</h3>
+          <p class="price-card__price price-card__price--ask">Per hour <small>price on request</small></p>
+          <ul class="price-card__list">
+            <li>Private speed boat, priced by the hour</li>
+            <li>We confirm the hourly rate on WhatsApp</li>
+            <li>Expert photography guidance</li>
+            <li>Marine life &amp; coastal landscapes</li>
+          </ul>
+          <div class="price-card__actions"><a href="?charter=photo#booking-form" class="btn-amber btn-amber--sm" data-charter="photo">Book Now</a></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== Private speed boat charters ===== -->
+    <section class="panel glass-card glass-card--dark" id="private-charters" aria-labelledby="private-h">
+      <p class="eyebrow">Private Speed Boat Charters</p>
+      <h2 class="scene-h2" id="private-h">The Whole Boat, Just for Your Group</h2>
+      <p class="lede">Exclusive private charters with Nihal Whale Watching: whale watching, deep sea fishing, fishing tours and sunset photos.</p>
+      <div class="charter-grid">
+        <article class="glass-card glass-card--amber charter-card">
+          <picture>
+            <source srcset="/images/private/private-whale-watching.webp" type="image/webp">
+            <img src="/images/private/private-whale-watching.jpg" alt="Private whale watching speed boat: $300 for the whole boat, up to 8 passengers" loading="lazy" decoding="async" width="1080" height="1350">
+          </picture>
+          <div class="charter-card__body price-card">
+            <h3 class="price-card__name">Private Whale Watching</h3>
+            <p class="price-card__price" data-usd="300">$300 <small>for the whole boat</small></p>
+            <ul class="price-card__list">
+              <li>Up to 8 passengers</li>
+              <li>Whale watching, plus deep sea fishing with 3 fishing rods, fishing tours or sunset photos</li>
+              <li>Life jackets, safety insurance, toilet facilities</li>
+            </ul>
+            <div class="price-card__actions">
+              <a href="?charter=whale#booking-form" class="btn-amber btn-amber--sm" data-charter="whale">Request this boat</a>
+              <a class="btn-ghost btn-ghost--sm" href="tel:+94777728439"><svg class="i"><use href="#i-phone"/></svg>Call</a>
+              <a class="btn-ghost btn-ghost--sm" href="https://wa.me/94777728439" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>WhatsApp</a>
+            </div>
+          </div>
+        </article>
+        <article class="glass-card glass-card--amber charter-card">
+          <picture>
+            <source srcset="/images/private/private-deep-sea-fishing.webp" type="image/webp">
+            <img src="/images/private/private-deep-sea-fishing.jpg" alt="Private deep sea fishing speed boat: $400 for the whole boat, up to 10 passengers" loading="lazy" decoding="async" width="1080" height="1350">
+          </picture>
+          <div class="charter-card__body price-card">
+            <h3 class="price-card__name">Private Deep Sea Fishing</h3>
+            <p class="price-card__price" data-usd="400">$400 <small>for the whole boat</small></p>
+            <ul class="price-card__list">
+              <li>Up to 10 passengers · twin Suzuki 200 engines</li>
+              <li>3 fishing rods provided on board</li>
+              <li>Also: fishing tours, whale watching, sunset photos</li>
+              <li>Life jackets for every guest, safety insurance</li>
+            </ul>
+            <div class="price-card__actions">
+              <a href="?charter=fishing#booking-form" class="btn-amber btn-amber--sm" data-charter="fishing">Request this boat</a>
+              <a class="btn-ghost btn-ghost--sm" href="tel:+94777728439"><svg class="i"><use href="#i-phone"/></svg>Call</a>
+              <a class="btn-ghost btn-ghost--sm" href="https://wa.me/94777728439" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>WhatsApp</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="charter-extras">
+        <div class="glass-card charter-extras__tile"><b data-lkr="6500">LKR 6,500</b><span>Wildlife ticket, per person</span></div>
+        <div class="glass-card charter-extras__tile"><b>On board</b><span>Breakfast, water, king coconut, fruits, Coca-Cola or Sprite</span></div>
+        <div class="glass-card charter-extras__tile">
+          <b>Call or WhatsApp</b>
+          <div class="charter-extras__actions">
+            <a class="btn-ghost btn-ghost--sm" href="tel:+94777728439" aria-label="Call +94 77 772 8439"><svg class="i"><use href="#i-phone"/></svg>+94 77 772 8439</a>
+            <a class="btn-ghost btn-ghost--sm" href="https://wa.me/94777728439" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg class="i"><use href="#i-chat"/></svg>WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Booking =====
+         Booking: the Unify widget.
+         Bookings placed here go straight to the Unify dashboard as Pending
+         reservations (source "Website"), with live departure times and seats
+         remaining. Configure the two values below:
+           data-unify-booking  the Mirissa Jetliner tenant id in Unify
+           data-whatsapp       the WhatsApp number: confirming also opens a chat
+                               with the booking details, like the old form did
+           script src          the deployed Unify frontend + /embed.js
+         Docs: unify repo -> docs/website-booking-widget.md
+         Layout rule: no backdrop-filter and no transforms on the widget or any
+         ancestor — the iframe must stay crisp and clickable. -->
+    <section class="panel glass-card glass-card--solid booking-section" id="booking-form" aria-labelledby="booking-h">
+      <p class="eyebrow">Book Now</p>
+      <h2 class="scene-h2" id="booking-h">Reserve Your Trip</h2>
+      <div class="booking-switch tabs__list" role="tablist" aria-label="Booking type">
+        <button type="button" role="tab" id="tabShared" aria-controls="paneShared" aria-selected="true">Shared boat seats</button>
+        <button type="button" role="tab" id="tabTours" aria-controls="paneTours" aria-selected="false">Snorkeling &amp; diving</button>
+        <button type="button" role="tab" id="tabPrivate" aria-controls="panePrivate" aria-selected="false">Private speed boat</button>
+      </div>
+
+      <div class="booking-pane" id="paneShared" role="tabpanel" aria-labelledby="tabShared">
+        <div class="booking-widget" id="unifyWidget">
+          <p class="booking-loading" id="unifyLoading" role="status">Loading booking form…</p>
+          <div data-unify-booking="f15bae97-fa7e-42f5-95b7-b624db319ad2"
+               data-service="Whale Watching"
+               data-accent="#1b7a8c"
+               data-theme="dark"
+               data-timezone="Asia/Colombo"
+               data-whatsapp="94777728439"
+               data-min-height="820"></div>
+          <script>
+            /* Load the form now, not when it scrolls into view. embed.js mounts
+               at DOMContentLoaded with loading="lazy" on the iframe; this page
+               exists for the form, so mount as soon as embed.js arrives and lift
+               the lazy flag. mount() is idempotent. */
+            window.__unifyEager = function () {
+              if (window.UnifyBooking) window.UnifyBooking.mount();
+              var frame = document.querySelector('#unifyWidget iframe');
+              if (frame) frame.setAttribute('loading', 'eager');
+            };
+            /* The widget posts its height every time it resizes. Its first post
+               is its own small "Loading…" card (the app has painted, but the
+               backend hasn't answered yet); once the tours arrive it grows to
+               the full form. So: hide this overlay on the first post, and if the
+               form isn't up after 6 s the backend is waking from sleep, so say
+               so above the widget's spinner. */
+            (function () {
+              var note = document.getElementById('unifyLoading');
+              var ready = false;
+              var slow = setTimeout(function () {
+                if (ready) return;
+                note.textContent = 'Waking up the booking system. The first load can take up to a minute…';
+                note.classList.add('is-static');
+                note.hidden = false;
+              }, 6000);
+              window.addEventListener('message', function onMsg(e) {
+                if (e.origin !== 'https://se-3090-se-002.vercel.app') return;
+                var d = e.data || {};
+                if (d.source !== 'unify-booking') return;
+                if (!note.classList.contains('is-static')) note.hidden = true;
+                if (d.type === 'unify-booking:height' && d.height >= 300) {
+                  ready = true;
+                  clearTimeout(slow);
+                  note.hidden = true;
+                  window.removeEventListener('message', onMsg);
+                }
+              });
+            })();
+          </script>
+          <script>
+            /* "Book Now" links elsewhere on the site add ?activity=<tour>. Open the
+               Unify form on that tour (names as they are in Unify). Runs before
+               embed.js, which reads data-service when it mounts the form.
+               Snorkeling and scuba diving are not booked in Unify: they open the
+               Snorkeling & diving form instead (see "Snorkeling & diving request"). */
+            (function () {
+              var tours = {
+                'whale watching': 'Whale Watching'
+              };
+              var activity = (new URLSearchParams(location.search).get('activity') || '').trim().toLowerCase();
+              var host = document.querySelector('#unifyWidget [data-unify-booking]');
+              if (host && tours[activity]) host.setAttribute('data-service', tours[activity]);
+            })();
+          </script>
+          <script src="https://se-3090-se-002.vercel.app/embed.js" async
+                  onload="window.__unifyEager()"
+                  onerror="window.__unifyFailed = true; if (window.__unifyFallback) window.__unifyFallback();"></script>
+          <script>
+            /* STOPGAP — remove once the widget is fixed (see CONTENT-TODO.md).
+               The deployed widget never posts its height: its ResizeObserver is
+               attached in a mount-only effect before the form renders, so embed.js
+               leaves the iframe at data-min-height (820px, scrolling=no) and the
+               form is clipped — on phones the date, time and Book button are cut
+               off. If no height message has arrived 4 s after the iframe loads,
+               give it room for the whole form. A real height message still wins
+               (embed.js sets the height on every message). */
+            (function () {
+              var heard = false, tries = 0;
+              window.addEventListener('message', function (e) {
+                if (e.origin === 'https://se-3090-se-002.vercel.app' && (e.data || {}).source === 'unify-booking') heard = true;
+              });
+              var wait = setInterval(function () {
+                var f = document.querySelector('#unifyWidget iframe');
+                if (!f) { if (++tries > 300) clearInterval(wait); return; }
+                clearInterval(wait);
+                f.addEventListener('load', function () {
+                  setTimeout(function () { if (!heard) f.style.height = (window.innerWidth < 600 ? 1560 : 1120) + 'px'; }, 4000);
+                  setTimeout(function () { var n = document.getElementById('unifyLoading'); if (!heard && n) n.hidden = true; }, 12000);
+                });
+              }, 100);
+            })();
+          </script>
+        </div>
+
+        <!-- Fallback: the original WhatsApp form. Hidden while the Unify widget
+             is working; shown automatically if embed.js fails to load or does
+             not mount within a few seconds, so the page always has a way to book. -->
+        <div class="booking-fallback" id="bookingFallback" hidden>
+          <div class="booking-form form-grid">
+            <h3 class="booking-form__h form-field--full">Reserve Your Seats</h3>
+            <div class="error form-status form-status--err form-field--full" id="formError">Please fill in all required fields.</div>
+            <div class="form-field form-field--full"><label for="fullName">Full Name</label><input type="text" id="fullName" placeholder="Enter your full name" autocomplete="name" required></div>
+            <div class="form-field"><label for="email">Email Address</label><input type="email" id="email" placeholder="Enter your email" autocomplete="email" required></div>
+            <div class="form-field"><label for="phone">Phone Number</label><input type="tel" id="phone" placeholder="Enter your phone number" autocomplete="tel" required></div>
+            <div class="form-field"><label for="tourDate">Tour Date</label><input type="date" id="tourDate" required></div>
+            <div class="form-field"><label for="tourTime">Time Slot</label>
+              <select id="tourTime" required>
+                <option value="06:30" selected>06:30 AM – Morning Departure (Boarding 06:00–06:30)</option>
+              </select></div>
+            <div class="form-field"><label for="adultCount">Adult Tickets (11+)</label>
+              <select id="adultCount">
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select></div>
+            <div class="form-field"><label for="childCount">Child Tickets (under 11)</label>
+              <select id="childCount">
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select></div>
+            <div class="form-field form-field--full"><label for="specialRequests">Special Requests (optional)</label><textarea id="specialRequests" placeholder="Dietary needs, mobility assistance, etc."></textarea></div>
+            <div class="form-field--full"><button class="btn-amber btn--submit" id="previewBtn" type="button">Preview Booking</button></div>
+          </div>
+
+          <div class="booking-summary glass-card" id="bookingSummary">
+            <h3 class="booking-summary__h">Booking Summary</h3>
+            <div class="summary-grid">
+              <div class="label">Name</div><div class="value" id="sName">—</div>
+              <div class="label">Email</div><div class="value" id="sEmail">—</div>
+              <div class="label">Phone</div><div class="value" id="sPhone">—</div>
+              <div class="label">Date</div><div class="value" id="sDate">—</div>
+              <div class="label">Time</div><div class="value" id="sTime">—</div>
+              <div class="label">Adult Tickets</div><div class="value" id="sAdult">—</div>
+              <div class="label">Child Tickets</div><div class="value" id="sChild">—</div>
+              <div class="label">Special Requests</div><div class="value" id="sRequests">—</div>
+            </div>
+            <div class="total-row">
+              <span class="total-label">Total Price</span>
+              <span class="total-value" id="sTotal">LKR 0</span>
+            </div>
+            <div class="actions">
+              <button class="btn-ghost btn--secondary" id="editBtn" type="button">Edit Booking</button>
+              <a class="btn-amber btn--whatsapp" id="whatsappBtn" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>Send via WhatsApp</a>
+            </div>
+            <div class="confirmation-note" id="confirmationNote">
+              ✅ Booking sent via WhatsApp. We'll contact you shortly to confirm.
+            </div>
+          </div>
+        </div>
+      </div><!-- /paneShared -->
+
+      <!-- Snorkeling & scuba diving booking: a plain form sent to WhatsApp (not Unify).
+           The toggle at the top switches between the two tours. -->
+      <div class="booking-pane" id="paneTours" role="tabpanel" aria-labelledby="tabTours" hidden>
+        <div class="booking-form form-grid" id="toursForm">
+          <h3 class="booking-form__h form-field--full">Book Snorkeling or Scuba Diving</h3>
+          <div class="error form-status form-status--err form-field--full" id="toursError">Please enter the date, your name, a phone number and at least one guest.</div>
+          <fieldset class="tour-toggle form-field--full">
+            <legend>Tour</legend>
+            <div class="tour-toggle__track">
+              <input type="radio" name="tTour" id="tTourSnorkel" value="snorkel" checked>
+              <label for="tTourSnorkel"><span>Snorkeling</span><small>$25 adult · $12.50 child</small></label>
+              <input type="radio" name="tTour" id="tTourScuba" value="scuba">
+              <label for="tTourScuba"><span>Scuba Diving</span><small>Price on request · ages 12+</small></label>
+            </div>
+          </fieldset>
+          <div class="form-field"><label for="tDate">Date</label><input type="date" id="tDate" required></div>
+          <div class="form-field"><label for="tTime">Preferred time</label>
+            <select id="tTime">
+              <option value="Early morning">Early morning</option>
+              <option value="Mid-morning">Mid-morning</option>
+              <option value="Afternoon">Afternoon</option>
+              <option value="Flexible">Flexible</option>
+            </select></div>
+          <div class="form-field"><label for="tAdults" id="tAdultsLabel">Adults (12+)</label><select id="tAdults"></select></div>
+          <div class="form-field" id="tChildrenWrap"><label for="tChildren">Children (under 12)</label><select id="tChildren"></select></div>
+          <div class="form-field form-field--full"><label for="tName">Full Name</label><input type="text" id="tName" placeholder="Enter your full name" autocomplete="name" required></div>
+          <div class="form-field"><label for="tPhone">Phone / WhatsApp</label><input type="tel" id="tPhone" placeholder="+94 77 000 0000" autocomplete="tel" required></div>
+          <div class="form-field"><label for="tEmail">Email (optional)</label><input type="email" id="tEmail" placeholder="you@example.com" autocomplete="email"></div>
+          <div class="form-field form-field--full"><label for="tHotel">Hotel for pickup (optional)</label><input type="text" id="tHotel" placeholder="Free within 3 km of the harbour"></div>
+          <div class="form-field form-field--full"><label for="tRequests">Special requests (optional)</label><textarea id="tRequests" placeholder="Infants, diving certification, swimming ability…"></textarea></div>
+          <div class="form-field--full">
+            <button class="btn-amber btn--submit" id="tPreviewBtn" type="button">Preview Booking</button>
+            <p class="charter-note">We confirm the time<span id="tNoteScuba" hidden> and the price</span> with you on WhatsApp. Prefer to talk? Call <a href="tel:+94777728439">+94 77 772 8439</a>.</p>
+          </div>
+        </div>
+
+        <div class="booking-summary glass-card" id="tSummary">
+          <h3 class="booking-summary__h">Booking Summary</h3>
+          <div class="summary-grid">
+            <div class="label">Tour</div><div class="value" id="tsTour">—</div>
+            <div class="label">Date</div><div class="value" id="tsDate">—</div>
+            <div class="label">Preferred time</div><div class="value" id="tsTime">—</div>
+            <div class="label">Guests</div><div class="value" id="tsGuests">—</div>
+            <div class="label">Name</div><div class="value" id="tsName">—</div>
+            <div class="label">Phone</div><div class="value" id="tsPhone">—</div>
+            <div class="label">Email</div><div class="value" id="tsEmail">—</div>
+            <div class="label">Pickup</div><div class="value" id="tsHotel">—</div>
+            <div class="label">Requests</div><div class="value" id="tsRequests">—</div>
+          </div>
+          <div class="total-row">
+            <span class="total-label">Total Price</span>
+            <span class="total-value" id="tsTotal">—</span>
+          </div>
+          <div class="actions">
+            <button class="btn-ghost btn--secondary" id="tEditBtn" type="button">Edit Booking</button>
+            <a class="btn-amber btn--whatsapp" id="tWhatsappBtn" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>Send via WhatsApp</a>
+          </div>
+          <div class="confirmation-note" id="tConfirmation">✅ Booking sent via WhatsApp. We'll reply shortly to confirm.</div>
+        </div>
+      </div><!-- /paneTours -->
+
+      <!-- Private speed boat charter request: sent to WhatsApp. -->
+      <div class="booking-pane" id="panePrivate" role="tabpanel" aria-labelledby="tabPrivate" hidden>
+        <div class="booking-form form-grid" id="charterForm">
+          <h3 class="booking-form__h form-field--full">Request a Private Speed Boat</h3>
+          <div class="error form-status form-status--err form-field--full" id="charterError">Please enter the date, your name and a phone number.</div>
+          <div class="form-field form-field--full"><label for="cType">Charter</label>
+            <select id="cType">
+              <option value="whale">Private Whale Watching – $300 whole boat (up to 8)</option>
+              <option value="fishing">Private Deep Sea Fishing – $400 whole boat (up to 10)</option>
+              <option value="coastal">Coastal Boat Tour – $300 whole boat (up to 8)</option>
+              <option value="photo">Photo Tour – priced per hour (up to 8)</option>
+            </select></div>
+          <div class="form-field"><label for="cDate">Date</label><input type="date" id="cDate" required></div>
+          <div class="form-field"><label for="cTime">Preferred time</label>
             <select id="cTime">
               <option value="Early morning">Early morning</option>
               <option value="Mid-morning">Mid-morning</option>
               <option value="Afternoon">Afternoon</option>
               <option value="Sunset">Sunset</option>
               <option value="Flexible">Flexible</option>
-            </select>
+            </select></div>
+          <div class="form-field" id="cHoursWrap" hidden><label for="cHours">How many hours?</label>
+            <select id="cHours">
+              <option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option><option value="5">5 hours</option><option value="6">6 hours</option>
+            </select></div>
+          <div class="form-field"><label for="cGuests">Number of guests</label><select id="cGuests"></select></div>
+          <div class="form-field form-field--full"><label for="cName">Full Name</label><input type="text" id="cName" placeholder="Enter your full name" autocomplete="name" required></div>
+          <div class="form-field"><label for="cPhone">Phone / WhatsApp</label><input type="tel" id="cPhone" placeholder="+94 77 000 0000" autocomplete="tel" required></div>
+          <div class="form-field"><label for="cEmail">Email (optional)</label><input type="email" id="cEmail" placeholder="you@example.com" autocomplete="email"></div>
+          <div class="form-field form-field--full"><label for="cRequests">Extras or special requests (optional)</label><textarea id="cRequests" placeholder="Sunset photos, fishing, hotel name, celebrations…"></textarea></div>
+          <div class="form-field--full">
+            <button class="btn-amber btn--submit" id="cPreviewBtn" type="button">Preview Request</button>
+            <p class="charter-note">We confirm availability and the departure time with you on WhatsApp. Prefer to talk? Call <a href="tel:+94777728439">+94 77 772 8439</a>.</p>
           </div>
         </div>
 
-        <div id="cHoursWrap" hidden>
-          <label for="cHours">How many hours?</label>
-          <select id="cHours">
-            <option value="1">1 hour</option>
-            <option value="2" selected>2 hours</option>
-            <option value="3">3 hours</option>
-            <option value="4">4 hours</option>
-            <option value="5">5 hours</option>
-            <option value="6">6 hours</option>
-          </select>
-        </div>
-
-        <label for="cGuests">Number of guests</label>
-        <select id="cGuests"></select>
-
-        <label for="cName">Full Name</label>
-        <input type="text" id="cName" placeholder="Enter your full name" autocomplete="name" required />
-
-        <div class="row2">
-          <div>
-            <label for="cPhone">Phone / WhatsApp</label>
-            <input type="tel" id="cPhone" placeholder="+94 77 000 0000" autocomplete="tel" required />
+        <div class="booking-summary glass-card" id="cSummary">
+          <h3 class="booking-summary__h">Charter Request</h3>
+          <div class="summary-grid">
+            <div class="label">Charter</div><div class="value" id="csType">—</div>
+            <div class="label">Date</div><div class="value" id="csDate">—</div>
+            <div class="label">Preferred time</div><div class="value" id="csTime">—</div>
+            <div class="label">Guests</div><div class="value" id="csGuests">—</div>
+            <div class="label" id="csHoursLabel" hidden>Hours</div><div class="value" id="csHours" hidden>—</div>
+            <div class="label">Name</div><div class="value" id="csName">—</div>
+            <div class="label">Phone</div><div class="value" id="csPhone">—</div>
+            <div class="label">Email</div><div class="value" id="csEmail">—</div>
+            <div class="label">Requests</div><div class="value" id="csRequests">—</div>
+            <div class="label">Private boat</div><div class="value" id="csBoat">—</div>
+            <div class="label">Wildlife tickets</div><div class="value" id="csTickets">—</div>
           </div>
-          <div>
-            <label for="cEmail">Email (optional)</label>
-            <input type="email" id="cEmail" placeholder="you@example.com" autocomplete="email" />
+          <div class="actions">
+            <button class="btn-ghost btn--secondary" id="cEditBtn" type="button">Edit</button>
+            <a class="btn-amber btn--whatsapp" id="cWhatsappBtn" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>Send via WhatsApp</a>
           </div>
+          <div class="confirmation-note" id="cConfirmation">✅ Request sent via WhatsApp. We'll reply shortly to confirm your boat.</div>
         </div>
-
-        <label for="cRequests">Extras or special requests (optional)</label>
-        <textarea id="cRequests" placeholder="Sunset photos, fishing, hotel name, celebrations…"></textarea>
-
-        <button class="btn--submit" id="cPreviewBtn" type="button">Preview Request</button>
-        <p class="charter-note">We confirm availability and the departure time with you on WhatsApp. Prefer to talk? Call <a href="tel:+94777728439" style="color:var(--dawn-soft)">+94 77 772 8439</a>.</p>
       </div>
 
-      <div class="booking-summary" id="cSummary">
-        <h3>Charter Request</h3>
-        <div class="summary-grid">
-          <div class="label">Charter</div><div class="value" id="csType">—</div>
-          <div class="label">Date</div><div class="value" id="csDate">—</div>
-          <div class="label">Preferred time</div><div class="value" id="csTime">—</div>
-          <div class="label">Guests</div><div class="value" id="csGuests">—</div>
-          <div class="label" id="csHoursLabel" hidden>Hours</div><div class="value" id="csHours" hidden>—</div>
-          <div class="label">Name</div><div class="value" id="csName">—</div>
-          <div class="label">Phone</div><div class="value" id="csPhone">—</div>
-          <div class="label">Email</div><div class="value" id="csEmail">—</div>
-          <div class="label">Requests</div><div class="value" id="csRequests">—</div>
-          <div class="label">Private boat</div><div class="value" id="csBoat">—</div>
-          <div class="label">Wildlife tickets</div><div class="value" id="csTickets">—</div>
-        </div>
-        <div class="actions">
-          <button class="btn btn--secondary" id="cEditBtn" type="button">Edit</button>
-          <a class="btn btn--whatsapp" id="cWhatsappBtn" href="#" target="_blank" rel="noopener">Send via WhatsApp</a>
-        </div>
-        <div class="confirmation-note" id="cConfirmation">✅ Request sent via WhatsApp. We'll reply shortly to confirm your boat.</div>
+      <div class="booking-widget-foot">
+        <p class="booking-alt">
+          Prefer to chat? <a href="https://wa.me/94777728439?text=Hi%20Mirissa%20Jetliner%2C%20I%27d%20like%20to%20book%20a%20whale%20watching%20tour." target="_blank" rel="noopener">Message us on WhatsApp</a>
+          and we'll book it for you.
+        </p>
       </div>
-    </div>
-
-    <div class="booking-widget-foot">
-      <p class="booking-alt">
-        Prefer to chat? <a href="https://wa.me/94777728439?text=Hi%20Mirissa%20Jetliner%2C%20I%27d%20like%20to%20book%20a%20whale%20watching%20tour." target="_blank" rel="noopener">Message us on WhatsApp</a>
-        and we'll book it for you.
-      </p>
-    </div>
-  </section>
+    </section>
+  </div>
 </main>
 
-<!-- ===== SOCIAL DOCK (premium, same as index) ===== -->
-<div class="social-dock">
-  <a href="https://wa.me/94777728439" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-  </a>
-  <a href="https://www.facebook.com/share/1G4xsrWQTt/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-  </a>
-  <a href="https://www.tiktok.com/@mirissajetliner" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
-  </a>
-  <a href="https://www.instagram.com/nihalwalewatching?igsh=MTlsZzdvcTNiMnZ2cg==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="19.5" cy="4.5" r="1.5"/></svg>
-  </a>
-  <a href="https://www.tripadvisor.com/Profile/jetlinermirissa" target="_blank" rel="noopener noreferrer" aria-label="Tripadvisor" title="Tripadvisor">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-  </a>
-  <a href="https://www.youtube.com/channel/UCr-fLwz-vOUq23pK5VtVWiA" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>
-  </a>
+<!-- @footer -->
+<footer class="site-footer glass-card glass-card--dark">
+  <div class="site-footer__cols">
+    <nav aria-label="Navigate">
+      <p class="eyebrow">Navigate</p>
+      <ul><li><a href="/">Home</a></li><li><a href="/about-us">About Us</a></li><li><a href="/activities">Activities</a></li><li><a href="/gallery">Gallery</a></li><li><a href="/research">Research</a></li></ul>
+    </nav>
+    <nav aria-label="Book">
+      <p class="eyebrow">Book</p>
+      <ul><li><a href="/book-now">Prices &amp; Booking</a></li><li><a href="/contact-us">Contact Us</a></li><li><a href="/blog">Voyage Log</a></li></ul>
+    </nav>
+    <div>
+      <p class="eyebrow">Reach Us</p>
+      <ul>
+        <li><a href="mailto:wowwhales@gmail.com"><svg class="i"><use href="#i-mail"/></svg>wowwhales@gmail.com</a></li>
+        <li><a href="tel:+94777728439"><svg class="i"><use href="#i-phone"/></svg>+94 77 772 8439</a></li>
+        <li><a href="https://wa.me/94777728439" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>WhatsApp</a></li>
+        <li><a href="/contact-us"><svg class="i"><use href="#i-pin"/></svg>Mirissa Harbour, Sri Lanka</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="site-footer__bottom">
+    <ul class="site-footer__social" aria-label="Mirissa Jetliner elsewhere">
+      <li><a href="https://www.youtube.com/channel/UCr-fLwz-vOUq23pK5VtVWiA" rel="noopener" aria-label="YouTube"><img src="/images/youtube-svgrepo-com.svg" alt="" width="20" height="20"></a></li>
+      <li><a href="https://www.tiktok.com/@mirissajetliner" rel="noopener" aria-label="TikTok"><img src="/images/tiktok-logo-logo-svgrepo-com.svg" alt="" width="20" height="20"></a></li>
+      <li><a href="https://www.tripadvisor.com/Profile/jetlinermirissa" rel="noopener" aria-label="Tripadvisor"><img src="/images/trip-advisor-svgrepo-com.svg" alt="" width="20" height="20"></a></li>
+      <li><a href="https://www.instagram.com/nihalwalewatching?igsh=MTlsZzdvcTNiMnZ2cg==" rel="noopener" aria-label="Instagram"><svg class="i"><use href="#i-instagram"/></svg></a></li>
+      <li><a href="https://www.facebook.com/share/1G4xsrWQTt/" rel="noopener" aria-label="Facebook"><svg class="i"><use href="#i-facebook"/></svg></a></li>
+    </ul>
+    <p class="site-footer__note">Boarding 06:00–06:30 · Departs daily, 06:30, Mirissa Harbour.</p>
+    <p class="site-footer__copy">Mirissa Jetliner © <span data-year>2026</span> | All Rights Reserved</p>
+    <button class="site-footer__view" type="button" data-view-toggle><span class="view-3d">Simple view</span><span class="view-simple">3D view</span></button>
+  </div>
+</footer>
+<!-- /@footer -->
+
+<!-- Phones: one tap to the booking form (hidden while the form is on screen) -->
+<div class="book-bar glass" id="bookBar" role="region" aria-label="Quick booking">
+  <a class="btn-amber" href="#booking-form" onclick="window.__showBooking && window.__showBooking('shared')">Book Now</a>
+  <a class="glass-icon-btn" href="https://wa.me/94777728439" rel="noopener" aria-label="Ask on WhatsApp"><svg class="i"><use href="#i-chat"/></svg></a>
+  <a class="glass-icon-btn" href="tel:+94777728439" aria-label="Call +94 77 772 8439"><svg class="i"><use href="#i-phone"/></svg></a>
 </div>
 
-<!-- ===== SCRIPTS ===== -->
+<!-- ===== Booking logic (unchanged from the previous page) ===== -->
 <script>
-  // Mobile menu
-  const menuToggle = document.getElementById('menuToggle');
-  const navMenu = document.getElementById('navMenu');
-  if (menuToggle && navMenu) {
-    menuToggle.addEventListener('click', () => navMenu.classList.toggle('active'));
-    navMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navMenu.classList.remove('active')));
-  }
-
-  // Header scroll effect
-  const header = document.getElementById('siteHeader');
-  const onScrollHeader = () => {
-    if (header) header.classList.toggle('scrolled', window.scrollY > 40);
-  };
-  document.addEventListener('scroll', onScrollHeader, { passive: true });
-  onScrollHeader();
-
-
   // Booking fallback: show the WhatsApp form if the Unify widget never mounts.
   (function () {
     var widget = document.getElementById('unifyWidget');
@@ -1231,22 +846,130 @@
   });
 
 
-  // ===== Shared / private switch =====
+  // ===== Shared / snorkeling & diving / private switch =====
   (function () {
-    var tabShared = document.getElementById('tabShared');
-    var tabPrivate = document.getElementById('tabPrivate');
-    var paneShared = document.getElementById('paneShared');
-    var panePrivate = document.getElementById('panePrivate');
-    if (!tabShared || !tabPrivate) return;
+    var PANES = { shared: ['tabShared', 'paneShared'], tours: ['tabTours', 'paneTours'], private: ['tabPrivate', 'panePrivate'] };
+    if (!document.getElementById('tabShared')) return;
     window.__showBooking = function (which) {
-      var priv = which === 'private';
-      tabShared.setAttribute('aria-selected', String(!priv));
-      tabPrivate.setAttribute('aria-selected', String(priv));
-      paneShared.hidden = priv;
-      panePrivate.hidden = !priv;
+      if (!PANES[which]) which = 'shared';
+      Object.keys(PANES).forEach(function (k) {
+        var tab = document.getElementById(PANES[k][0]), pane = document.getElementById(PANES[k][1]);
+        tab.setAttribute('aria-selected', String(k === which));
+        pane.hidden = k !== which;
+      });
     };
-    tabShared.addEventListener('click', function () { window.__showBooking('shared'); });
-    tabPrivate.addEventListener('click', function () { window.__showBooking('private'); });
+    Object.keys(PANES).forEach(function (k) {
+      document.getElementById(PANES[k][0]).addEventListener('click', function () { window.__showBooking(k); });
+    });
+  })();
+
+  // ===== Snorkeling & diving request =====
+  (function () {
+    var TOURS = {
+      snorkel: { name: 'Snorkeling', adult: 25, child: 12.5, maxAdults: 10, maxChildren: 10, adultLabel: 'Adults (12+)' },
+      // Scuba is 12+ only and priced on request; we confirm it on WhatsApp.
+      scuba:   { name: 'Scuba Diving', adult: null, child: null, maxAdults: 8, maxChildren: 0, adultLabel: 'Divers (12+)' }
+    };
+    var $ = function (id) { return document.getElementById(id); };
+    var adults = $('tAdults'), children = $('tChildren'), summary = $('tSummary');
+    if (!adults || !children) return;
+
+    var today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    $('tDate').min = today.toISOString().slice(0, 10);
+
+    function current() { var r = document.querySelector('input[name="tTour"]:checked'); return r ? r.value : 'snorkel'; }
+    function fill(sel, from, to, keep) {
+      sel.innerHTML = '';
+      for (var n = from; n <= to; n++) {
+        var o = document.createElement('option');
+        o.value = n; o.textContent = String(n);
+        sel.appendChild(o);
+      }
+      sel.value = Math.min(Math.max(keep, from), to);
+    }
+    function apply() {
+      var t = TOURS[current()];
+      fill(adults, 1, t.maxAdults, parseInt(adults.value, 10) || 2);
+      fill(children, 0, t.maxChildren, parseInt(children.value, 10) || 0);
+      $('tAdultsLabel').textContent = t.adultLabel;
+      $('tChildrenWrap').hidden = !t.maxChildren;
+      $('tNoteScuba').hidden = t.adult !== null;
+      summary.classList.remove('active');
+    }
+    document.querySelectorAll('input[name="tTour"]').forEach(function (r) { r.addEventListener('change', apply); });
+    apply();
+
+    function pick(which) {
+      var r = $(which === 'scuba' ? 'tTourScuba' : 'tTourSnorkel');
+      if (r && !r.checked) { r.checked = true; apply(); }
+      if (window.__showBooking) window.__showBooking('tours');
+    }
+    document.querySelectorAll('[data-tour]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        pick(a.getAttribute('data-tour'));
+        $('booking-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+    // Deep links: ?tour=snorkel|scuba, and the older ?activity=Snorkeling / Scuba Diving.
+    var q = new URLSearchParams(window.location.search);
+    var want = (q.get('tour') || q.get('activity') || '').toLowerCase();
+    if (/snorkel/.test(want)) pick('snorkel');
+    else if (/scuba|div/.test(want)) pick('scuba');
+
+    var fx = function () { return window.MJL_FX; };
+    function usd(n) { return '$' + (n % 1 ? n.toFixed(2) : n); }
+    function withLkr(n) { return usd(n) + (fx() ? ' (≈ ' + fx().lkr(fx().toLkr(n)) + ')' : ''); }
+
+    $('tPreviewBtn').addEventListener('click', function () {
+      var t = TOURS[current()];
+      var date = $('tDate').value, name = $('tName').value.trim(), phone = $('tPhone').value.trim();
+      var email = $('tEmail').value.trim(), hotel = $('tHotel').value.trim(), req = $('tRequests').value.trim();
+      var a = parseInt(adults.value, 10) || 0, c = t.maxChildren ? parseInt(children.value, 10) || 0 : 0;
+      var time = $('tTime').value;
+      if (!date || !name || phone.replace(/[^0-9]/g, '').length < 6 || a + c === 0) { $('toursError').style.display = 'block'; return; }
+      $('toursError').style.display = 'none';
+
+      var guests = t.maxChildren
+        ? a + (a === 1 ? ' adult' : ' adults') + ', ' + c + (c === 1 ? ' child' : ' children')
+        : a + (a === 1 ? ' diver' : ' divers');
+      var total = t.adult === null ? null : a * t.adult + c * t.child;
+      var totalText = total === null ? 'Confirmed on WhatsApp' : withLkr(total);
+      var priceLines = total === null ? ['Price: please confirm']
+        : ['Adults: ' + a + ' × ' + usd(t.adult), 'Children: ' + c + ' × ' + usd(t.child), 'Total: ' + totalText];
+
+      $('tsTour').textContent = t.name;
+      $('tsDate').textContent = date;
+      $('tsTime').textContent = time;
+      $('tsGuests').textContent = guests;
+      $('tsName').textContent = name;
+      $('tsPhone').textContent = phone;
+      $('tsEmail').textContent = email || '—';
+      $('tsHotel').textContent = hotel || '—';
+      $('tsRequests').textContent = req || 'None';
+      $('tsTotal').textContent = totalText;
+      $('tsTotal').classList.toggle('total-value--ask', total === null);
+
+      var msg = [
+        t.name + ' Booking - mirissajetliner.com', '',
+        'Tour: ' + t.name, 'Date: ' + date, 'Preferred time: ' + time, 'Guests: ' + guests
+      ].concat(priceLines).concat([
+        'Name: ' + name, 'Phone: ' + phone, 'Email: ' + (email || '-'),
+        'Hotel pickup: ' + (hotel || '-'),
+        'Requests: ' + (req || 'None')
+      ]).join('\n');
+      $('tWhatsappBtn').href = 'https://wa.me/94777728439?text=' + encodeURIComponent(msg);
+      summary.classList.add('active');
+      $('tConfirmation').classList.remove('show');
+      summary.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('tEditBtn').addEventListener('click', function () {
+      summary.classList.remove('active');
+      $('toursForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('tWhatsappBtn').addEventListener('click', function () {
+      setTimeout(function () { $('tConfirmation').classList.add('show'); }, 500);
+    });
   })();
 
   // ===== Private charter request =====
@@ -1377,7 +1100,8 @@
     try {
       const params = new URLSearchParams(window.location.search);
       const activity = params.get('activity');
-      if (activity) {
+      // Snorkeling and scuba diving have their own form, so leave the seats form alone.
+      if (activity && !/snorkel|scuba|div/i.test(activity)) {
         // Add a small note in special requests
         const req = document.getElementById('specialRequests');
         if (req && !req.value) {
@@ -1387,21 +1111,26 @@
     } catch (e) {}
   })();
 </script>
-<!-- Cinema Film HUD Dock -->
-<div class="cinema-dock" id="cinemaDock" role="region" aria-label="Cinematic tour controls">
-  <button type="button" class="cinema-dock__btn" id="cinemaPlayBtn">
-    <span class="cinema-icon">▶</span><span>Play Film</span>
-  </button>
-  <div class="cinema-dock__meta">
-    <div class="cinema-dock__telemetry">
-      <span id="cinemaDepthLabel">DEPTH 004m</span>
-      <span id="cinemaTimeLabel">06:00 HRS</span>
-    </div>
-    <div class="cinema-dock__bar"><div class="cinema-dock__fill" id="cinemaProgressFill"></div></div>
-  </div>
-  <button type="button" class="cinema-dock__speed" id="cinemaSpeedBtn" title="Playback speed">1×</button>
-</div>
+<script>
+  // Phones: the sticky Book bar steps aside while the booking form is on screen.
+  (function () {
+    var bar = document.getElementById('bookBar'), form = document.getElementById('booking-form');
+    if (!bar || !form || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (es) { bar.classList.toggle('is-away', es[0].isIntersecting); }, { rootMargin: '0px 0px -30% 0px' }).observe(form);
+  })();
+  // Keep the roving tab stop on the selected booking tab when a link switches it.
+  (function () {
+    var show = window.__showBooking;
+    if (!show) return;
+    window.__showBooking = function (which) {
+      show(which);
+      ['tabShared', 'tabTours', 'tabPrivate'].forEach(function (id) { var t = document.getElementById(id); t.tabIndex = t.getAttribute('aria-selected') === 'true' ? 0 : -1; });
+    };
+  })();
+</script>
+<script src="/vendor/gsap@3.12.5/gsap.min.js" defer></script>
+<script src="/vendor/gsap@3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="/js/prices.js" defer></script>
-<script type="module" src="/js/ocean-cinema.js"></script>
+<script type="module" src="/js/site.js"></script>
 </body>
 </html>

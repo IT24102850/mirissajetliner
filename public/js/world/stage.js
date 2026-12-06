@@ -129,7 +129,7 @@ const GradeShader = {
  *   timeScale, minTier,          // reduced motion → 0.6; saveData → tier 3 from the start
  *   onFirstFrame })
  */
-export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [], load = [], above: aboveOpts = {}, below: belowOpts = {}, look: lookHook, timeScale = 1, minTier = 0, onFirstFrame }) {
+export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [], load = [], above: aboveOpts = {}, below: belowOpts = {}, look: lookHook, timeScale = 1, minTier = 0, drift = 0, onFirstFrame }) {
   const env = resolveEnvironment(envIn);
   const SUN = sunVector(env.sun);
   const quality = { small, tier: 0 };
@@ -250,6 +250,29 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
     ? loadGLB('/models/jetliner.glb').then((g) => { above.setBoat(g); boatReady = true; }).catch((e) => console.warn('[world] boat failed', e))
     : Promise.resolve();
   const allLoaded = Promise.all([boatP, castP]);
+  // Compile the underwater world, the boat and every animal once they're loaded, so the
+  // first dive or an animal's first appearance doesn't block the main thread on a shader
+  // link mid-scroll (~1 s on some GPUs).
+  // The variants must match how they're drawn: lit and fogged as underwater, into
+  // a composer render target (linear, no tone mapping), plus the bokeh depth pass.
+  allLoaded.then(() => {
+    const wasAbove = scene.fog === fogAbove, rt = renderer.getRenderTarget();
+    try {
+      st.dress('below');
+      renderer.setRenderTarget(split.rtB);
+      const groups = [below.group, both];   // both = boat, fluke and the cast
+      const ready = groups.map((g) => renderer.compileAsync(g, camera, scene));
+      if (bokeh.enabled) {
+        const swap = [];
+        groups.forEach((g) => g.traverse((o) => { if (o.material) { swap.push([o, o.material]); o.material = bokeh.materialDepth; } }));
+        groups.forEach((g) => ready.push(renderer.compileAsync(g, camera, scene)));
+        swap.forEach(([o, m]) => { o.material = m; });
+      }
+      Promise.all(ready).catch(() => {});
+    } catch (e) { /* first sight compiles instead */ }
+    renderer.setRenderTarget(rt);
+    st.dress(wasAbove ? 'above' : 'below');
+  });
 
   // ---------- Occlusion pass: animals in FRONT of a glass card are redrawn on a
   //            transparent canvas above the CSS3D layer, limited by stencil to the
@@ -307,6 +330,11 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
     pointer.sx += (pointer.x - pointer.sx) * 0.05;
     pointer.sy += (pointer.y - pointer.sy) * 0.05;
     const roll = path.sample(p, camPos, camLook);
+    if (drift) {
+      // Template B backgrounds: a slow, time-based sway so a still page keeps breathing
+      camPos.x += Math.sin(time * 0.11) * drift; camPos.y += Math.sin(time * 0.07 + 1) * drift * 0.5;
+      camLook.x += Math.sin(time * 0.05 + 2) * drift * 2.5; camLook.y += Math.sin(time * 0.06) * drift;
+    }
     const right = camLook.clone().sub(camPos).cross(camera.up).normalize();
     // mouse parallax: ±0.5 units toward the pointer, smoothed
     camPos.addScaledVector(right, pointer.sx * 0.5).y += pointer.sy * 0.5 * (Math.abs(camPos.y) > 1 ? 1 : 0.15);
