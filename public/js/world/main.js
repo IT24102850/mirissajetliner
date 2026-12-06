@@ -15,6 +15,7 @@ const q = new URLSearchParams(location.search);
 const pinRaw = q.get('p') ?? q.get('voyage');
 const pinned = pinRaw !== null && pinRaw !== '' && Number.isFinite(+pinRaw) ? Math.min(1, Math.max(0, +pinRaw)) : null;
 const small = matchMedia('(max-width: 759px)').matches;
+const calm = root.classList.contains('motion-calm');   // prefers-reduced-motion: keep 3D, tame the motion
 
 window.__world = { ready: false, loaded: false, p: 0 };
 
@@ -76,7 +77,7 @@ async function boot() {
       gsap.ticker.add((t) => lenis.raf(t * 1000));
       gsap.ticker.lagSmoothing(0);
     }
-    gsap.to(state, { p: 1, ease: 'none', scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 1.5, invalidateOnRefresh: true } });
+    gsap.to(state, { p: 1, ease: 'none', scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: calm ? 0.4 : 1.5, invalidateOnRefresh: true } });
   } else {
     const read = () => { state.target = Math.min(1, Math.max(0, scrollY / scrollLen())); };
     addEventListener('scroll', read, { passive: true });
@@ -109,7 +110,7 @@ async function boot() {
   });
 
   // ---------- pointer parallax ----------
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  if (!calm && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     addEventListener('pointermove', (e) => stage.setPointer((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1)), { passive: true });
   }
 
