@@ -1,0 +1,307 @@
+/* Landing-page voyage: sticky 3D stage scrubbed by scroll (js/voyage.js).
+ *
+ * Without .voyage--live (no WebGL, script blocked, CDN down) the section is
+ * a plain stacked story over a photo, so the page never shows an empty
+ * 1000vh void. voyage.js adds .voyage--live once it has a renderer. */
+
+.voyage {
+  position: relative;
+  background: var(--abyss, #030d13);
+}
+
+.voyage__stage {
+  position: relative;
+  padding: 130px 6% 70px;
+  background:
+    linear-gradient(180deg, rgba(3, 13, 19, 0.35), rgba(3, 13, 19, 0.85)),
+    url('../images/whale303.jpg') center 30% / cover no-repeat;
+}
+
+#voyageCanvas { display: none; }
+
+.voyage__caption {
+  position: relative;
+  max-width: 460px;
+  margin: 0 0 28px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: rgba(3, 18, 26, 0.55);
+  border: 1px solid rgba(223, 243, 240, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink, #dff3f0);
+}
+.voyage__caption h2,
+.voyage__caption h3 {
+  font-family: var(--display, Georgia, serif);
+  font-weight: 500;
+  color: var(--foam, #f4faf8);
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+.voyage__caption h3 { font-size: 1.45rem; }
+.voyage__caption p { font-size: 0.95rem; line-height: 1.6; color: var(--ink, #dff3f0); }
+.voyage__kicker {
+  display: block;
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dawn-soft, #ffd9a0);
+  margin-bottom: 10px;
+}
+.voyage__facts {
+  list-style: none;
+  margin-top: 12px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: var(--mist, #8fb4bc);
+}
+.voyage__facts li::before { content: '— '; color: var(--dawn, #f3a35c); }
+
+.voyage__caption--hero {
+  max-width: 620px;
+  background: none;
+  border: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0;
+}
+.voyage__caption--hero h1 {
+  font-family: var(--display, Georgia, serif);
+  font-weight: 500;
+  font-size: clamp(2.4rem, 5.4vw, 4.4rem);
+  line-height: 1.04;
+  color: var(--foam, #f4faf8);
+  margin: 6px 0 18px;
+  text-shadow: 0 2px 30px rgba(3, 13, 19, 0.45);
+}
+.voyage__caption--hero p { font-size: 1.05rem; max-width: 520px; text-shadow: 0 1px 14px rgba(3, 13, 19, 0.6); }
+.voyage__caption--hero .hero__actions { margin-top: 26px; }
+
+.voyage__track,
+.voyage__tags,
+.voyage__cue,
+.voyage__loading,
+.voyage__splash,
+.voyage__shade,
+.voyage-pin { display: none; }
+
+/* ── Live 3D stage ─────────────────────────────────────────────────────── */
+/* Flow: stage (sticky, 100svh) → track (scroll length of the 3D acts) →
+   deep column, which scrolls up over the still-sticky underwater stage. */
+.voyage--live .voyage__track { display: block; height: 900vh; }
+.voyage--live .voyage__deep {
+  position: relative;
+  z-index: 2;
+  padding: 30vh 0 12vh;
+}
+.voyage--live .voyage__deep section.block {
+  max-width: 780px;
+  margin: 0 0 70vh 5%;
+  padding: 56px 52px;
+  border-radius: 24px;
+  background: rgba(3, 18, 26, 0.78);
+  border: 1px solid rgba(223, 243, 240, 0.12);
+  box-shadow: 0 30px 80px rgba(0, 8, 14, 0.45);
+}
+.voyage--live .voyage__deep section.block:last-child { margin-bottom: 0; background: none; border: 0; box-shadow: none; padding: 0; max-width: 1180px; margin: 0 auto; }
+.voyage--live .voyage__deep .callout,
+.voyage--live .voyage__deep .readout,
+.voyage--live .voyage__deep .crew-grid,
+.voyage--live .voyage__deep .cta-band { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.voyage--live .voyage__deep .cta-band { background: radial-gradient(ellipse 700px 300px at 20% 0%, rgba(243,163,92,0.22), transparent 65%), rgba(3, 18, 26, 0.84); }
+.voyage--live .voyage__deep .vessel { grid-template-columns: 1fr; gap: 36px; }
+.voyage--live .voyage__deep .timeline { margin-top: 40px; }
+.voyage--live .voyage__deep .crew-grid,
+.voyage--live .voyage__deep .aboard-list,
+.voyage--live .voyage__deep .vessel { margin-top: 40px; }
+
+/* Species tags under water: name card that follows an animal; voyage.js. */
+.voyage--live .voyage__tags { display: block; position: absolute; inset: 0; pointer-events: none; }
+.voyage-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  padding: 7px 12px 8px;
+  border-left: 2px solid var(--dawn, #f3a35c);
+  background: rgba(3, 18, 26, 0.72);
+  border-radius: 0 10px 10px 0;
+  color: var(--foam, #f4faf8);
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+.voyage-tag b { display: block; font-family: var(--display, Georgia, serif); font-weight: 500; font-size: 1.02rem; }
+.voyage-tag i { display: block; font-size: 0.78rem; color: var(--mist, #8fb4bc); }
+.voyage-tag small { display: block; margin-top: 2px; font-family: var(--mono, monospace); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dawn-soft, #ffd9a0); }
+.voyage--live .voyage__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  padding: 0;
+  overflow: hidden;
+  background: #8fc6dc;
+}
+.voyage--live #voyageCanvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.voyage--live .voyage__shade {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(3, 13, 19, 0.5) 0%, rgba(3, 13, 19, 0.12) 42%, transparent 65%),
+    linear-gradient(0deg, rgba(3, 13, 19, 0.35) 0%, transparent 30%);
+}
+.voyage--live .voyage__caption {
+  /* No backdrop blur over the live canvas: it re-blurs every frame, and
+     Chrome drops the caption text when it stacks with the splash overlay. */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(3, 18, 26, 0.74);
+  position: absolute;
+  left: 6%;
+  bottom: 11%;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity, transform;
+}
+.voyage--live .voyage__caption--hero {
+  background: none;
+  top: 24%;
+  bottom: auto;
+  opacity: 1;
+  visibility: visible;
+}
+.voyage--live .voyage__caption--end { bottom: auto; top: 30%; }
+
+.voyage--live .voyage__cue {
+  display: flex;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 28px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--foam, #f4faf8);
+  text-shadow: 0 1px 8px rgba(3, 13, 19, 0.6);
+}
+.voyage__cue span {
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(180deg, transparent, var(--foam, #f4faf8));
+  animation: voyageCue 1.8s ease-in-out infinite;
+}
+@keyframes voyageCue {
+  0%, 100% { transform: scaleY(0.4); transform-origin: top; opacity: 0.4; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+.voyage--live .voyage__loading {
+  display: block;
+  position: absolute;
+  right: 6%;
+  bottom: 28px;
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--foam, #f4faf8);
+  text-shadow: 0 1px 8px rgba(3, 13, 19, 0.7);
+}
+.voyage--live .voyage__loading[hidden] { display: none; }
+
+/* The waterline: a brief bright, blurred band as the camera goes under. */
+.voyage--live .voyage__splash {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(180deg, rgba(225, 246, 250, 0.1) 0%, rgba(170, 225, 238, 0.65) 47%, rgba(22, 115, 145, 0.7) 53%, rgba(8, 60, 82, 0.15) 100%);
+}
+
+/* Pins: a dot on the boat with a short label; positioned by voyage.js. */
+.voyage--live .voyage-pin {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.voyage-pin__dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--dawn, #f3a35c);
+  box-shadow: 0 0 0 4px rgba(243, 163, 92, 0.28), 0 0 18px rgba(243, 163, 92, 0.8);
+}
+.voyage-pin__dot::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 1px solid rgba(243, 163, 92, 0.7);
+  animation: voyagePing 1.8s ease-out infinite;
+}
+@keyframes voyagePing {
+  from { transform: scale(0.5); opacity: 1; }
+  to { transform: scale(1.8); opacity: 0; }
+}
+.voyage-pin__label {
+  position: absolute;
+  left: 18px;
+  top: -13px;
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--abyss, #030d13);
+  background: var(--dawn-soft, #ffd9a0);
+}
+
+@media (max-width: 760px) {
+  .voyage--live .voyage__track { height: 800vh; }
+  .voyage--live .voyage__deep section.block { margin: 0 4% 55vh; padding: 34px 22px; border-radius: 18px; }
+  .voyage--live .voyage__deep .timeline__row { grid-template-columns: 1fr; gap: 6px; }
+  .voyage-tag b { font-size: 0.9rem; }
+  .voyage--live .voyage__caption {
+    left: 5%;
+    right: 5%;
+    bottom: 96px;
+    max-width: none;
+    padding: 16px 18px;
+  }
+  .voyage--live .voyage__caption--hero { top: 18%; bottom: auto; }
+  .voyage__caption h3 { font-size: 1.2rem; }
+  .voyage__caption p { font-size: 0.9rem; }
+  .voyage--live .voyage__shade {
+    background: linear-gradient(0deg, rgba(3, 13, 19, 0.6) 0%, transparent 45%),
+      linear-gradient(180deg, rgba(3, 13, 19, 0.45) 0%, transparent 40%);
+  }
+  .voyage--live .voyage__loading { left: 5%; right: auto; bottom: 74px; }
+  .voyage--live .voyage__cue { bottom: 80px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voyage__cue span, .voyage-pin__dot::after { animation: none; }
+}

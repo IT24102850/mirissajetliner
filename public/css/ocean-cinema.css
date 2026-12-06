@@ -1,0 +1,549 @@
+/* ===== MIRISSA JETLINER — 3D CINEMA OCEAN LAYER (SHARED) ===== */
+body {
+  background-color: var(--abyss, #030d13) !important;
+  background-image: none !important;
+}
+
+.body-overlay {
+  display: none !important;
+}
+
+html.no-webgl body {
+  background-image: url('../images/whale303.jpg') !important;
+  background-size: cover !important;
+  background-position: center 30% !important;
+  background-attachment: fixed !important;
+}
+
+html.no-webgl .body-overlay {
+  display: block !important;
+}
+
+/* 3D WebGL Canvas & Atmospheric Cinema Overlays */
+#oceanCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+.cinema-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 85% 75% at 55% 45%, transparent 42%, rgba(3, 13, 19, 0.72) 100%),
+    linear-gradient(180deg, rgba(3, 13, 19, 0.36) 0%, transparent 18%, transparent 82%, rgba(3, 13, 19, 0.78) 100%);
+}
+
+.cinema-grain {
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: radial-gradient(rgba(244, 250, 248, 0.8) 1px, transparent 0);
+  background-size: 24px 24px;
+  animation: cinemaGrainShift 8s steps(6) infinite;
+}
+
+@keyframes cinemaGrainShift {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-1%, 1%); }
+  50% { transform: translate(1%, -1%); }
+  75% { transform: translate(-0.5%, -0.5%); }
+}
+
+.letterbox {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: #02080c;
+  z-index: 950;
+  pointer-events: none;
+  transition: height .65s cubic-bezier(.22, 1, .36, 1);
+}
+
+.letterbox--top {
+  top: 0;
+  border-bottom: 1px solid rgba(243, 163, 92, 0.14);
+}
+
+.letterbox--bottom {
+  bottom: 0;
+  border-top: 1px solid rgba(243, 163, 92, 0.14);
+}
+
+body.cinema-playing .letterbox {
+  height: 20px;
+}
+
+/* Ensure page content sits cleanly above 3D stage */
+main,
+footer,
+.page-header,
+.page-hero,
+.hero-banner,
+.container,
+.content,
+.blog-section,
+.blog-container,
+.gallery-container {
+  position: relative;
+  z-index: 2;
+}
+
+.page-hero {
+  background: radial-gradient(ellipse 80% 55% at 50% 20%, rgba(243, 163, 92, 0.09), transparent 70%) !important;
+}
+
+html.no-webgl .page-hero {
+  background:
+    radial-gradient(ellipse 900px 400px at 50% 20%, rgba(243, 163, 92, 0.12), transparent 60%),
+    linear-gradient(180deg, rgba(3,13,19,.3) 0%, rgba(5,20,28,.7) 45%, var(--abyss) 100%),
+    url('../images/whale303.jpg') center 30%/cover no-repeat !important;
+}
+
+.header.scrolled {
+  background: rgba(3, 13, 19, 0.82) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid var(--line, rgba(223, 243, 240, 0.12)) !important;
+  box-shadow: 0 4px 30px rgba(0,0,0,0.4) !important;
+}
+
+.social-dock {
+  z-index: 960 !important;
+}
+
+/* Frosted Underwater Glassmorphic Upgrade Across Subpage Cards */
+.activity-card,
+.charter-band,
+.charter-card,
+.blog-post,
+.research-card,
+.mission-card,
+.fleet-card,
+.stat-card,
+.crew-card,
+.contact-card,
+.contact-form,
+.info-box,
+.pricing-card,
+.booking-box,
+.booking-form,
+.tile,
+.owner-profile,
+.map-section,
+.gallery-item,
+.species-card,
+.timeline-card,
+.faq-item {
+  background: rgba(7, 35, 48, 0.48) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: rgba(223, 243, 240, 0.15) !important;
+  transition: transform .28s ease, background .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+
+.activity-card:hover,
+.charter-card:hover,
+.blog-post:hover,
+.research-card:hover,
+.mission-card:hover,
+.fleet-card:hover,
+.stat-card:hover,
+.crew-card:hover,
+.pricing-card:hover,
+.species-card:hover {
+  background: rgba(15, 63, 82, 0.62) !important;
+  border-color: rgba(243, 163, 92, 0.35) !important;
+}
+
+/* Cinema Film HUD Dock */
+.cinema-dock {
+  position: fixed;
+  left: 28px;
+  bottom: 28px;
+  z-index: 960;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 999px;
+  background: rgba(5, 23, 33, 0.74);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(223, 243, 240, 0.16);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
+
+.cinema-dock.playing {
+  border-color: rgba(243, 163, 92, 0.55);
+  box-shadow: 0 10px 36px rgba(243, 163, 92, 0.18);
+}
+
+.cinema-dock__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--dawn, #f3a35c);
+  color: var(--abyss, #030d13);
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.cinema-dock__btn:hover {
+  transform: scale(1.03);
+  box-shadow: 0 0 18px rgba(243, 163, 92, 0.5);
+}
+
+.cinema-dock__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 130px;
+}
+
+.cinema-dock__telemetry {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--mist, #8fb4bc);
+}
+
+.cinema-dock__telemetry span:first-child {
+  color: var(--dawn-soft, #ffd9a0);
+}
+
+.cinema-dock__bar {
+  width: 100%;
+  height: 2px;
+  background: rgba(223, 243, 240, 0.14);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.cinema-dock__fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--surface-teal, #1b7a8c), var(--dawn, #f3a35c));
+  transition: width .1s linear;
+}
+
+.cinema-dock__speed {
+  background: transparent;
+  border: 1px solid rgba(223, 243, 240, 0.16);
+  color: var(--mist, #8fb4bc);
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 10px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color .2s ease, border-color .2s ease;
+}
+
+.cinema-dock__speed:hover {
+  color: var(--dawn-soft, #ffd9a0);
+  border-color: var(--dawn, #f3a35c);
+}
+
+@media (max-width: 768px) {
+  .cinema-dock {
+    left: 12px;
+    bottom: 20px;
+    padding: 6px 10px 6px 8px;
+    gap: 8px;
+  }
+  .cinema-dock__meta {
+    min-width: 96px;
+  }
+  .cinema-dock__speed {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-grain {
+    animation: none !important;
+  }
+}
+
+/* ===== INTERACTIVE 3D OCEAN EXPLORER & SPECIES CARD ===== */
+.ocean-explorer {
+  position: fixed;
+  left: 28px;
+  bottom: 84px;
+  z-index: 960;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(5, 23, 33, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(223, 243, 240, 0.14);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+}
+
+.ocean-pill {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--mist, #8fb4bc);
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .22s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ocean-pill:hover {
+  color: var(--foam, #f4faf8);
+  background: rgba(27, 122, 140, 0.25);
+  border-color: rgba(223, 243, 240, 0.2);
+}
+
+.ocean-pill.active {
+  background: rgba(243, 163, 92, 0.18);
+  border-color: rgba(243, 163, 92, 0.55);
+  color: var(--dawn-soft, #ffd9a0);
+}
+
+.ocean-pill--accent {
+  border-color: rgba(27, 122, 140, 0.45);
+  color: #8ee7f2;
+}
+
+.ocean-pill--accent:hover {
+  border-color: #3ad0e6;
+  background: rgba(27, 122, 140, 0.4);
+}
+
+.ocean-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(223, 243, 240, 0.15);
+  margin: 0 2px;
+}
+
+/* Floating Cursor Tag when hovering 3D animals */
+.ocean-cursor-tag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 980;
+  pointer-events: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(3, 13, 19, 0.88);
+  border: 1px solid rgba(243, 163, 92, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--dawn-soft, #ffd9a0);
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translate(-9999px, -9999px);
+  transition: opacity .18s ease;
+}
+
+.ocean-cursor-tag.visible {
+  opacity: 1;
+}
+
+/* Interactive Species Spotlight Card */
+.species-spotlight {
+  position: fixed;
+  right: 88px;
+  bottom: 28px;
+  z-index: 965;
+  width: min(340px, calc(100vw - 32px));
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: rgba(5, 25, 36, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(243, 163, 92, 0.42);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 32px rgba(27, 122, 140, 0.25);
+  opacity: 0;
+  transform: translateY(18px) scale(0.96);
+  pointer-events: none;
+  transition: opacity .3s cubic-bezier(.22, 1, .36, 1), transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+
+.species-spotlight.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.species-spotlight__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.species-spotlight__eyebrow {
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dawn, #f3a35c);
+}
+
+.species-spotlight__title {
+  font-family: var(--display, 'Fraunces', serif);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--foam, #f4faf8);
+  line-height: 1.15;
+  margin-top: 2px;
+}
+
+.species-spotlight__sci {
+  font-style: italic;
+  font-size: 12px;
+  color: var(--mist, #8fb4bc);
+}
+
+.species-spotlight__close {
+  background: rgba(223, 243, 240, 0.08);
+  border: 1px solid rgba(223, 243, 240, 0.16);
+  color: var(--mist, #8fb4bc);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: all .2s ease;
+}
+
+.species-spotlight__close:hover {
+  color: var(--foam, #f4faf8);
+  border-color: var(--dawn, #f3a35c);
+}
+
+.species-spotlight__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+  padding: 10px 0;
+  border-top: 1px solid rgba(223, 243, 240, 0.12);
+  border-bottom: 1px solid rgba(223, 243, 240, 0.12);
+}
+
+.species-spotlight__stat span {
+  display: block;
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mist, #8fb4bc);
+}
+
+.species-spotlight__stat strong {
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 12px;
+  color: var(--dawn-soft, #ffd9a0);
+  font-weight: 500;
+}
+
+.species-spotlight__desc {
+  font-size: 13px;
+  color: var(--ink, #dff3f0);
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.species-spotlight__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.species-spotlight__btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 1px solid rgba(223, 243, 240, 0.22);
+  background: rgba(15, 63, 82, 0.6);
+  color: var(--foam, #f4faf8);
+  transition: all .2s ease;
+}
+
+.species-spotlight__btn:hover {
+  border-color: var(--dawn, #f3a35c);
+  color: var(--dawn-soft, #ffd9a0);
+}
+
+.species-spotlight__btn--primary {
+  background: var(--dawn, #f3a35c);
+  border-color: var(--dawn, #f3a35c);
+  color: var(--abyss, #030d13);
+}
+
+.species-spotlight__btn--primary:hover {
+  color: var(--abyss, #030d13);
+  box-shadow: 0 6px 20px rgba(243, 163, 92, 0.45);
+}
+
+@media (max-width: 768px) {
+  .ocean-explorer {
+    left: 12px;
+    bottom: 70px;
+    max-width: calc(100vw - 74px);
+    padding: 4px 6px;
+  }
+  .ocean-pill {
+    font-size: 9.5px;
+    padding: 4px 8px;
+  }
+  .species-spotlight {
+    right: 16px;
+    bottom: 122px;
+    width: calc(100vw - 32px);
+  }
+  .ocean-cursor-tag {
+    display: none;
+  }
+}

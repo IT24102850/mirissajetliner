@@ -1,0 +1,33 @@
+# Keep the Unify booking backend awake so the Book Now form loads fast.
+#
+# The backend (sme-backend on Render) is on the free plan, which sleeps after
+# 15 minutes without traffic; the next visitor then waits 30-60 s for the
+# booking form. Pinging every 10 minutes keeps it up.
+#
+# Window: 00:00-18:59 UTC = 05:30-00:29 Sri Lanka time (~590 instance-hours a
+# month). Render's free tier gives 750 hours per workspace across all free
+# services, so running this 24/7 (~744 h) would starve any other free service.
+# Overnight, the warm-up ping in public/js/warm-booking.js still covers it.
+# Drop this workflow if the backend moves to a paid plan (paid never sleeps).
+#
+# Note: GitHub can delay scheduled runs under load, and it disables schedules
+# after 60 days with no commits to the repo. Re-enable from the Actions tab.
+name: Keep booking backend warm
+
+on:
+  schedule:
+    - cron: "*/10 0-18 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping booking catalog
+        run: |
+          curl -sS -o /dev/null --max-time 90 --retry 2 --retry-delay 5 \
+            -w "HTTP %{http_code} in %{time_total}s\n" \
+            "https://sme-backend-lxsp.onrender.com/api/public/booking/f15bae97-fa7e-42f5-95b7-b624db319ad2/catalog"
