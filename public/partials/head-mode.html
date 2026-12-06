@@ -1,0 +1,16 @@
+  <!-- Render mode before first paint: 3D unless WebGL is missing, ?static=1, or Simple view was chosen.
+       Reduced motion keeps 3D (motion-calm). Shared partial: edit partials/head-mode.html, then npm run partials. -->
+  <script>
+    (function () {
+      var d = document.documentElement, q = new URLSearchParams(location.search);
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var gl = false;
+      try { var c = document.createElement('canvas'); gl = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) {}
+      var force = q.get('static');
+      var pref = null; try { pref = localStorage.getItem('mj-view'); } catch (e) {}
+      var stat = force === '1' || (force !== '0' && (!gl || pref === 'simple'));
+      if (reduce) d.classList.add('motion-calm');
+      d.classList.add(stat ? 'mode-static' : 'mode-world');
+      if (q.has('poster')) d.classList.add('mode-poster');
+    })();
+  </script>

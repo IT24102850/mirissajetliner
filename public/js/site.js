@@ -45,6 +45,11 @@ document.querySelectorAll('[data-view-toggle]').forEach((btn) => {
   });
 });
 
+// ---------- shared components (tabs, lightbox, toast/copy, forms, count-up) ----------
+if (document.querySelector('[data-copy], [role="tablist"], [data-lightbox], form[data-validate], [data-count]')) {
+  import('/js/ui.js').then((m) => m.initUI(document)).catch((e) => console.warn('[ui]', e));
+}
+
 // ---------- live sea data (both modes) ----------
 if (document.querySelector('[data-cond]')) {
   import('/js/world/conditions.js').then((m) => m.applyConditions(document)).catch(() => {});

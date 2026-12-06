@@ -17,12 +17,13 @@
   <meta property="og:image" content="https://www.mirissajetliner.com/images/whale303.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
-  <!-- Decide the render mode before first paint so the fallback never flashes the pinned stage. -->
+  <!-- @head-mode -->
+  <!-- Render mode before first paint: 3D unless WebGL is missing, ?static=1, or Simple view was chosen.
+       Reduced motion keeps 3D (motion-calm). Shared partial: edit partials/head-mode.html, then npm run partials. -->
   <script>
     (function () {
       var d = document.documentElement, q = new URLSearchParams(location.search);
       var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var save = navigator.connection && navigator.connection.saveData;
       var gl = false;
       try { var c = document.createElement('canvas'); gl = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) {}
       var force = q.get('static');
@@ -33,12 +34,13 @@
       if (q.has('poster')) d.classList.add('mode-poster');
     })();
   </script>
+  <!-- /@head-mode -->
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="/textures/hero-poster.webp" fetchpriority="high">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/world.css">
+  <link rel="stylesheet" href="/css/site.css">
 
   <script type="application/ld+json">
   {
@@ -88,8 +90,9 @@
   <link rel="modulepreload" href="/js/world/kit.js">
   <link rel="modulepreload" href="/js/world/pages/home.js">
 </head>
-<body data-world="home">
+<body class="journey" data-world="home" style="--journey-h:1000vh;--journey-h-m:700vh">
 
+<!-- @icons -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
@@ -125,54 +128,79 @@
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.53 2.3a.53.53 0 0 1 .95 0l2.31 4.68a2.12 2.12 0 0 0 1.6 1.16l5.16.76a.53.53 0 0 1 .3.9l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.01a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 9.8a.53.53 0 0 1 .3-.9l5.16-.76a2.12 2.12 0 0 0 1.6-1.16z"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
     <symbol id="i-fluke" viewBox="0 0 48 32"><path d="M24 31c-.6-5.4-1.6-9.6-4.4-13C16 13.6 9.8 13 5.2 9.6 3 8 1.6 5.6 1 3c3.6 1.2 7.6 1.4 11.6 2.6 5 1.4 9 4.6 11.4 8.4 2.4-3.8 6.4-7 11.4-8.4C39.4 4.4 43.4 4.2 47 3c-.6 2.6-2 5-4.2 6.6C38.2 13 32 13.6 28.4 18c-2.8 3.4-3.8 7.6-4.4 13Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/></symbol>
+    <symbol id="i-mask" viewBox="0 0 24 24"><path d="M2 10a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v1a4 4 0 0 1-4 4h-2.5l-1.5-2h-4l-1.5 2H6a4 4 0 0 1-4-4z"/><path d="M19 15v3a3 3 0 0 1-3 3h-1"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol>
+    <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></symbol>
   </defs>
 </svg>
+<!-- /@icons -->
 
+<!-- @nav skip=crossing skipscene=crossing skiplabel="Skip to the voyage details" -->
 <a class="skip-link" href="#crossing" data-skip-scene="crossing">Skip to the voyage details</a>
 <div class="load-bar" id="loadBar" aria-hidden="true"><span></span></div>
-
-<!-- ============ FIXED NAV (always on top of the world) ============ -->
 <header class="site-nav" id="siteNav">
   <a class="wordmark" href="/" aria-label="Mirissa Jetliner home">MIRISSA JETLINER</a>
-  <nav class="anchors" aria-label="Voyage sections">
-    <a href="#surface" data-anchor="surface" class="is-active">Surface</a>
-    <a href="#crossing" data-anchor="crossing">The Crossing</a>
-    <a href="#vessel" data-anchor="vessel">The Vessel</a>
-    <a href="#crew" data-anchor="crew">The Crew</a>
-    <a href="#aboard" data-anchor="aboard">Aboard</a>
+  <nav class="site-links" aria-label="Site">
+    <a href="/whale-watching" data-nav="whale-watching">Whale Watching</a>
+    <a href="/activities" data-nav="activities">Activities</a>
+    <a href="/gallery" data-nav="gallery">Gallery</a>
+    <a href="/blog" data-nav="blog">Blog</a>
+    <a href="/about-us" data-nav="about-us">About</a>
+    <a href="/contact-us" data-nav="contact-us">Contact</a>
   </nav>
   <div class="nav-right">
-    <a class="btn-amber btn-amber--sm" href="/book-now">Book Now</a>
-    <button class="glass-icon-btn" id="menuOpen" aria-label="Open menu" aria-expanded="false" aria-controls="menuSheet"><svg class="i"><use href="#i-menu"/></svg></button>
+    <a class="btn-amber btn-amber--sm" href="/book-now" data-nav="book-now">Book Now</a>
+    <button class="glass-icon-btn" id="menuOpen" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menuSheet"><svg class="i"><use href="#i-menu"/></svg></button>
   </div>
 </header>
-
 <div class="menu-sheet" id="menuSheet" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
-  <button class="glass-icon-btn menu-sheet__close" id="menuClose" aria-label="Close menu"><svg class="i"><use href="#i-x"/></svg></button>
-  <nav class="menu-sheet__cols" aria-label="Site">
+  <button class="glass-icon-btn menu-sheet__close" id="menuClose" type="button" aria-label="Close menu"><svg class="i"><use href="#i-x"/></svg></button>
+  <nav class="menu-sheet__cols" aria-label="All pages">
     <div>
-      <p class="eyebrow">The voyage</p>
-      <a href="#surface" data-anchor="surface">Surface</a>
-      <a href="#crossing" data-anchor="crossing">The Crossing</a>
-      <a href="#vessel" data-anchor="vessel">The Vessel</a>
-      <a href="#crew" data-anchor="crew">The Crew</a>
-      <a href="#aboard" data-anchor="aboard">Aboard</a>
+      <p class="eyebrow">Tours</p>
+      <a href="/whale-watching" data-nav="whale-watching">Whale Watching</a>
+      <a href="/activities" data-nav="activities">Activities &amp; Private Charters</a>
+      <a href="/out-activities" data-nav="out-activities">Snorkeling, Diving &amp; Tours</a>
+      <a href="/book-now" data-nav="book-now">Prices &amp; Booking</a>
     </div>
     <div>
-      <p class="eyebrow">Pages</p>
-      <a href="/book-now">Prices &amp; Booking</a>
-      <a href="/whale-watching">Whale Watching</a>
-      <a href="/activities">Private Charters</a>
-      <a href="/out-activities">Snorkeling, Diving &amp; Tours</a>
-      <a href="/gallery">Gallery</a>
-      <a href="/about-us">About Us</a>
-      <a href="/blog">Voyage Log</a>
-      <a href="/research">Research</a>
-      <a href="/contact-us">Contact</a>
+      <p class="eyebrow">Mirissa Jetliner</p>
+      <a href="/" data-nav="home" aria-current="page">Home</a>
+      <a href="/gallery" data-nav="gallery">Gallery</a>
+      <a href="/blog" data-nav="blog">Voyage Log</a>
+      <a href="/research" data-nav="research">Research</a>
+      <a href="/about-us" data-nav="about-us">About Us</a>
+      <a href="/contact-us" data-nav="contact-us">Contact</a>
     </div>
   </nav>
-  <p class="menu-sheet__contact"><a href="mailto:wowwhales@gmail.com">wowwhales@gmail.com</a> · <a href="tel:+94777728439">+94 77 772 8439</a> · <a href="https://wa.me/94777728439" rel="noopener">WhatsApp</a></p>
+  <div class="menu-sheet__foot">
+    <p class="menu-sheet__contact"><a href="https://wa.me/94777728439" rel="noopener">WhatsApp</a> · <a href="tel:+94777728439">+94 77 772 8439</a> · <a href="mailto:wowwhales@gmail.com">wowwhales@gmail.com</a></p>
+    <button class="btn-ghost btn-ghost--sm" type="button" data-view-toggle><svg class="i"><use href="#i-layers"/></svg><span class="view-3d">Switch to Simple view</span><span class="view-simple">Switch to 3D view</span></button>
+  </div>
 </div>
+<div class="book-bar glass" role="region" aria-label="Quick booking">
+  <a class="btn-amber" href="/book-now">Book Now</a>
+  <a class="glass-icon-btn" href="https://wa.me/94777728439" rel="noopener" aria-label="Ask on WhatsApp"><svg class="i"><use href="#i-chat"/></svg></a>
+  <a class="glass-icon-btn" href="tel:+94777728439" aria-label="Call +94 77 772 8439"><svg class="i"><use href="#i-phone"/></svg></a>
+</div>
+<!-- /@nav -->
+<nav class="anchors anchors--bar" aria-label="Voyage sections">
+  <a href="#surface" data-anchor="surface" class="is-active">Surface</a>
+  <a href="#crossing" data-anchor="crossing">The Crossing</a>
+  <a href="#vessel" data-anchor="vessel">The Vessel</a>
+  <a href="#crew" data-anchor="crew">The Crew</a>
+  <a href="#aboard" data-anchor="aboard">Aboard</a>
+</nav>
 
 <!-- ============ THE STAGE: WebGL world + CSS3D cards + occlusion layer ============ -->
 <div class="stage" id="stage" aria-hidden="false">
@@ -340,25 +368,52 @@
       <li class="chip glass" data-at="0.78" data-x="0.54" data-y="-0.1" data-d="12" data-fx="chip" data-m="0.802"><svg class="i i-amber"><use href="#i-shield"/></svg>Full passenger life insurance</li>
     </ul>
 
-    <article class="cta-panel glass" data-at="1" data-x="0" data-y="0.26" data-d="12" data-fx="cta" data-m="0.9" data-my="0.3">
+    <article class="cta-panel glass" data-at="1" data-mo="0.95" data-x="0" data-y="0.26" data-d="12" data-fx="cta" data-m="0.9" data-my="0.3">
       <span class="cta-panel__orbit" aria-hidden="true"></span>
       <span class="cta-panel__corner" aria-hidden="true"></span>
       <h2 class="cta-panel__h">Ready when<br>you are?</h2>
     </article>
-    <a class="btn-amber btn-amber--xl" href="/book-now" data-at="1" data-x="0" data-y="-0.08" data-d="12" data-fx="cta" data-m="0.9" data-my="0.02">Book Now</a>
+    <a class="btn-amber btn-amber--xl" href="/book-now" data-at="1" data-mo="0.95" data-x="0" data-y="-0.08" data-d="12" data-fx="cta" data-m="0.9" data-my="0.02">Book Now</a>
     <ul class="finale-links">
-      <li><a class="chip glass" href="/book-now" data-at="1" data-x="-0.42" data-y="-0.28" data-d="12" data-fx="cta" data-m="0.92" data-mx="0" data-my="-0.2">Shared Whale-Watching Seats</a></li>
-      <li><a class="chip glass" href="/activities" data-at="1" data-x="0" data-y="-0.28" data-d="12" data-fx="cta" data-m="0.92" data-mx="0" data-my="-0.32">Private Speed Boat Charters</a></li>
-      <li><a class="chip glass" href="/out-activities" data-at="1" data-x="0.42" data-y="-0.28" data-d="12" data-fx="cta" data-m="0.92" data-mx="0" data-my="-0.44">Snorkeling, Diving, Coastal &amp; Photo Tours</a></li>
+      <li><a class="chip glass" href="/book-now" data-at="1" data-x="-0.42" data-y="-0.28" data-d="12" data-fx="cta" data-m="0.92" data-mo="0.95" data-mx="0" data-my="-0.2">Shared Whale-Watching Seats</a></li>
+      <li><a class="chip glass" href="/activities" data-at="1" data-x="0" data-y="-0.28" data-d="12" data-fx="cta" data-m="0.92" data-mo="0.95" data-mx="0" data-my="-0.32">Private Speed Boat Charters</a></li>
+      <li><a class="chip glass" href="/out-activities" data-at="1" data-x="0.42" data-y="-0.28" data-d="12" data-fx="cta" data-m="0.92" data-mo="0.95" data-mx="0" data-my="-0.44">Snorkeling, Diving, Coastal &amp; Photo Tours</a></li>
     </ul>
-    <p class="finale-contact" data-at="1" data-x="0" data-y="-0.46" data-d="12" data-fx="cta" data-m="0.92" data-my="-0.6">
-      <a href="mailto:wowwhales@gmail.com"><svg class="i"><use href="#i-mail"/></svg>wowwhales@gmail.com</a>
-      <a href="tel:+94777728439"><svg class="i"><use href="#i-phone"/></svg>+94 77 772 8439</a>
-      <a href="https://wa.me/94777728439" rel="noopener" target="_blank"><svg class="i"><use href="#i-chat"/></svg>WhatsApp</a>
-    </p>
-    <footer class="foot" data-at="1" data-x="0" data-y="-0.84" data-d="12" data-fx="cta" data-m="0.92" data-my="-0.86">
-      <p>Mirissa Jetliner © 2026 | All Rights Reserved</p>
-    </footer>
+    <!-- @footer data-at=1 data-x=0 data-y=-0.66 data-d=12 data-fx=cta data-m=0.97 data-my=0 -->
+<footer class="site-footer glass-card glass-card--dark" data-at="1" data-x="0" data-y="-0.66" data-d="12" data-fx="cta" data-m="0.97" data-my="0">
+  <div class="site-footer__cols">
+    <nav aria-label="Navigate">
+      <p class="eyebrow">Navigate</p>
+      <ul><li><a href="/">Home</a></li><li><a href="/about-us">About Us</a></li><li><a href="/activities">Activities</a></li><li><a href="/gallery">Gallery</a></li><li><a href="/research">Research</a></li></ul>
+    </nav>
+    <nav aria-label="Book">
+      <p class="eyebrow">Book</p>
+      <ul><li><a href="/book-now">Prices &amp; Booking</a></li><li><a href="/contact-us">Contact Us</a></li><li><a href="/blog">Voyage Log</a></li></ul>
+    </nav>
+    <div>
+      <p class="eyebrow">Reach Us</p>
+      <ul>
+        <li><a href="mailto:wowwhales@gmail.com"><svg class="i"><use href="#i-mail"/></svg>wowwhales@gmail.com</a></li>
+        <li><a href="tel:+94777728439"><svg class="i"><use href="#i-phone"/></svg>+94 77 772 8439</a></li>
+        <li><a href="https://wa.me/94777728439" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>WhatsApp</a></li>
+        <li><a href="/contact-us"><svg class="i"><use href="#i-pin"/></svg>Mirissa Harbour, Sri Lanka</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="site-footer__bottom">
+    <ul class="site-footer__social" aria-label="Mirissa Jetliner elsewhere">
+      <li><a href="https://www.youtube.com/channel/UCr-fLwz-vOUq23pK5VtVWiA" rel="noopener" aria-label="YouTube"><img src="/images/youtube-svgrepo-com.svg" alt="" width="20" height="20"></a></li>
+      <li><a href="https://www.tiktok.com/@mirissajetliner" rel="noopener" aria-label="TikTok"><img src="/images/tiktok-logo-logo-svgrepo-com.svg" alt="" width="20" height="20"></a></li>
+      <li><a href="https://www.tripadvisor.com/Profile/jetlinermirissa" rel="noopener" aria-label="Tripadvisor"><img src="/images/trip-advisor-svgrepo-com.svg" alt="" width="20" height="20"></a></li>
+      <li><a href="https://www.instagram.com/nihalwalewatching?igsh=MTlsZzdvcTNiMnZ2cg==" rel="noopener" aria-label="Instagram"><svg class="i"><use href="#i-instagram"/></svg></a></li>
+      <li><a href="https://www.facebook.com/share/1G4xsrWQTt/" rel="noopener" aria-label="Facebook"><svg class="i"><use href="#i-facebook"/></svg></a></li>
+    </ul>
+    <p class="site-footer__note">Boarding 06:00–06:30 · Departs daily, 06:30, Mirissa Harbour.</p>
+    <p class="site-footer__copy">Mirissa Jetliner © <span data-year>2026</span> | All Rights Reserved</p>
+    <button class="site-footer__view" type="button" data-view-toggle><span class="view-3d">Simple view</span><span class="view-simple">3D view</span></button>
+  </div>
+</footer>
+    <!-- /@footer -->
   </section>
 </main>
 

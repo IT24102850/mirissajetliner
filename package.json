@@ -5,7 +5,9 @@
   "scripts": {
     "build": "echo 'No build step required for static site'",
     "start": "serve public",
-    "optimize-images": "node tools/convert-images.js"
+    "optimize-images": "node tools/convert-images.js",
+    "partials": "node tools/partials.mjs",
+    "vendor": "node tools/vendor.mjs"
   },
   "devDependencies": {
     "serve": "^14.2.0",
