@@ -1,0 +1,10 @@
+{
+  "_": "Upper-deck seat blobs on the Mirissa Jetliner scan, removed so deck-seats.js can rebuild them. Model units: the boat is 1.15 long, bow at -x, upper deck floor y~0.272, canopy y~0.38. The box stops inboard of the rails (|z| < 0.120) and above the deck, and protect_above spares the canopy posts and stair surround, which carry on up to the canopy.",
+  "box": [-0.245, 0.21, 0.2755, 0.352, 0.120],
+  "b_over_r": 22,
+  "b_min": 55,
+  "protect_above": [0.356, 0.374],
+  "dilate": 0.007,
+  "protect_pad": 0.006,
+  "grid": 0.0015
+}
