@@ -2,1281 +2,363 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
-  <meta name="description" content="Premium whale & dolphin watching voyages from Mirissa Harbour. Upper-deck-only boat, certified crew, all-inclusive.">
-  <link rel="icon" type="image/x-icon" href="./images/gallery/favicon.ico">
-  <meta name="theme-color" content="#030d13">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mirissa Jetliner — Premium Whale Watching, Mirissa Harbour, Sri Lanka</title>
+  <meta name="description" content="Premium whale &amp; dolphin watching from Mirissa Harbour, Sri Lanka. Blue whales and spinner dolphins from a purpose-built upper deck, certified crew, breakfast and insurance included. Daily departure 06:30.">
+  <link rel="canonical" href="https://www.mirissajetliner.com/">
+  <link rel="icon" type="image/x-icon" href="/images/gallery/favicon.ico">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="manifest" href="/images/site.webmanifest">
+  <meta name="theme-color" content="#040c14">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.mirissajetliner.com/">
   <meta property="og:title" content="Mirissa Jetliner — Whale Watching, Mirissa Harbour">
-  <meta property="og:description" content="Daily premium whale & dolphin watching from Mirissa Harbour. Upper-deck-only boat, certified crew, all-inclusive.">
-  <meta property="og:image" content="https://mirissajetliner.com/images/whale303.jpg">
+  <meta property="og:description" content="Daily premium whale &amp; dolphin watching from Mirissa Harbour. Upper-deck-only boat, certified crew, all-inclusive.">
+  <meta property="og:image" content="https://www.mirissajetliner.com/images/whale303.jpg">
   <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Decide the render mode before first paint so the fallback never flashes the pinned stage. -->
+  <script>
+    (function () {
+      var d = document.documentElement, q = new URLSearchParams(location.search);
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var save = navigator.connection && navigator.connection.saveData;
+      var gl = false;
+      try { var c = document.createElement('canvas'); gl = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) {}
+      var force = q.get('static');
+      var stat = force === '1' || (force !== '0' && (reduce || save || !gl));
+      d.classList.add(stat ? 'mode-static' : 'mode-world');
+      if (q.has('poster')) d.classList.add('mode-poster');
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <title>Mirissa Jetliner — Premium Whale Watching</title>
-  <link rel="stylesheet" href="/css/voyage.css">
-  <style>
-    /* ===== RESET & VARIABLES ===== */
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    :root {
-      --abyss: #030d13;
-      --deep: #072330;
-      --mid: #0f3f52;
-      --surface-teal: #1b7a8c;
-      --dawn: #f3a35c;
-      --dawn-soft: #ffd9a0;
-      --foam: #f4faf8;
-      --ink: #dff3f0;
-      --mist: #8fb4bc;
-      --line: rgba(223, 243, 240, 0.12);
-      --card: rgba(244, 250, 248, 0.045);
-      --card-hover: rgba(244, 250, 248, 0.08);
-      --display: 'Fraunces', Georgia, serif;
-      --body: 'Inter', -apple-system, sans-serif;
-      --mono: 'IBM Plex Mono', ui-monospace, monospace;
-      --shadow-glow: 0 20px 40px -12px rgba(0,0,0,0.7);
-    }
-    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
-    body {
-      font-family: var(--body);
-      background: var(--abyss);
-      color: var(--ink);
-      line-height: 1.6;
-      overflow-x: hidden;
-    }
+  <link rel="preconnect" href="https://esm.sh" crossorigin>
+  <link rel="preload" as="image" href="/textures/hero-poster.webp" fetchpriority="high">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/world.css">
 
-    /* ===== 3D OCEAN STAGE & CINEMA OVERLAYS ===== */
-    #oceanCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-      display: block;
-    }
-    .cinema-vignette {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse 85% 75% at 55% 45%, transparent 45%, rgba(3, 13, 19, 0.72) 100%),
-        linear-gradient(180deg, rgba(3, 13, 19, 0.35) 0%, transparent 18%, transparent 82%, rgba(3, 13, 19, 0.75) 100%);
-    }
-    .cinema-grain {
-      position: fixed;
-      inset: -50%;
-      width: 200%;
-      height: 200%;
-      z-index: 1;
-      pointer-events: none;
-      opacity: 0.032;
-      background-image: radial-gradient(rgba(244, 250, 248, 0.8) 1px, transparent 0);
-      background-size: 24px 24px;
-      animation: grainShift 8s steps(6) infinite;
-    }
-    @keyframes grainShift {
-      0%, 100% { transform: translate(0, 0); }
-      25% { transform: translate(-1%, 1%); }
-      50% { transform: translate(1%, -1%); }
-      75% { transform: translate(-0.5%, -0.5%); }
-    }
-    .letterbox {
-      position: fixed;
-      left: 0; right: 0;
-      height: 0;
-      background: #02080c;
-      z-index: 950;
-      pointer-events: none;
-      transition: height .65s cubic-bezier(.22, 1, .36, 1);
-    }
-    .letterbox--top { top: 0; border-bottom: 1px solid rgba(243, 163, 92, 0.14); }
-    .letterbox--bottom { bottom: 0; border-top: 1px solid rgba(243, 163, 92, 0.14); }
-    body.cinema-playing .letterbox { height: 22px; }
-    main, footer { position: relative; z-index: 2; }
-    html.no-webgl #oceanCanvas { display: none; }
-    html.no-webgl .hero {
-      background:
-        radial-gradient(ellipse 900px 500px at 50% 8%, rgba(243, 163, 92, 0.18), transparent 60%),
-        linear-gradient(180deg, rgba(3,13,19,.3) 0%, rgba(5,20,28,.7) 45%, var(--abyss) 100%),
-        url('images/whale303.jpg') center 30%/cover no-repeat;
-    }
-    a { color: inherit; text-decoration: none; }
-    img { max-width: 100%; display: block; }
-    ul { list-style: none; }
-    :focus-visible {
-      outline: 2px solid var(--dawn);
-      outline-offset: 3px;
-      border-radius: 4px;
-    }
-
-    /* ===== HEADER ===== */
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 18px 6%;
-      position: fixed;
-      width: 100%;
-      top: 0;
-      z-index: 1000;
-      background: transparent;
-      transition: background .4s ease, border-color .4s ease, padding .3s ease, box-shadow .3s ease;
-    }
-    .header.scrolled {
-      background: rgba(3, 13, 19, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 6%;
-      box-shadow: 0 4px 30px rgba(0,0,0,0.4);
-    }
-    .logo { display: flex; align-items: center; gap: 10px; }
-    .logo a { display: flex; align-items: center; gap: 10px; }
-    .logo img { width: 28px; height: 28px; border-radius: 6px; box-shadow: 0 0 12px rgba(243,163,92,0.2); }
-    .logo span {
-      font-family: var(--display);
-      font-size: 20px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      color: var(--foam);
-      text-shadow: 0 0 20px rgba(243,163,92,0.15);
-    }
-    .nav-menu { display: flex; align-items: center; gap: 36px; }
-    .nav-menu a {
-      font-size: 13px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      font-weight: 500;
-      color: var(--mist);
-      position: relative;
-      padding-bottom: 4px;
-      transition: color .25s;
-    }
-    .nav-menu a::after {
-      content: '';
-      position: absolute;
-      left: 0; bottom: 0;
-      width: 0; height: 1.5px;
-      background: var(--dawn);
-      transition: width .3s ease;
-    }
-    .nav-menu a:hover { color: var(--foam); }
-    .nav-menu a:hover::after { width: 100%; }
-    .mobile-menu-btn {
-      display: none;
-      background: none;
-      border: none;
-      color: var(--foam);
-      font-size: 26px;
-      cursor: pointer;
-      z-index: 1001;
-      padding: 4px 8px;
-    }
-    .nav-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 13, 19, 0.6);
-      backdrop-filter: blur(4px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .4s ease;
-      z-index: 999;
-    }
-    .nav-overlay.active { opacity: 1; pointer-events: auto; }
-
-    /* ===== DEPTH RAIL ===== */
-    .depth-rail {
-      position: fixed;
-      right: 28px;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 900;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      height: 340px;
-    }
-    .depth-rail__track {
-      position: relative;
-      width: 2px;
-      height: 100%;
-      background: var(--line);
-      border-radius: 2px;
-    }
-    .depth-rail__fill {
-      position: absolute;
-      top: 0; left: 0;
-      width: 2px;
-      height: 0%;
-      background: linear-gradient(180deg, var(--dawn), var(--surface-teal));
-      transition: height .15s linear;
-      border-radius: 2px;
-      box-shadow: 0 0 12px rgba(243,163,92,0.3);
-    }
-    .depth-mark {
-      position: absolute;
-      left: 0;
-      transform: translate(-50%, -50%);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-      pointer-events: auto;
-    }
-    .depth-mark__dot {
-      width: 9px; height: 9px;
-      border-radius: 50%;
-      background: var(--mid);
-      border: 1.5px solid var(--mist);
-      transition: all .3s ease;
-      flex-shrink: 0;
-    }
-    .depth-mark.active .depth-mark__dot {
-      background: var(--dawn);
-      border-color: var(--dawn);
-      box-shadow: 0 0 16px rgba(243, 163, 92, 0.7);
-      transform: scale(1.15);
-    }
-    .depth-mark__label {
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      color: var(--mist);
-      white-space: nowrap;
-      opacity: 0;
-      transform: translateX(-8px);
-      transition: opacity .3s ease, transform .3s ease, color .3s ease;
-    }
-    .depth-mark.active .depth-mark__label {
-      opacity: 1;
-      transform: translateX(0);
-      color: var(--dawn-soft);
-    }
-    .depth-rail__readout {
-      margin-top: 14px;
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.12em;
-      color: var(--dawn-soft);
-      opacity: 0.8;
-    }
-
-    /* ===== CINEMA FILM HUD DOCK ===== */
-    .cinema-dock {
-      position: fixed;
-      left: 28px;
-      bottom: 28px;
-      z-index: 960;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 8px 14px 8px 10px;
-      border-radius: 999px;
-      background: rgba(5, 23, 33, 0.72);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(223, 243, 240, 0.16);
-      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
-      transition: border-color .3s ease, box-shadow .3s ease;
-    }
-    .cinema-dock.playing {
-      border-color: rgba(243, 163, 92, 0.55);
-      box-shadow: 0 10px 36px rgba(243, 163, 92, 0.18);
-    }
-    .cinema-dock__btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--dawn);
-      color: var(--abyss);
-      border: none;
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: transform .2s ease, box-shadow .2s ease;
-    }
-    .cinema-dock__btn:hover {
-      transform: scale(1.03);
-      box-shadow: 0 0 18px rgba(243, 163, 92, 0.5);
-    }
-    .cinema-dock__meta {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 130px;
-    }
-    .cinema-dock__telemetry {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      color: var(--mist);
-    }
-    .cinema-dock__telemetry span:first-child { color: var(--dawn-soft); }
-    .cinema-dock__bar {
-      width: 100%;
-      height: 2px;
-      background: rgba(223, 243, 240, 0.14);
-      border-radius: 2px;
-      overflow: hidden;
-    }
-    .cinema-dock__fill {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, var(--surface-teal), var(--dawn));
-      transition: width .1s linear;
-    }
-    .cinema-dock__speed {
-      background: transparent;
-      border: 1px solid var(--line);
-      color: var(--mist);
-      font-family: var(--mono);
-      font-size: 10px;
-      padding: 4px 7px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: color .2s ease, border-color .2s ease;
-    }
-    .cinema-dock__speed:hover { color: var(--dawn-soft); border-color: var(--dawn); }
-    .mobile-progress {
-      position: fixed;
-      top: 0; left: 0;
-      height: 3px;
-      width: 0%;
-      background: linear-gradient(90deg, var(--surface-teal), var(--dawn));
-      z-index: 1200;
-      transition: width .1s linear;
-      box-shadow: 0 0 12px rgba(243,163,92,0.4);
-    }
-    @media (min-width: 981px) { .mobile-progress { display: none; } }
-    @media (max-width: 980px) { .depth-rail { display: none; } }
-
-    /* ===== HERO ===== */
-    .hero {
-      position: relative;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 140px 6% 100px;
-      background:
-        radial-gradient(ellipse 680px 560px at 22% 48%, rgba(3, 13, 19, 0.68) 0%, rgba(3, 13, 19, 0.25) 58%, transparent 82%),
-        linear-gradient(180deg, rgba(3,13,19,0.22) 0%, rgba(3,13,19,0.06) 55%, rgba(3,13,19,0.55) 100%);
-      border-bottom: 1px solid var(--line);
-    }
-    .hero__whale { display: none; }
-    html.no-webgl .hero__whale {
-      display: block;
-      position: absolute;
-      right: -40px;
-      top: 12%;
-      width: 400px;
-      opacity: 0.10;
-      pointer-events: none;
-      animation: drift 20s infinite alternate ease-in-out;
-    }
-    .btn--cinema {
-      color: var(--dawn-soft);
-      border-color: rgba(243, 163, 92, 0.42);
-      background: rgba(7, 35, 48, 0.45);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-    }
-    .btn--cinema:hover {
-      border-color: var(--dawn);
-      background: rgba(15, 63, 82, 0.72);
-      transform: translateY(-2px);
-      box-shadow: 0 10px 28px rgba(243, 163, 92, 0.24);
-    }
-    .btn--cinema .dot-live {
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      background: var(--dawn);
-      box-shadow: 0 0 10px var(--dawn);
-      animation: pulse 1.8s ease-in-out infinite;
-    }
-    @keyframes drift { 0% { transform: translateX(0) rotate(-2deg); } 100% { transform: translateX(-20px) rotate(2deg); } }
-    .hero__eyebrow {
-      font-family: var(--mono);
-      font-size: 12px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--dawn-soft);
-      margin-bottom: 22px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      opacity: 0;
-      animation: riseIn .8s ease forwards .1s;
-    }
-    .hero__eyebrow::before {
-      content: '';
-      width: 32px; height: 1.5px;
-      background: var(--dawn);
-      box-shadow: 0 0 10px rgba(243,163,92,0.5);
-    }
-    .hero h1 {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(40px, 6.8vw, 80px);
-      line-height: 1.05;
-      max-width: 14ch;
-      color: var(--foam);
-      letter-spacing: -0.02em;
-      text-shadow: 0 4px 40px rgba(0,0,0,0.5);
-      opacity: 0;
-      animation: riseIn .9s ease forwards .25s;
-    }
-    .hero__sub {
-      margin-top: 24px;
-      max-width: 48ch;
-      font-size: clamp(16px, 2vw, 19px);
-      color: var(--mist);
-      font-weight: 400;
-      opacity: 0;
-      animation: riseIn .9s ease forwards .45s;
-    }
-    @keyframes riseIn {
-      from { opacity: 0; transform: translateY(20px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .hero__actions {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      flex-wrap: wrap;
-      margin-top: 44px;
-      opacity: 0;
-      animation: riseIn .9s ease forwards .65s;
-    }
-    .btn {
-      padding: 16px 34px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      transition: all .3s cubic-bezier(.25,.46,.45,.94);
-      display: inline-block;
-      border: 1px solid transparent;
-      cursor: pointer;
-    }
-    .btn--ghost {
-      color: var(--foam);
-      border-color: rgba(223,243,240,0.3);
-      background: transparent;
-      backdrop-filter: blur(4px);
-    }
-    .btn--ghost:hover {
-      border-color: var(--dawn);
-      color: var(--dawn-soft);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(243,163,92,0.2);
-    }
-    .btn--solid {
-      background: var(--dawn);
-      color: var(--abyss);
-      box-shadow: 0 0 0 0 rgba(243,163,92,0.4);
-    }
-    .btn--solid:hover {
-      transform: translateY(-3px) scale(1.02);
-      box-shadow: 0 16px 36px -8px rgba(243,163,92,0.6);
-    }
-    .hero__contact {
-      margin-top: 56px;
-      display: inline-flex;
-      gap: 28px;
-      align-items: center;
-      font-family: var(--mono);
-      font-size: 13px;
-      color: var(--mist);
-      border-top: 1px solid var(--line);
-      padding-top: 18px;
-      opacity: 0;
-      animation: riseIn .9s ease forwards .8s;
-    }
-    .hero__contact:hover { color: var(--dawn-soft); }
-    .hero__contact span { display: flex; align-items: center; gap: 8px; }
-    .scroll-cue {
-      position: absolute;
-      bottom: 36px;
-      left: 6%;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      color: var(--mist);
-      text-transform: uppercase;
-    }
-    .scroll-cue__line {
-      width: 1.5px; height: 34px;
-      background: linear-gradient(180deg, var(--mist), transparent);
-      animation: pulse 2.4s ease-in-out infinite;
-    }
-    @keyframes pulse { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
-
-    /* ===== SECTIONS ===== */
-    section.block {
-      padding: 120px 6%;
-      max-width: 1280px;
-      margin: 0 auto;
-      position: relative;
-    }
-    .eyebrow {
-      font-family: var(--mono);
-      font-size: 12px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--surface-teal);
-      margin-bottom: 14px;
-    }
-    .block__title {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(30px, 4.2vw, 48px);
-      color: var(--foam);
-      max-width: 16ch;
-      line-height: 1.1;
-    }
-    .block__intro {
-      margin-top: 18px;
-      max-width: 60ch;
-      color: var(--mist);
-      font-size: 16px;
-    }
-    .reveal {
-      opacity: 0;
-      transform: translateY(30px) scale(0.98);
-      transition: opacity .8s cubic-bezier(.25,.46,.45,.94), transform .8s cubic-bezier(.25,.46,.45,.94);
-    }
-    .reveal.in-view { opacity: 1; transform: translateY(0) scale(1); }
-
-    /* ===== TIMELINE ===== */
-    .timeline { margin-top: 64px; display: flex; flex-direction: column; }
-    .timeline__row {
-      display: grid;
-      grid-template-columns: 140px 1fr;
-      gap: 28px;
-      padding: 28px 0;
-      border-top: 1px solid var(--line);
-      align-items: baseline;
-    }
-    .timeline__row:last-child { border-bottom: 1px solid var(--line); }
-    .timeline__time {
-      font-family: var(--mono);
-      font-size: 16px;
-      color: var(--dawn-soft);
-      letter-spacing: 0.02em;
-      font-weight: 500;
-    }
-    .timeline__label { font-size: 18px; color: var(--foam); font-weight: 500; margin-bottom: 4px; }
-    .timeline__desc { color: var(--mist); font-size: 15px; max-width: 54ch; }
-    .callout {
-      margin-top: 40px;
-      display: inline-flex;
-      gap: 14px;
-      align-items: flex-start;
-      padding: 18px 24px;
-      border: 1px solid rgba(223, 243, 240, 0.16);
-      border-radius: 14px;
-      background: rgba(7, 35, 48, 0.48);
-      font-size: 14px;
-      color: var(--mist);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-    .callout b { color: var(--dawn-soft); font-weight: 600; }
-
-    /* ===== VESSEL ===== */
-    .vessel {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 60px;
-      margin-top: 64px;
-      align-items: start;
-    }
-    .vessel__copy p { color: var(--mist); font-size: 15px; margin-bottom: 18px; max-width: 46ch; }
-    .vessel__copy p:last-child { margin-bottom: 0; }
-    .readout {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1px;
-      background: var(--line);
-      border: 1px solid rgba(223, 243, 240, 0.16);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: var(--shadow-glow);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      transition: transform .25s ease, box-shadow .3s ease;
-      transform-style: preserve-3d;
-    }
-    .readout__cell {
-      background: rgba(7, 35, 48, 0.56);
-      padding: 28px 24px;
-      transition: background .3s ease;
-    }
-    .readout__cell:hover { background: rgba(15, 63, 82, 0.72); }
-    .readout__value {
-      font-family: var(--mono);
-      font-size: clamp(26px, 3.2vw, 36px);
-      color: var(--dawn-soft);
-      letter-spacing: -0.02em;
-    }
-    .readout__unit { font-size: 14px; color: var(--surface-teal); margin-left: 4px; }
-    .readout__label { margin-top: 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mist); }
-
-    /* ===== CREW ===== */
-    .crew-grid {
-      margin-top: 64px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 1px;
-      background: var(--line);
-      border: 1px solid rgba(223, 243, 240, 0.16);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: var(--shadow-glow);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-    .crew-card {
-      background: rgba(7, 35, 48, 0.54);
-      padding: 32px 28px;
-      transition: background .4s ease, transform .25s ease;
-      transform-style: preserve-3d;
-    }
-    .crew-card:hover { background: rgba(15, 63, 82, 0.72); transform: translateY(-2px); }
-    .crew-card__badge {
-      width: 48px; height: 48px;
-      border-radius: 50%;
-      border: 1.5px solid var(--surface-teal);
-      display: flex; align-items: center; justify-content: center;
-      font-family: var(--mono);
-      font-size: 14px;
-      color: var(--dawn-soft);
-      margin-bottom: 20px;
-      box-shadow: 0 0 20px rgba(27,122,140,0.2);
-    }
-    .crew-card__role { font-size: 17px; font-weight: 600; color: var(--foam); margin-bottom: 4px; }
-    .crew-card__cert { font-family: var(--mono); font-size: 11px; color: var(--surface-teal); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 10px; }
-    .crew-card__desc { font-size: 14px; color: var(--mist); }
-    .registered-strip {
-      margin-top: 40px;
-      display: flex;
-      gap: 32px;
-      flex-wrap: wrap;
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--mist);
-    }
-    .registered-strip span { color: var(--dawn-soft); }
-
-    /* ===== ABOARD ===== */
-    .aboard-list {
-      margin-top: 64px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px 40px;
-    }
-    .aboard-item {
-      display: flex;
-      gap: 16px;
-      align-items: flex-start;
-      padding: 14px 0;
-      border-bottom: 1px solid var(--line);
-      transition: padding .3s ease;
-    }
-    .aboard-item:hover { padding-left: 8px; }
-    .aboard-item__mark {
-      font-family: var(--mono);
-      color: var(--dawn);
-      font-size: 18px;
-      line-height: 1.4;
-    }
-    .aboard-item__text { color: var(--ink); font-size: 15px; }
-
-    /* ===== CTA BAND ===== */
-    .cta-band {
-      margin: 40px 6% 0;
-      padding: 90px 8%;
-      border-radius: 28px;
-      background:
-        radial-gradient(ellipse 700px 300px at 20% 0%, rgba(243,163,92,0.22), transparent 65%),
-        linear-gradient(160deg, rgba(15, 63, 82, 0.56), rgba(7, 35, 48, 0.62));
-      border: 1px solid rgba(223, 243, 240, 0.16);
-      text-align: center;
-      box-shadow: var(--shadow-glow);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      transition: transform .25s ease;
-    }
-    .cta-band h2 {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(30px, 4.6vw, 50px);
-      color: var(--foam);
-    }
-    .cta-band p { margin: 18px auto 0; max-width: 48ch; color: var(--mist); }
-    .cta-band .hero__actions { justify-content: center; margin-top: 40px; animation: none; opacity: 1; }
-
-    /* ===== FOOTER ===== */
-    footer {
-      margin-top: 100px;
-      padding: 70px 6% 40px;
-      border-top: 1px solid var(--line);
-      background: radial-gradient(ellipse at 50% 0%, rgba(15,63,82,0.2), transparent 70%);
-    }
-    .footer-content {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 40px;
-      max-width: 1280px;
-      margin: 0 auto;
-    }
-    .footer-section h2 {
-      font-family: var(--mono);
-      font-size: 12px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--surface-teal);
-      margin-bottom: 16px;
-      font-weight: 500;
-    }
-    .footer-section ul li { margin-bottom: 10px; }
-    .footer-section ul li a {
-      color: var(--mist);
-      font-size: 14px;
-      transition: color .25s, padding-left .25s;
-    }
-    .footer-section ul li a:hover { color: var(--dawn-soft); padding-left: 6px; }
-    .footer-bottom {
-      max-width: 1280px;
-      margin: 50px auto 0;
-      padding-top: 24px;
-      border-top: 1px solid var(--line);
-      font-size: 12.5px;
-      color: var(--mist);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    /* ===== SOCIAL DOCK — premium, glossy ===== */
-    .social-dock {
-      position: fixed;
-      bottom: 28px;
-      right: 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      z-index: 960;
-    }
-    .social-dock a {
-      width: 44px;
-      height: 44px;
-      background: rgba(7, 35, 48, 0.7);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid var(--line);
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform .3s cubic-bezier(.34,1.56,.64,1), border-color .3s ease, background .3s ease, box-shadow .3s ease;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
-    }
-    .social-dock a:hover {
-      transform: translateY(-4px) scale(1.05);
-      border-color: var(--dawn);
-      background: rgba(15, 63, 82, 0.9);
-      box-shadow: 0 8px 28px rgba(243,163,92,0.25);
-    }
-    .social-dock svg {
-      width: 18px;
-      height: 18px;
-      stroke: var(--mist);
-      fill: none;
-      transition: stroke .3s ease, fill .3s ease;
-    }
-    .social-dock a[data-fill] svg { fill: var(--mist); stroke: none; }
-    .social-dock a:hover svg { stroke: var(--dawn-soft); }
-    .social-dock a:hover svg[data-fillicon] { fill: var(--dawn-soft); }
-
-    /* follow row (footer) */
-    .follow-row { display: flex; gap: 12px; margin-top: 6px; }
-    .follow-row a {
-      width: 38px; height: 38px;
-      border: 1px solid var(--line);
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: border-color .3s ease, transform .25s ease, background .3s ease;
-      background: rgba(7,35,48,0.3);
-    }
-    .follow-row a:hover { border-color: var(--dawn); transform: translateY(-3px); background: rgba(15,63,82,0.4); }
-    .follow-row svg { width: 16px; height: 16px; stroke: var(--mist); fill: none; transition: stroke .3s ease, fill .3s ease; }
-    .follow-row a[data-fill] svg { fill: var(--mist); stroke: none; }
-    .follow-row a:hover svg { stroke: var(--dawn-soft); }
-    .follow-row a:hover svg[data-fillicon] { fill: var(--dawn-soft); }
-
-    /* ===== MOBILE STICKY BAR ===== */
-    .mobile-cta-bar {
-      display: none;
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      z-index: 1100;
-      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-      background: rgba(3, 13, 19, 0.94);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--line);
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      transform: translateY(0);
-      transition: transform .35s ease;
-    }
-    .mobile-cta-bar.hide { transform: translateY(100%); }
-    .mobile-cta-bar__info { display: flex; flex-direction: column; line-height: 1.2; }
-    .mobile-cta-bar__label { font-family: var(--display); font-size: 15px; color: var(--foam); font-weight: 500; }
-    .mobile-cta-bar__sub { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; color: var(--surface-teal); text-transform: uppercase; }
-    .mobile-cta-bar .btn { padding: 12px 24px; font-size: 12px; white-space: nowrap; }
-
-    /* ===== RESPONSIVE ===== */
-    @media (max-width: 900px) {
-      .vessel { grid-template-columns: 1fr; gap: 36px; }
-    }
-    @media (max-width: 768px) {
-      .header { padding: 12px 5%; }
-      .mobile-menu-btn { display: block; }
-      .nav-menu {
-        position: fixed;
-        top: 0; right: 0;
-        height: 100vh;
-        width: 76%;
-        max-width: 320px;
-        background: rgba(3,13,19,0.97);
-        backdrop-filter: blur(16px);
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
-        gap: 28px;
-        padding: 0 40px;
-        transform: translateX(100%);
-        transition: transform .4s cubic-bezier(.25,.46,.45,.94);
-        border-left: 1px solid var(--line);
-        box-shadow: -8px 0 40px rgba(0,0,0,0.5);
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["LocalBusiness", "TravelAgency"],
+        "@id": "https://www.mirissajetliner.com/#business",
+        "name": "Mirissa Jetliner",
+        "url": "https://www.mirissajetliner.com/",
+        "image": "https://www.mirissajetliner.com/images/whale303.jpg",
+        "description": "Premium whale and dolphin watching vessel departing daily from Mirissa Harbour, Sri Lanka.",
+        "telephone": "+94777728439",
+        "email": "wowwhales@gmail.com",
+        "priceRange": "$$",
+        "address": { "@type": "PostalAddress", "streetAddress": "Mirissa Harbour", "addressLocality": "Mirissa", "addressRegion": "Southern Province", "addressCountry": "LK" },
+        "geo": { "@type": "GeoCoordinates", "latitude": 5.944, "longitude": 80.459 },
+        "sameAs": [
+          "https://www.facebook.com/share/1G4xsrWQTt/",
+          "https://www.tiktok.com/@mirissajetliner",
+          "https://www.tripadvisor.com/Profile/jetlinermirissa",
+          "https://www.youtube.com/channel/UCr-fLwz-vOUq23pK5VtVWiA"
+        ]
+      },
+      {
+        "@type": "TouristTrip",
+        "name": "Shared Whale & Dolphin Watching — Mirissa",
+        "description": "Daily dawn departure from Mirissa Harbour to watch blue whales and spinner dolphins. Breakfast, life jacket and passenger life insurance included. Free pickup within 3 km.",
+        "touristType": ["Wildlife watchers", "Families", "Photographers"],
+        "provider": { "@id": "https://www.mirissajetliner.com/#business" },
+        "itinerary": { "@type": "ItemList", "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "05:45 Pickup" },
+          { "@type": "ListItem", "position": 2, "name": "06:00 Boarding at Mirissa Harbour" },
+          { "@type": "ListItem", "position": 3, "name": "06:30 Cast off" },
+          { "@type": "ListItem", "position": 4, "name": "3–5 hours search and sighting" },
+          { "@type": "ListItem", "position": 5, "name": "Return to harbour" }
+        ] },
+        "offers": { "@type": "Offer", "url": "https://www.mirissajetliner.com/book-now", "availability": "https://schema.org/InStock" }
       }
-      .nav-menu.active { transform: translateX(0); }
-      section.block { padding: 80px 5%; }
-      .hero { padding: 120px 5% 70px; }
-      .hero__whale { display: none; }
-      .hero__contact { flex-direction: column; align-items: flex-start; gap: 6px; }
-      .timeline__row { grid-template-columns: 1fr; gap: 6px; }
-      .readout { grid-template-columns: 1fr 1fr; }
-      .cta-band { padding: 60px 6%; margin: 24px 0 0; border-radius: 20px; }
-      .social-dock { bottom: 80px; right: 16px; }
-      .social-dock a { width: 40px; height: 40px; }
-      .cinema-dock { left: 12px; bottom: 78px; padding: 6px 10px 6px 8px; gap: 8px; }
-      .cinema-dock__meta { min-width: 96px; }
-      .cinema-dock__speed { display: none; }
-      .ocean-explorer { left: 12px; bottom: 128px; }
-      .species-spotlight { bottom: 180px; }
-      .mobile-cta-bar { display: flex; }
-      .footer-content { flex-direction: column; gap: 30px; }
-    }
-    @media (max-width: 480px) {
-      .hero h1 { font-size: 32px; }
-      .btn { padding: 14px 24px; font-size: 12px; }
-      .readout__cell { padding: 20px 16px; }
-      .crew-card { padding: 24px 18px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
-    }
-  </style>
+    ]
+  }
+  </script>
   <script src="/js/warm-booking.js" async></script>
 </head>
 <body>
 
-<div class="mobile-progress" id="mobileProgress"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 19 12 7 20 7 4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-anchor" viewBox="0 0 24 24"><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/></symbol>
+    <symbol id="i-ship" viewBox="0 0 24 24"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-cloudsun" viewBox="0 0 24 24"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.95 12.65a4 4 0 0 0-5.93-4.13"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></symbol>
+    <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></symbol>
+    <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2"/><path d="M10 2v2"/><path d="M14 2v2"/></symbol>
+    <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+    <symbol id="i-aid" viewBox="0 0 24 24"><path d="M12 11v4"/><path d="M14 13h-4"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/></symbol>
+    <symbol id="i-buoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.36 18.36a9 9 0 0 0 0-12.72"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.53 2.3a.53.53 0 0 1 .95 0l2.31 4.68a2.12 2.12 0 0 0 1.6 1.16l5.16.76a.53.53 0 0 1 .3.9l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.01a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 9.8a.53.53 0 0 1 .3-.9l5.16-.76a2.12 2.12 0 0 0 1.6-1.16z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-fluke" viewBox="0 0 48 32"><path d="M24 31c-.6-5.4-1.6-9.6-4.4-13C16 13.6 9.8 13 5.2 9.6 3 8 1.6 5.6 1 3c3.6 1.2 7.6 1.4 11.6 2.6 5 1.4 9 4.6 11.4 8.4 2.4-3.8 6.4-7 11.4-8.4C39.4 4.4 43.4 4.2 47 3c-.6 2.6-2 5-4.2 6.6C38.2 13 32 13.6 28.4 18c-2.8 3.4-3.8 7.6-4.4 13Z" fill="currentColor" stroke="none"/></symbol>
+  </defs>
+</svg>
 
-<header class="header" id="siteHeader">
-  <div class="logo">
-    <a href="/">
-      <img src="./images/gallery/favicon.ico" alt="Mirissa Jetliner">
-      <span>Mirissa Jetliner</span>
-    </a>
-  </div>
-  <button class="mobile-menu-btn" id="menuToggle" aria-label="Toggle menu">☰</button>
-  <nav class="nav-menu" id="navMenu">
-    <a href="/">Home</a>
-    <a href="/about-us">About Us</a>
-    <a href="/activities">Activities</a>
-    <a href="/blog">Blog</a>
-    <a href="/gallery">Gallery</a>
-    <a href="/contact-us">Contact</a>
-    <a href="/research">Research</a>
+<a class="skip-link" href="#crossing">Skip to the voyage details</a>
+<div class="load-bar" id="loadBar" aria-hidden="true"><span></span></div>
+
+<!-- ============ FIXED NAV (always on top of the world) ============ -->
+<header class="site-nav" id="siteNav">
+  <a class="wordmark" href="/" aria-label="Mirissa Jetliner home">MIRISSA JETLINER</a>
+  <nav class="anchors" aria-label="Voyage sections">
+    <a href="#surface" data-anchor="surface" class="is-active">Surface</a>
+    <a href="#crossing" data-anchor="crossing">The Crossing</a>
+    <a href="#vessel" data-anchor="vessel">The Vessel</a>
+    <a href="#crew" data-anchor="crew">The Crew</a>
+    <a href="#aboard" data-anchor="aboard">Aboard</a>
   </nav>
+  <div class="nav-right">
+    <a class="btn-amber btn-amber--sm" href="/book-now">Book Now</a>
+    <button class="glass-icon-btn" id="menuOpen" aria-label="Open menu" aria-expanded="false" aria-controls="menuSheet"><svg class="i"><use href="#i-menu"/></svg></button>
+  </div>
 </header>
 
-<!-- Depth rail -->
-<nav class="depth-rail" aria-hidden="true">
-  <div class="depth-rail__track">
-    <div class="depth-rail__fill" id="railFill"></div>
-    <div class="depth-rail__marks" id="railMarks">
-      <div class="depth-mark" data-target="hero" style="top:0%">
-        <div class="depth-mark__dot"></div>
-        <div class="depth-mark__label">SURFACE</div>
-      </div>
-      <div class="depth-mark" data-target="crossing" style="top:20%">
-        <div class="depth-mark__dot"></div>
-        <div class="depth-mark__label">THE CROSSING</div>
-      </div>
-      <div class="depth-mark" data-target="vessel" style="top:45%">
-        <div class="depth-mark__dot"></div>
-        <div class="depth-mark__label">THE VESSEL</div>
-      </div>
-      <div class="depth-mark" data-target="crew" style="top:70%">
-        <div class="depth-mark__dot"></div>
-        <div class="depth-mark__label">THE CREW</div>
-      </div>
-      <div class="depth-mark" data-target="aboard" style="top:95%">
-        <div class="depth-mark__dot"></div>
-        <div class="depth-mark__label">ABOARD</div>
-      </div>
+<div class="menu-sheet" id="menuSheet" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+  <button class="glass-icon-btn menu-sheet__close" id="menuClose" aria-label="Close menu"><svg class="i"><use href="#i-x"/></svg></button>
+  <nav class="menu-sheet__cols" aria-label="Site">
+    <div>
+      <p class="eyebrow">The voyage</p>
+      <a href="#surface" data-anchor="surface">Surface</a>
+      <a href="#crossing" data-anchor="crossing">The Crossing</a>
+      <a href="#vessel" data-anchor="vessel">The Vessel</a>
+      <a href="#crew" data-anchor="crew">The Crew</a>
+      <a href="#aboard" data-anchor="aboard">Aboard</a>
     </div>
-  </div>
-  <div class="depth-rail__readout" id="railDepthReadout">004m</div>
-</nav>
-
-<main>
-  <!-- VOYAGE: scroll-driven 3D story. js/voyage.js drives it; without WebGL
-       css/voyage.css falls back to these captions stacked over a photo. -->
-  <section class="voyage" id="hero" aria-label="The voyage, from cast-off to under the surface">
-    <div class="voyage__stage">
-      <canvas id="voyageCanvas" aria-hidden="true"></canvas>
-      <div class="voyage__shade" aria-hidden="true"></div>
-      <div class="voyage__splash" aria-hidden="true"></div>
-
-      <div class="voyage__caption voyage__caption--hero" data-from="0" data-to="0.055">
-        <p class="hero__eyebrow">Mirissa Harbour · Boarding 06:00–06:30</p>
-        <h1>Where the Ocean Shows You Its Giants</h1>
-        <p>Blue whales and spinner dolphins, a few miles off Sri Lanka's south coast — watched from the upper deck of a boat built for exactly this and nothing else.</p>
-        <div class="hero__actions">
-          <a href="/book-now" class="btn btn--solid">Check Prices &amp; Book</a>
-          <a href="/blog" class="btn btn--ghost">Read the Voyage Log</a>
-        </div>
-      </div>
-
-      <div class="voyage__caption" data-from="0.075" data-to="0.16">
-        <span class="voyage__kicker">06:30 · Cast off</span>
-        <h3>Out past the harbour wall</h3>
-        <p>The Jetliner heads south into open water. Within minutes spinner dolphins find the bow wave and ride it alongside.</p>
-      </div>
-      <div class="voyage__caption" data-from="0.175" data-to="0.255">
-        <span class="voyage__kicker">Blue water · November to April</span>
-        <h3>Then the blows</h3>
-        <p>First a plume of spray on the horizon. Then a back as long as the boat, rolling slowly through the swell.</p>
-      </div>
-
-      <div class="voyage__caption" data-from="0.285" data-to="0.345">
-        <span class="voyage__kicker">On board · 1 of 5</span>
-        <h3>The foredeck</h3>
-        <p>Open deck at the bow — closest to the dolphins, and where many of the first sightings are called.</p>
-      </div>
-      <div class="voyage__caption" data-from="0.365" data-to="0.435">
-        <span class="voyage__kicker">On board · 2 of 5</span>
-        <h3>The main cabin</h3>
-        <p>Breakfast is served on board: fruit, water and juice, tea or coffee.</p>
-        <ul class="voyage__facts">
-          <li>Onboard toilet</li>
-          <li>Seasick tablets &amp; first aid</li>
-        </ul>
-      </div>
-      <div class="voyage__caption" data-from="0.455" data-to="0.525">
-        <span class="voyage__kicker">On board · 3 of 5</span>
-        <h3>The upper deck</h3>
-        <p>Every seat is up here, under a shade canopy and positioned for sightlines. 120 seats, none of them behind a pillar.</p>
-      </div>
-      <div class="voyage__caption" data-from="0.545" data-to="0.605">
-        <span class="voyage__kicker">On board · 4 of 5</span>
-        <h3>Safety, without the fuss</h3>
-        <p>A life jacket for every seat, life rings on both rails and full passenger life insurance on every trip.</p>
-      </div>
-      <div class="voyage__caption" data-from="0.615" data-to="0.66">
-        <span class="voyage__kicker">On board · 5 of 5</span>
-        <h3>The crew</h3>
-        <p>Two coxswains, two life guards, a marine engineer and a zoologist. Free Wi-Fi and music for the ride out.</p>
-      </div>
-
-      <div class="voyage__caption" data-from="0.69" data-to="0.775">
-        <span class="voyage__kicker">Below the hull</span>
-        <h3>Now, under the surface</h3>
-        <p>The animals you're watching for, up close — the ones that share these waters with the Jetliner.</p>
-      </div>
-      <div class="voyage__caption" data-from="0.8" data-to="0.88">
-        <span class="voyage__kicker">Blue whale · up to 30 m</span>
-        <h3>The largest animal that has ever lived</h3>
-        <p>Bigger than any dinosaur, with a heart the size of a small car — and it lives almost entirely on krill.</p>
-      </div>
-      <div class="voyage__caption" data-from="0.895" data-to="1.0">
-        <span class="voyage__kicker">Sri Lankan waters · keep scrolling</span>
-        <h3>Who lives out here</h3>
-        <p>Close to thirty species of whales and dolphins have been recorded off Sri Lanka, and the world's biggest fish passes through too. Keep scrolling: they swim by while you read.</p>
-      </div>
-
-      <div class="voyage-pin" data-pin="bow" data-from="0.29" data-to="0.35" aria-hidden="true"><span class="voyage-pin__dot"></span><span class="voyage-pin__label">Foredeck</span></div>
-      <div class="voyage-pin" data-pin="cabin" data-from="0.37" data-to="0.44" aria-hidden="true"><span class="voyage-pin__dot"></span><span class="voyage-pin__label">Main cabin</span></div>
-      <div class="voyage-pin" data-pin="deck" data-from="0.46" data-to="0.53" aria-hidden="true"><span class="voyage-pin__dot"></span><span class="voyage-pin__label">Upper deck</span></div>
-      <div class="voyage-pin" data-pin="safety" data-from="0.55" data-to="0.61" aria-hidden="true"><span class="voyage-pin__dot"></span><span class="voyage-pin__label">Life rings</span></div>
-      <div class="voyage-pin" data-pin="crew" data-from="0.62" data-to="0.66" aria-hidden="true"><span class="voyage-pin__dot"></span><span class="voyage-pin__label">Helm &amp; crew</span></div>
-
-      <p class="voyage__loading" data-voyage-loading>Bringing the Jetliner alongside…</p>
-      <div class="voyage__cue" data-from="0" data-to="0.03" aria-hidden="true"><span></span>Scroll to set sail</div>
-      <div class="voyage__tags" aria-hidden="true"></div>
+    <div>
+      <p class="eyebrow">Pages</p>
+      <a href="/book-now">Prices &amp; Booking</a>
+      <a href="/whale-watching">Whale Watching</a>
+      <a href="/activities">Private Charters</a>
+      <a href="/out-activities">Snorkeling, Diving &amp; Tours</a>
+      <a href="/gallery">Gallery</a>
+      <a href="/about-us">About Us</a>
+      <a href="/blog">Voyage Log</a>
+      <a href="/research">Research</a>
+      <a href="/contact-us">Contact</a>
     </div>
-    <!-- Scroll length of the 3D acts; the deep column then scrolls over the sea. -->
-    <div class="voyage__track" aria-hidden="true"></div>
-    <div class="voyage__deep">
+  </nav>
+  <p class="menu-sheet__contact"><a href="mailto:wowwhales@gmail.com">wowwhales@gmail.com</a> · <a href="tel:+94777728439">+94 77 772 8439</a> · <a href="https://wa.me/94777728439" rel="noopener">WhatsApp</a></p>
+</div>
 
-  <!-- THE CROSSING -->
-  <section class="block reveal" id="crossing">
-    <p class="eyebrow">Departure to Return</p>
-    <h2 class="block__title">The Crossing</h2>
-    <p class="block__intro">Every seat is booked ahead, every morning starts the same way, and nothing about the schedule is left to chance.</p>
-    <div class="timeline">
-      <div class="timeline__row">
-        <div class="timeline__time">05:45</div>
-        <div><div class="timeline__label">Pickup</div><div class="timeline__desc">Free transport to the harbour for anyone within 3km — arranged when you book.</div></div>
-      </div>
-      <div class="timeline__row">
-        <div class="timeline__time">06:00–06:30</div>
-        <div><div class="timeline__label">Boarding</div><div class="timeline__desc">Arrive at Mirissa Harbour between 6:00 and 6:30 AM, life jackets fitted, briefing on the upper deck.</div></div>
-      </div>
-      <div class="timeline__row">
-        <div class="timeline__time">06:30</div>
-        <div><div class="timeline__label">Cast Off</div><div class="timeline__desc">Daily departure, rain or shine — this is when the crew starts watching the water.</div></div>
-      </div>
-      <div class="timeline__row">
-        <div class="timeline__time">3–5 HRS</div>
-        <div><div class="timeline__label">Search &amp; Sighting</div><div class="timeline__desc">Our zoologist and coxswains track the pod. Duration depends on conditions and how far the whales are running that day.</div></div>
-      </div>
-      <div class="timeline__row">
-        <div class="timeline__time">RETURN</div>
-        <div><div class="timeline__label">Back to Harbour</div><div class="timeline__desc">Free transport home, same route as the morning pickup.</div></div>
-      </div>
+<!-- ============ THE STAGE: WebGL world + CSS3D cards + occlusion layer ============ -->
+<div class="stage" id="stage" aria-hidden="false">
+  <img class="hero-poster" src="/textures/hero-poster.webp" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
+  <canvas id="oceanCanvas" aria-hidden="true"></canvas>
+  <div id="cssLayer"></div>
+  <canvas id="occludeCanvas" aria-hidden="true"></canvas>
+</div>
+
+<!--
+  Every element with data-at is placed in the 3D world by js/world/cards3d.js:
+    data-at  progress at which the camera frames it        data-x / data-y  where on screen (-1..1)
+    data-d   distance in front of the camera (world units) data-m           mobile progress ("-" = hidden on phones)
+    data-fx  special behaviour (window, iso, wet, chip, cta, coin)
+  Without WebGL / with reduced motion the same markup is a normal stacked page.
+-->
+<main id="world">
+
+  <!-- ===================== SCENE 1 · SURFACE ===================== -->
+  <section class="scene scene--surface" id="surface" aria-labelledby="h-surface">
+    <div class="hero-window" data-at="0" data-x="0" data-y="0.02" data-d="20" data-fx="window" data-m="0" aria-hidden="true">
+      <div class="hero-window__rail"><svg class="i is-on"><use href="#i-home"/></svg><svg class="i"><use href="#i-compass"/></svg><svg class="i"><use href="#i-leaf"/></svg><svg class="i"><use href="#i-wrench"/></svg></div>
     </div>
-    <div class="callout">
-      <span><b>120 passengers maximum</b> per sailing. Pre-booking is required — we follow international whale-watching guidelines on approach distance and boat speed around pods.</span>
+    <div class="hero-copy" data-at="0" data-x="-0.3" data-y="0.18" data-d="17" data-m="0" data-my="0.3">
+      <span class="sun-disc" aria-hidden="true"></span>
+      <p class="eyebrow hero-copy__eyebrow">Mirissa Harbour · Sri Lanka</p>
+      <h1 id="h-surface">Where the Ocean Shows You Its Giants</h1>
+      <p class="hero-copy__sub">Blue whales and spinner dolphins off Sri Lanka's south coast, watched from a purpose-built upper deck.</p>
+      <div class="hero-copy__actions">
+        <a class="btn-amber" href="/book-now">Check Prices &amp; Book</a>
+        <a class="link-arrow" href="/blog">Read the Voyage Log <svg class="i"><use href="#i-arrow"/></svg></a>
+      </div>
+      <p class="hero-copy__contact"><a href="mailto:wowwhales@gmail.com">wowwhales@gmail.com</a> · <a href="tel:+94777728439">+94 77 772 8439</a></p>
+    </div>
+    <article class="card glass tour-card" data-at="0" data-x="-0.56" data-y="-0.62" data-d="15" data-fx="iso" data-m="0.045">
+      <div class="tour-card__head">
+        <span class="chip-amber"><svg class="i"><use href="#i-play"/></svg></span>
+        <h2 class="tour-card__title">Whale Watching &amp; Coastal Tours</h2>
+      </div>
+      <div class="tour-card__media"><img src="/images/whales/humpback.png" alt="A humpback whale rising toward the surface" decoding="async"></div>
+      <a class="btn-amber btn-amber--xs" href="/book-now">Book Your Tour</a>
+    </article>
+    <a class="card glass list-card list-card--hero" href="/book-now" data-at="0" data-x="0.55" data-y="-0.66" data-d="15" data-fx="iso" data-m="-">
+      <span class="list-card__no">01</span><span class="list-card__t">Daily departure 06:30</span><svg class="i"><use href="#i-arrow"/></svg>
+    </a>
+    <div class="scroll-cue" data-at="0" data-x="0" data-y="-0.84" data-d="19" data-m="0" aria-hidden="true"><span class="scroll-cue__ring"></span><span class="scroll-cue__line"></span><span>Scroll to descend</span></div>
+
+    <a class="card glass list-card" href="/whale-watching" data-at="0.15" data-x="0.56" data-y="0.36" data-d="10" data-m="0.1"><span class="list-card__no">01</span><span class="list-card__t">Blue Whale Season<small>Nov – Apr</small></span><svg class="i"><use href="#i-arrow"/></svg></a>
+    <a class="card glass list-card" href="/whale-watching" data-at="0.15" data-x="0.6" data-y="0.12" data-d="11" data-m="0.115"><span class="list-card__no">02</span><span class="list-card__t">Spinner Dolphin Pods<small>Daily sightings</small></span><svg class="i"><use href="#i-arrow"/></svg></a>
+    <a class="card glass list-card list-card--icon" href="/book-now" data-at="0.15" data-x="0.64" data-y="-0.12" data-d="12" data-m="0.13"><svg class="i i-amber"><use href="#i-anchor"/></svg><span class="list-card__t">Shared Whale Watching</span><svg class="i"><use href="#i-chev"/></svg></a>
+    <a class="card glass list-card list-card--icon" href="/activities" data-at="0.15" data-x="0.68" data-y="-0.36" data-d="13" data-m="0.145"><svg class="i i-amber"><use href="#i-ship"/></svg><span class="list-card__t">Private Speed Boat Charter</span><svg class="i"><use href="#i-chev"/></svg></a>
+
+    <div class="card glass telemetry" data-at="0.2" data-x="-0.52" data-y="-0.08" data-d="9" data-fx="wet" data-m="0.195">
+      <p class="card-label">Live Telemetry <span class="cond-src" data-cond="src">Fetching live sea data…</span></p>
+      <dl class="telemetry__row">
+        <div><dt>Wind</dt><dd data-cond="wind">—</dd></div>
+        <div><dt>Sea State</dt><dd data-cond="sea">—</dd></div>
+        <div><dt>Visibility</dt><dd data-cond="vis">—</dd></div>
+        <div><dt>Water</dt><dd data-cond="temp">—</dd></div>
+      </dl>
+    </div>
+    <a class="pin-btn glass" href="https://maps.google.com/?q=Mirissa+Fisheries+Harbour" target="_blank" rel="noopener" data-at="0.2" data-x="0.8" data-y="-0.7" data-d="9" data-m="-" aria-label="Mirissa Harbour on Google Maps"><svg class="i i-amber"><use href="#i-pin"/></svg></a>
+  </section>
+
+  <!-- ===================== SCENE 2 · THE CROSSING ===================== -->
+  <section class="scene scene--crossing" id="crossing" aria-labelledby="h-crossing">
+    <article class="card glass timeline-card" data-at="0.28" data-x="0" data-y="0.02" data-d="12" data-m="0.3">
+      <p class="eyebrow">Departure to Return</p>
+      <h2 id="h-crossing" class="card-h2">The Crossing</h2>
+      <ol class="timeline" id="timeline">
+        <li><time>05:45</time><div><b>Pickup</b><span>Free transport to the harbour within 3 km.</span></div></li>
+        <li><time>06:00</time><div><b>Boarding</b><span>Arrive at Mirissa Harbour, life jackets fitted, upper-deck briefing.</span></div></li>
+        <li><time>06:30</time><div><b>Cast Off</b><span>Daily departure and active water watch.</span></div></li>
+        <li><time>3–5 hrs</time><div><b>Search &amp; Sighting</b><span>Zoologist and coxswains tracking pods following international guidelines.</span></div></li>
+        <li><time>Return</time><div><b>Back to Harbour</b><span>Free return transport. Max 120 passengers, advance booking required.</span></div></li>
+      </ol>
+    </article>
+    <div class="card glass sea-widget" data-at="0.28" data-x="0.56" data-y="-0.6" data-d="11" data-m="0.335">
+      <div class="sea-widget__head"><p class="card-label">Sea Conditions</p><span class="sea-widget__count" data-cond="hour"></span></div>
+      <div class="sea-widget__grid">
+        <div><svg class="i"><use href="#i-cloudsun"/></svg><span>Wind</span><b data-cond="wind">—</b><i class="slider"><i data-cond-bar="wind" style="--v:0"></i></i></div>
+        <div><svg class="i"><use href="#i-eye"/></svg><span>Visibility</span><b data-cond="vis">—</b></div>
+        <div><svg class="i"><use href="#i-waves"/></svg><span>Swell</span><b data-cond="wave">—</b></div>
+        <div><svg class="i"><use href="#i-wind"/></svg><span>Sea State</span><b data-cond="sea">—</b></div>
+      </div>
+      <p class="cond-note" data-cond="src">Fetching live sea data…</p>
     </div>
   </section>
 
-  <!-- VESSEL -->
-  <section class="block reveal" id="vessel">
-    <p class="eyebrow">Built For One Job</p>
-    <h2 class="block__title">The Vessel</h2>
-    <div class="vessel">
-      <div class="vessel__copy">
-        <p>Most boats on this coast were built for fishing or ferrying and repurposed for tourists. Ours wasn't. Every seat is on the upper deck, positioned for sightlines, not shade.</p>
-        <p>Twin engines keep the ride steady rather than fast — no vibration underfoot, no listing when the boat turns to follow a pod. It's the difference between a rough morning and one you'd do again tomorrow.</p>
-        <p>Every passenger is covered by full life insurance for the duration of the trip, on top of an onboard life jacket for every seat.</p>
-      </div>
-      <div class="readout tilt-3d">
-        <div class="readout__cell"><div class="readout__value">1700<span class="readout__unit">HP</span></div><div class="readout__label">Twin Engine Output</div></div>
-        <div class="readout__cell"><div class="readout__value">15<span class="readout__unit">KN</span></div><div class="readout__label">Cruising Speed</div></div>
-        <div class="readout__cell"><div class="readout__value">2</div><div class="readout__label">Engines, Independent</div></div>
-        <div class="readout__cell"><div class="readout__value">Upper</div><div class="readout__label">Deck Seating Only</div></div>
-      </div>
+  <!-- ===================== SCENE 3 · THE VESSEL ===================== -->
+  <section class="scene scene--vessel" id="vessel" aria-labelledby="h-vessel">
+    <div class="scene-head" data-at="0.44" data-x="-0.36" data-y="0.58" data-d="18" data-m="0.45" data-my="0.5">
+      <p class="eyebrow">Built For One Job</p>
+      <h2 id="h-vessel" class="scene-h2">The Vessel</h2>
     </div>
+    <div class="card glass feature" data-at="0.44" data-x="-0.5" data-y="0.22" data-d="16" data-rot="5" data-m="0.41"><svg class="i i-amber"><use href="#i-eye"/></svg><div><b>Purpose-built upper-deck sightlines</b><span>Not a repurposed fishing boat.</span></div></div>
+    <div class="card glass feature" data-at="0.44" data-x="-0.54" data-y="-0.1" data-d="17" data-rot="7" data-m="0.43"><svg class="i i-amber"><use href="#i-ship"/></svg><div><b>Steady twin-engine comfort</b><span>Minimal vibration or listing.</span></div></div>
+    <div class="card glass feature" data-at="0.44" data-x="-0.5" data-y="-0.42" data-d="18" data-rot="9" data-m="0.45"><svg class="i i-amber"><use href="#i-buoy"/></svg><div><b>Full life insurance</b><span>And a life jacket for every seat.</span></div></div>
+    <article class="card glass fleet-card" id="fleetCard" data-at="0.44" data-x="0.44" data-y="-0.12" data-d="16" data-rot="-7" data-m="0.48">
+      <h3 class="fleet-card__title">Meet the Jetliner</h3>
+      <div class="fleet-card__view"><canvas id="fleetCanvas" aria-label="The Jetliner, turning slowly" role="img"></canvas><img class="fleet-card__fallback" src="/images/gallery/boat%20cover%20page.jpg" alt="The Mirissa Jetliner under way off Mirissa" decoding="async"></div>
+      <dl class="fleet-card__specs">
+        <div><dt>Twin engine output</dt><dd>1700 HP</dd></div>
+        <div><dt>Cruising speed</dt><dd>15 KN</dd></div>
+        <div><dt>Capacity</dt><dd>120 passengers</dd></div>
+      </dl>
+    </article>
+    <div class="coin glass" data-at="0.44" data-x="0.12" data-y="0.5" data-d="13" data-fx="coin" data-m="-"><b data-count="1700">1700</b><span>HP</span></div>
+    <div class="coin glass coin--b" data-at="0.44" data-x="0.3" data-y="0.6" data-d="12" data-fx="coin" data-m="-"><b data-count="15">15</b><span>KN</span></div>
   </section>
 
-  <!-- CREW -->
-  <section class="block reveal" id="crew">
-    <p class="eyebrow">Ten+ Years At Sea</p>
-    <h2 class="block__title">The Crew</h2>
-    <p class="block__intro">Six people, four certifications, one boat. Nobody aboard is filling in for the day.</p>
-    <div class="crew-grid">
-      <div class="crew-card tilt-3d"><div class="crew-card__badge">CX</div><div class="crew-card__role">Coxswains (x2)</div><div class="crew-card__cert">Sri Lanka Tourist Board</div><div class="crew-card__desc">Handle the boat and the approach — reading the water, the pod, and the other traffic around it.</div></div>
-      <div class="crew-card tilt-3d"><div class="crew-card__badge">LG</div><div class="crew-card__role">Life Guards (x2)</div><div class="crew-card__cert">Wildlife Department</div><div class="crew-card__desc">Watch the passengers the way the coxswains watch the water.</div></div>
-      <div class="crew-card tilt-3d"><div class="crew-card__badge">ME</div><div class="crew-card__role">Marine Engineer</div><div class="crew-card__cert">Coastguard Certified</div><div class="crew-card__desc">Keeps both engines and the hull in the condition they need to be in before anyone boards.</div></div>
-      <div class="crew-card tilt-3d"><div class="crew-card__badge">ZO</div><div class="crew-card__role">Zoologist</div><div class="crew-card__cert">Harbour Cooperation</div><div class="crew-card__desc">Identifies species, reads behaviour, and calls the approach that keeps the animals undisturbed.</div></div>
+  <!-- ===================== SCENE 4 · THE CREW ===================== -->
+  <section class="scene scene--crew" id="crew" aria-labelledby="h-crew">
+    <div class="scene-head" data-at="0.655" data-x="-0.54" data-y="0.56" data-d="16" data-m="0.655" data-my="0.5">
+      <p class="eyebrow">Ten+ Years At Sea</p>
+      <h2 id="h-crew" class="scene-h2">The Crew</h2>
+      <p class="scene-sub">Six people, four certifications, one boat.</p>
     </div>
-    <div class="registered-strip">
-      <div>Insured by <span>Sri Lanka Insurance</span></div>
-      <div>Member of <span>Sri Lanka Boat Operator Society</span></div>
-    </div>
+    <div class="card glass crew" data-at="0.655" data-x="-0.66" data-y="0.16" data-d="16" data-rot="10" data-m="0.625"><span class="mono">CX</span><div><b>Coxswains <em>×2</em></b><small>Sri Lanka Tourist Board certified</small><span>Navigation and respectful pod approach.</span></div></div>
+    <div class="card glass crew" data-at="0.655" data-x="-0.26" data-y="0.24" data-d="16" data-rot="4" data-m="0.64"><span class="mono">LG</span><div><b>Life Guards <em>×2</em></b><small>Wildlife Department certified</small><span>Watching passenger safety.</span></div></div>
+    <div class="card glass crew" data-at="0.655" data-x="-0.66" data-y="-0.2" data-d="16" data-rot="10" data-m="0.655"><span class="mono">ME</span><div><b>Marine Engineer</b><small>Coastguard certified</small><span>Maintains the twin engines and hull.</span></div></div>
+    <div class="card glass crew" data-at="0.655" data-x="-0.26" data-y="-0.12" data-d="16" data-rot="4" data-m="0.67"><span class="mono">ZO</span><div><b>Zoologist</b><small>Harbour cooperation</small><span>Species identification, behaviour reading, low-disturbance approach.</span></div></div>
+    <ul class="cred-strip" aria-label="Credentials">
+      <li class="chip glass" data-at="0.655" data-x="-0.66" data-y="-0.56" data-d="16" data-m="0.685"><svg class="i i-amber"><use href="#i-shield"/></svg>Sri Lanka Insurance</li>
+      <li class="chip glass" data-at="0.655" data-x="-0.32" data-y="-0.56" data-d="16" data-m="0.69"><svg class="i i-amber"><use href="#i-anchor"/></svg>Sri Lanka Boat Operator Society</li>
+      <li class="chip glass" data-at="0.655" data-x="0.02" data-y="-0.56" data-d="16" data-m="0.695"><svg class="i i-amber"><use href="#i-leaf"/></svg>WDCS guidelines</li>
+    </ul>
+    <figure class="card glass map-card" data-at="0.655" data-x="0.58" data-y="0.02" data-d="16" data-rot="-10" data-m="0.705">
+      <figcaption class="card-label">From Colombo to the whales</figcaption>
+          <svg class="map" viewBox="0 0 160 285" role="img" aria-label="Map of Sri Lanka: the coast road runs from Colombo south to Mirissa Harbour; the whale-watching grounds are offshore to the south.">
+            <defs>
+              <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <radialGradient id="spotGrad"><stop offset="0" stop-color="#f59e0b" stop-opacity=".55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+            </defs>
+            <path class="map__land" d="M45.9 13.6C49.2 15.6 53.1 22.4 57 26.7C60.9 30.9 65.3 35.5 69.4 39.1C73.5 42.7 78.1 43.9 81.8 48.4C85.5 52.9 88.6 60.9 91.8 66.3C95.0 71.7 98.5 76.3 101.1 80.6C103.7 84.8 105.5 88.2 107.3 91.8C109.0 95.4 109.6 98.2 111.6 102.3C113.5 106.4 116.2 111.8 119 116.6C121.8 121.4 125.4 126.8 128.3 131.4C131.2 136.1 133.9 139.2 136.4 144.5C138.9 149.8 141.5 157.0 143.2 163.1C144.8 169.2 146.0 175.4 146.3 181C146.6 186.6 146.2 191.2 145.1 196.5C144.0 201.8 141.8 207.9 139.5 212.7C137.2 217.5 134.8 221.5 131.4 225.1C128.0 228.7 122.6 231.9 119 234.4C115.4 236.9 112.8 238.4 109.7 239.9C106.6 241.4 103.6 242.4 100.4 243.7C97.2 244.9 93.8 246.4 90.5 247.4C87.2 248.4 83.7 248.9 80.6 249.9C77.5 250.9 74.1 252.6 71.9 253.6C69.7 254.6 69.7 255.9 67.6 256.1C65.5 256.3 62.2 255.4 59.5 254.8C56.8 254.2 54.0 253.2 51.5 252.3C49.0 251.4 47.0 250.8 44.6 249.2C42.2 247.5 39.2 245.0 37.2 242.4C35.3 239.8 34.0 236.6 32.9 233.7C31.8 230.8 31.4 228.9 30.4 225.1C29.4 221.3 28.1 216.1 26.7 210.8C25.3 205.5 22.7 199.2 21.7 193.4C20.7 187.6 21.0 181.5 20.5 176.1C20.0 170.7 19.0 165.0 18.6 161.2C18.2 157.4 18.0 157.2 18 153.1C18.0 149.0 19.0 141.3 18.6 136.4C18.2 131.6 16.3 128.1 15.5 124C14.7 119.9 13.1 115.7 13.6 111.6C14.1 107.5 16.9 103.0 18.6 99.2C20.3 95.4 22.3 92.3 23.6 88.7C25.0 85.1 27.7 80.9 26.7 77.5C25.7 74.1 19.8 71.1 17.4 68.2C15.0 65.3 11.4 61.1 12.4 60.1C13.4 59.1 20.0 61.4 23.6 62C27.2 62.6 31.8 66.0 34.1 63.9C36.4 61.8 36.7 54.6 37.2 49.6C37.7 44.6 38.1 38.3 37.2 34.1C36.3 29.9 32.8 27.1 31.6 24.2C30.4 21.3 28.9 18.3 29.8 16.7C30.7 15.1 34.5 15.4 37.2 14.9C39.9 14.4 42.6 11.6 45.9 13.6Z"/>
+            <path class="map__road map__road--dim" d="M70.1 171.1C58 177 40 186 22.3 193.4"/>
+            <path class="map__road map__route" pathLength="1" d="M22.3 193.4C24 205 28 216 31 225.1C33 233 35.5 239 37.8 242.4C40 245 42 247.5 44.6 248.6C49 251 54 253 59.5 254.2"/>
+            <path class="map__sea" d="M59.5 256.5 59.5 266"/>
+            <circle cx="59.5" cy="268.5" r="11" fill="url(#spotGrad)"/>
+            <g class="map__nodes" filter="url(#glow)"><circle cx="22.3" cy="193.4" r="2.2"/><circle cx="31" cy="225.1" r="1.8"/><circle cx="37.8" cy="242.4" r="1.8"/><circle cx="44.6" cy="248.6" r="2"/><circle cx="70.1" cy="171.1" r="1.6" class="dim"/></g>
+            <text x="27" y="191" class="map__town">Colombo</text>
+            <text x="41" y="255" class="map__town" text-anchor="end">Galle</text>
+            <text x="74" y="169" class="map__town dim">Kandy</text>
+            <g filter="url(#glow)"><path class="map__pin" d="M59.5 254.2c0 0-5.2-5.2-5.2-8.6a5.2 5.2 0 0 1 10.4 0c0 3.4-5.2 8.6-5.2 8.6z"/><circle cx="59.5" cy="245.6" r="1.8" fill="#081b29"/></g>
+          </svg>
+      <span class="map-tag map-tag--harbour">Mirissa Harbour</span>
+      <span class="map-tag map-tag--spot">Whale Watching Spot</span>
+    </figure>
   </section>
 
-  <!-- ABOARD -->
-  <section class="block reveal" id="aboard">
-    <p class="eyebrow">Everything's Included</p>
-    <h2 class="block__title">Aboard, At No Extra Cost</h2>
-    <p class="block__intro">No add-ons, no surprise charges once you're on the water.</p>
-    <div class="aboard-list">
-      <div class="aboard-item"><span class="aboard-item__mark">＋</span><span class="aboard-item__text">Tea or coffee</span></div>
-      <div class="aboard-item"><span class="aboard-item__mark">＋</span><span class="aboard-item__text">Breakfast, fruit, water &amp; juice</span></div>
-      <div class="aboard-item"><span class="aboard-item__mark">＋</span><span class="aboard-item__text">Seasick tablets &amp; first aid</span></div>
-      <div class="aboard-item"><span class="aboard-item__mark">＋</span><span class="aboard-item__text">Free Wi-Fi &amp; music</span></div>
-      <div class="aboard-item"><span class="aboard-item__mark">＋</span><span class="aboard-item__text">Life jacket for every seat</span></div>
-      <div class="aboard-item"><span class="aboard-item__mark">＋</span><span class="aboard-item__text">Full passenger life insurance</span></div>
-      <div class="aboard-item"><span class="aboard-item__mark">＋</span><span class="aboard-item__text">Return transport, within 3km</span></div>
-      <div class="aboard-item"><span class="aboard-item__mark">＋</span><span class="aboard-item__text">Onboard toilet facilities</span></div>
+  <!-- ===================== SCENE 5 · ABOARD + FINALE ===================== -->
+  <section class="scene scene--aboard" id="aboard" aria-labelledby="h-aboard">
+    <div class="scene-head scene-head--center" data-at="0.78" data-x="0" data-y="0.48" data-d="12" data-fx="chip" data-m="0.79" data-my="0.5">
+      <p class="eyebrow">Everything's included</p>
+      <h2 id="h-aboard" class="scene-h2">Aboard, At No Extra Cost</h2>
     </div>
-  </section>
+    <ul class="aboard-grid">
+      <li class="chip glass" data-at="0.78" data-x="-0.54" data-y="0.14" data-d="12" data-fx="chip" data-m="0.76"><svg class="i i-amber"><use href="#i-coffee"/></svg>Tea or coffee</li>
+      <li class="chip glass" data-at="0.78" data-x="-0.18" data-y="0.14" data-d="12" data-fx="chip" data-m="0.766"><svg class="i i-amber"><use href="#i-utensils"/></svg>Breakfast</li>
+      <li class="chip glass" data-at="0.78" data-x="0.18" data-y="0.14" data-d="12" data-fx="chip" data-m="0.772"><svg class="i i-amber"><use href="#i-apple"/></svg>Fruit</li>
+      <li class="chip glass" data-at="0.78" data-x="0.54" data-y="0.14" data-d="12" data-fx="chip" data-m="0.778"><svg class="i i-amber"><use href="#i-drop"/></svg>Water &amp; juice</li>
+      <li class="chip glass" data-at="0.78" data-x="-0.54" data-y="-0.1" data-d="12" data-fx="chip" data-m="0.784"><svg class="i i-amber"><use href="#i-aid"/></svg>Seasick tablets &amp; first aid</li>
+      <li class="chip glass" data-at="0.78" data-x="-0.18" data-y="-0.1" data-d="12" data-fx="chip" data-m="0.79"><svg class="i i-amber"><use href="#i-wifi"/></svg>Free Wi-Fi &amp; music</li>
+      <li class="chip glass" data-at="0.78" data-x="0.18" data-y="-0.1" data-d="12" data-fx="chip" data-m="0.796"><svg class="i i-amber"><use href="#i-buoy"/></svg>Life jacket for every seat</li>
+      <li class="chip glass" data-at="0.78" data-x="0.54" data-y="-0.1" data-d="12" data-fx="chip" data-m="0.802"><svg class="i i-amber"><use href="#i-shield"/></svg>Full passenger life insurance</li>
+    </ul>
 
-  <!-- CTA -->
-  <section class="block reveal" id="contact" style="padding-top:0;">
-    <div class="cta-band">
-      <h2>Ready to Meet Them?</h2>
-      <p>Seats are capped at 120 and this route fills up fast in season. Reserve before you land.</p>
-      <div class="hero__actions">
-        <a href="/book-now" class="btn btn--solid">Reserve a Seat</a>
-        <a href="/contact-us" class="btn btn--ghost">Ask a Question</a>
-      </div>
-      <p style="margin-top:18px;font-size:14px;">Want the boat to yourselves? <a href="/book-now#private-charters" style="color:var(--dawn-soft);text-decoration:underline;text-underline-offset:3px;">Private speed boat charters</a>: whale watching from $300, deep sea fishing from $400, for the whole boat.</p>
-    </div>
-  </section>
-    </div>
+    <article class="cta-panel glass" data-at="1" data-x="0" data-y="0.26" data-d="12" data-fx="cta" data-m="0.9" data-my="0.3">
+      <span class="cta-panel__orbit" aria-hidden="true"></span>
+      <span class="cta-panel__corner" aria-hidden="true"></span>
+      <h2 class="cta-panel__h">Ready when<br>you are?</h2>
+    </article>
+    <a class="btn-amber btn-amber--xl" href="/book-now" data-at="1" data-x="0" data-y="-0.08" data-d="12" data-fx="cta" data-m="0.9" data-my="0.02">Book Now</a>
+    <ul class="finale-links">
+      <li><a class="chip glass" href="/book-now" data-at="1" data-x="-0.42" data-y="-0.28" data-d="12" data-fx="cta" data-m="0.92" data-mx="0" data-my="-0.2">Shared Whale-Watching Seats</a></li>
+      <li><a class="chip glass" href="/activities" data-at="1" data-x="0" data-y="-0.28" data-d="12" data-fx="cta" data-m="0.92" data-mx="0" data-my="-0.32">Private Speed Boat Charters</a></li>
+      <li><a class="chip glass" href="/out-activities" data-at="1" data-x="0.42" data-y="-0.28" data-d="12" data-fx="cta" data-m="0.92" data-mx="0" data-my="-0.44">Snorkeling, Diving, Coastal &amp; Photo Tours</a></li>
+    </ul>
+    <p class="finale-contact" data-at="1" data-x="0" data-y="-0.46" data-d="12" data-fx="cta" data-m="0.92" data-my="-0.6">
+      <a href="mailto:wowwhales@gmail.com"><svg class="i"><use href="#i-mail"/></svg>wowwhales@gmail.com</a>
+      <a href="tel:+94777728439"><svg class="i"><use href="#i-phone"/></svg>+94 77 772 8439</a>
+      <a href="https://wa.me/94777728439" rel="noopener" target="_blank"><svg class="i"><use href="#i-chat"/></svg>WhatsApp</a>
+    </p>
+    <footer class="foot" data-at="1" data-x="0" data-y="-0.84" data-d="12" data-fx="cta" data-m="0.92" data-my="-0.86">
+      <p>Mirissa Jetliner © 2026 | All Rights Reserved</p>
+    </footer>
   </section>
 </main>
 
-<footer>
-  <div class="footer-content">
-    <div class="footer-section">
-      <h2>Navigate</h2>
-      <ul><li><a href="/">Home</a></li><li><a href="/about-us">About Us</a></li><li><a href="/activities">Activities</a></li><li><a href="/gallery">Gallery</a></li><li><a href="/research">Research</a></li></ul>
-    </div>
-    <div class="footer-section">
-      <h2>Book</h2>
-      <ul><li><a href="/book-now">Prices &amp; Booking</a></li><li><a href="/contact-us">Contact Us</a></li><li><a href="/blog">Voyage Log</a></li></ul>
-    </div>
-    <div class="footer-section">
-      <h2>Reach Us</h2>
-      <ul><li><a href="mailto:wowwhales@gmail.com">wowwhales@gmail.com</a></li><li><a href="tel:+94777728439">+94 777 728 439</a></li><li><a href="#hero">Mirissa Harbour, Sri Lanka</a></li></ul>
-    </div>
-  </div>
-  <div class="footer-bottom">
-    <span>© 2026 Mirissa Jetliner. All rights reserved.</span>
-    <span>Departs daily, 06:30, Mirissa Harbour.</span>
-  </div>
-</footer>
-
-<!-- Premium Social Dock -->
-<div class="social-dock">
-  <a href="https://wa.me/94777728439" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-  </a>
-  <a href="https://www.facebook.com/share/1G4xsrWQTt/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-  </a>
-  <a href="https://www.tiktok.com/@mirissajetliner" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
-  </a>
-  <a href="https://www.instagram.com/nihalwalewatching?igsh=MTlsZzdvcTNiMnZ2cg==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="19.5" cy="4.5" r="1.5"/></svg>
-  </a>
-  <a href="https://www.tripadvisor.com/Profile/jetlinermirissa" target="_blank" rel="noopener noreferrer" aria-label="Tripadvisor" title="Tripadvisor">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-  </a>
-  <a href="https://www.youtube.com/channel/UCr-fLwz-vOUq23pK5VtVWiA" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>
-  </a>
-</div>
-
-<!-- Mobile CTA Bar -->
-<div class="mobile-cta-bar" id="mobileCta">
-  <div class="mobile-cta-bar__info">
-    <span class="mobile-cta-bar__label">Mirissa Jetliner</span>
-    <span class="mobile-cta-bar__sub">Daily departures · 120 seats</span>
-  </div>
-  <a href="/book-now" class="btn btn--solid">Book Now</a>
-</div>
-
-<script>
-  // Mobile menu
-  const menuToggle = document.getElementById('menuToggle');
-  const navMenu = document.getElementById('navMenu');
-  menuToggle.addEventListener('click', () => navMenu.classList.toggle('active'));
-  navMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navMenu.classList.remove('active')));
-
-  // Header scroll
-  const header = document.getElementById('siteHeader');
-  const onScrollHeader = () => header.classList.toggle('scrolled', window.scrollY > 40);
-  document.addEventListener('scroll', onScrollHeader, { passive: true });
-  onScrollHeader();
-
-  // Reveal
-  const revealEls = document.querySelectorAll('.reveal');
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('in-view'); revealObserver.unobserve(entry.target); } });
-  }, { threshold: 0.12 });
-  revealEls.forEach(el => revealObserver.observe(el));
-
-  // Depth rail
-  const railFill = document.getElementById('railFill');
-  const marks = document.querySelectorAll('.depth-mark');
-  const mobileProgress = document.getElementById('mobileProgress');
-  const sectionEls = Array.from(marks).map(m => document.getElementById(m.dataset.target)).filter(Boolean);
-  let ticking = false;
-  function updateRail() {
-    const scrollTop = window.scrollY;
-    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = scrollable > 0 ? Math.min(100, Math.max(0, (scrollTop / scrollable) * 100)) : 0;
-    if (railFill) railFill.style.height = pct + '%';
-    if (mobileProgress) mobileProgress.style.width = pct + '%';
-    let activeIndex = 0;
-    sectionEls.forEach((sec, i) => {
-      const rect = sec.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.5) activeIndex = i;
-    });
-    marks.forEach((m, i) => m.classList.toggle('active', i === activeIndex));
-    ticking = false;
-  }
-  document.addEventListener('scroll', () => { if (!ticking) { requestAnimationFrame(updateRail); ticking = true; } }, { passive: true });
-  updateRail();
-
-  // Depth rail click scroll
-  marks.forEach(m => {
-    m.style.cursor = 'pointer';
-    m.addEventListener('click', () => {
-      const target = document.getElementById(m.dataset.target);
-      if (target) target.scrollIntoView({ behavior: 'smooth' });
-    });
-  });
-
-  // Mobile CTA hide/show on scroll
-  const mobileCta = document.getElementById('mobileCta');
-  let lastScroll = 0;
-  document.addEventListener('scroll', () => {
-    const currentScroll = window.scrollY;
-    if (currentScroll > lastScroll && currentScroll > 200) mobileCta.classList.add('hide');
-    else mobileCta.classList.remove('hide');
-    lastScroll = currentScroll;
-  }, { passive: true });
-</script>
-<script type="module" src="/js/voyage.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script type="module" src="/js/world/main.js"></script>
 </body>
 </html>
