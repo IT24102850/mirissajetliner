@@ -378,7 +378,9 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
 
   if (new URLSearchParams(location.search).has('debug')) window.__stage = { scene, camera, above, below, creatures, bloom, bokeh, grade, renderer };
   return {
-    render, resize, allLoaded, quality, camera, scene, setupOcclusion, renderOcclusion,
+    render, resize, allLoaded, quality, camera, scene, setupOcclusion, renderOcclusion, creatures,
+    /** the underwater group: page-added 3D (sonar rings…) goes here so it's precompiled and hidden above the surface */
+    water: below.group,
     setFocus(d) { bokeh.uniforms.focus.value = d; },
     get boatReady() { return boatReady; },
     setPointer(x, y) { pointer.x = x; pointer.y = y; },
