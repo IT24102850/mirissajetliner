@@ -13,13 +13,18 @@ import { loadGLB } from './assets.js';
  * Until a GLB arrives, each actor shows a procedural stand-in from
  * sea-life.js (same silhouette, same path), so there is never an empty sea.
  */
+/**
+ * Only scanned/sculpted models belong here — a whale filling the screen shows every
+ * facet. The 450-650 triangle "marine mammals series" props that used to stand in for
+ * humpback, sperm and Bryde's read as folded paper up close, so they are gone; the
+ * species they played are now cast from the models below (see pages/home.js).
+ * Credits and licences: public/models/credits.json.
+ */
 const MODELS = {
-  blue: { url: '/models/blue-whale-web.glb', rate: 0.35, fallback: 'fin' },
-  humpback: { url: '/models/humpback-whale.glb', clip: /^SWIM-/, rate: 0.3, fallback: 'humpback', unlit: true },
-  sperm: { url: '/models/sperm-whale.glb', clip: /^SWIM-/, rate: 0.28, fallback: 'sperm', unlit: true },
-  dolphin: { url: '/models/dolphin.glb', rate: 1.2, fallback: 'spinner' },
-  // whale.glb, darkened to a Bryde's grey-brown; its facets are welded into smooth normals on load.
-  bryde: { url: '/models/whale.glb', rate: 0.6, fallback: 'bryde', tint: '#5b5650', smooth: true },
+  blue: { url: '/models/blue-whale-web.glb', rate: 0.35, fallback: 'fin' },          // 21.9k tris
+  humpback: { url: '/models/humpback.glb', rate: 0.45, fallback: 'humpback' },        // 6.6k tris
+  orca: { url: '/models/orca.glb', rate: 0.9, fallback: 'orca' },                     // 3.1k tris
+  dolphin: { url: '/models/dolphin.glb', rate: 1.2, fallback: 'spinner' },            // 31.8k tris
 };
 export const SPECIES = Object.keys(MODELS);
 
@@ -211,8 +216,8 @@ export function createCreatures({ quality, cast = [], timeScale = 1 }) {
     if (prepared.has(gltf)) return;
     prepared.add(gltf);
     const swap = new Map();
-    // humpback-whale.glb and sperm-whale.glb ship a 25–60 m flat "transp.*"
-    // shadow card; opaque, it shows up as a floating slab. Drop it.
+    // Some exports ship a big flat "transp.*" shadow card; opaque, it reads as a
+    // floating slab, so drop it.
     const cards = [];
     gltf.scene.traverse((o) => {
       if (o.isMesh && [].concat(o.material).some((m) => m && /^transp/i.test(m.name || ''))) cards.push(o);

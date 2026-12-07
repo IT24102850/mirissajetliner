@@ -40,9 +40,9 @@ export const CAST = [
     speed: 3.2, vis: [0.33, 0.5], cue: { from: 0.35, to: 0.48, at: [26, -17.5, -74] } },
   { kind: 'blue', length: 24, path: [[-60, -13, -84], [0, -12.5, -88], [60, -13, -84], [60, -9, -150], [-60, -9, -150]],
     speed: 2.8, vis: [0.47, 0.63], cue: { from: 0.49, to: 0.6, at: [-20, -12.8, -86] } },
-  { kind: 'sperm', length: 13, path: [[-55, -24, -92], [0, -25, -97], [55, -24, -92], [40, -30, -150], [-40, -30, -150]],
-    speed: 1.9, vis: [0.35, 0.62], cue: { from: 0.36, to: 0.58, at: [-20, -24.5, -95] } },
-  { kind: 'bryde', length: 12, path: [[52, -12, -86], [0, -11, -91], [-52, -12, -86], [-40, -14, -140], [40, -14, -140]],
+  { kind: 'orca', length: 8, path: [[-55, -24, -92], [0, -25, -97], [55, -24, -92], [40, -30, -150], [-40, -30, -150]],
+    speed: 3.2, vis: [0.35, 0.62], cue: { from: 0.36, to: 0.58, at: [-20, -24.5, -95] } },
+  { kind: 'humpback', length: 13, path: [[52, -12, -86], [0, -11, -91], [-52, -12, -86], [-40, -14, -140], [40, -14, -140]],
     speed: 2.6, vis: [0.35, 0.6], cue: { from: 0.36, to: 0.58, at: [18, -11.5, -89] } },
   { pod: 5, path: [[-22, -15, -58], [-6, -13, -64], [10, -16, -60], [24, -14, -70], [8, -17, -80], [-14, -15, -76]],
     speed: 6, vis: [0.33, 0.6], cue: { from: 0.35, to: 0.58, at: [-6, -13, -64] }, spread: 2.2, lift: 2 },
@@ -82,7 +82,7 @@ export async function boot() {
 
   const world = await createWorld({
     keys: KEYS, scenes: SCENES, env: 'dawn',
-    cast: CAST, load: ['dolphin', 'humpback', 'sperm', 'bryde', 'blue'],
+    cast: CAST, load: ['dolphin', 'blue', 'humpback', 'orca'],   // in order of first appearance
     above: { boat: { at: [11, -14], heading: 0.12 }, fluke: { from: 0.11, span: 0.1, at: [-3, -8] }, birds: 7 },
     look,
     cards: { root: '#world', chips: { gather: [0.7, 0.78], merge: [0.84, 0.9] }, iso: [0, 0.08] },
