@@ -9,18 +9,13 @@ own words or nothing at all.
 Nothing outstanding on `/book-now`: every price, time and bullet on it came from the
 old page. Items will be added here as pages 7–13 are rebuilt.
 
-## Booking widget (third-party, Unify)
+## Booking
 
-- **The widget never reports its height.** Its `ResizeObserver` is attached in a
-  mount-only effect that runs before the booking form renders, so `embed.js` never
-  receives a `unify-booking:height` message and leaves the iframe at
-  `data-min-height`. With `scrolling="no"` that clips the form — on a phone the date,
-  time and the Book button were cut off, on the old page too. There is a stopgap in
-  `book-now.html` (search `STOPGAP`) that gives the iframe room if no height message
-  arrives 4 s after it loads. Fix it in the Unify app and delete the stopgap; the host
-  side already handles real height messages (QA proves it).
-- Decide whether `data-min-height="820"` is still the right starting height once the
-  widget reports its own.
+- `/book-now` no longer uses the Unify widget. All three forms (shared seats,
+  snorkeling & diving, private speed boat) build a WhatsApp message; nothing reaches
+  the Unify dashboard. `js/warm-booking.js` and its page includes are gone.
+- `.github/workflows/keep-booking-warm.yml` still pings the Unify backend on Render.
+  Keep it only if Unify is still used outside this site; otherwise delete it.
 
 ## Site issues (not content)
 

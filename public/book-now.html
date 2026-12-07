@@ -45,11 +45,6 @@
     })();
   </script>
   <!-- /@head-mode -->
-  <!-- Booking widget: open the connections early and wake the backend
-       first thing, so its cold start overlaps the page load. -->
-  <link rel="preconnect" href="https://se-3090-se-002.vercel.app">
-  <link rel="preconnect" href="https://sme-backend-lxsp.onrender.com" crossorigin>
-  <script src="/js/warm-booking.js" async></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
@@ -261,7 +256,7 @@
     </section>
 
     <!-- ===== Other tours: snorkeling and diving use the Snorkeling & diving form,
-         coastal and photo tours the Private speed boat form (neither uses Unify) ===== -->
+         coastal and photo tours the Private speed boat form ===== -->
     <section class="panel glass-card glass-card--dark" id="other-tours" aria-labelledby="other-h">
       <p class="eyebrow">More Tours · Season November&ndash;April</p>
       <h2 class="scene-h2" id="other-h">Snorkeling, Diving, Coastal &amp; Photo Tours</h2>
@@ -379,171 +374,64 @@
     </section>
 
     <!-- ===== Booking =====
-         Booking: the Unify widget.
-         Bookings placed here go straight to the Unify dashboard as Pending
-         reservations (source "Website"), with live departure times and seats
-         remaining. Configure the two values below:
-           data-unify-booking  the Mirissa Jetliner tenant id in Unify
-           data-whatsapp       the WhatsApp number: confirming also opens a chat
-                               with the booking details, like the old form did
-           script src          the deployed Unify frontend + /embed.js
-         Docs: unify repo -> docs/website-booking-widget.md
-         Layout rule: no backdrop-filter and no transforms on the widget or any
-         ancestor — the iframe must stay crisp and clickable. -->
+         Three plain forms, no third-party widget: each builds a WhatsApp message
+         to +94 77 772 8439 with the booking details (we confirm by reply).
+         The toggle switch at the top moves between them. -->
     <section class="panel glass-card glass-card--solid booking-section" id="booking-form" aria-labelledby="booking-h">
       <p class="eyebrow">Book Now</p>
       <h2 class="scene-h2" id="booking-h">Reserve Your Trip</h2>
-      <div class="booking-switch tabs__list" role="tablist" aria-label="Booking type">
+      <div class="booking-switch" role="tablist" aria-label="Booking type">
         <button type="button" role="tab" id="tabShared" aria-controls="paneShared" aria-selected="true">Shared boat seats</button>
         <button type="button" role="tab" id="tabTours" aria-controls="paneTours" aria-selected="false">Snorkeling &amp; diving</button>
         <button type="button" role="tab" id="tabPrivate" aria-controls="panePrivate" aria-selected="false">Private speed boat</button>
       </div>
 
+      <!-- Shared whale watching seats: a plain form sent to WhatsApp (not Unify). -->
       <div class="booking-pane" id="paneShared" role="tabpanel" aria-labelledby="tabShared">
-        <div class="booking-widget" id="unifyWidget">
-          <p class="booking-loading" id="unifyLoading" role="status">Loading booking form…</p>
-          <div data-unify-booking="f15bae97-fa7e-42f5-95b7-b624db319ad2"
-               data-service="Whale Watching"
-               data-accent="#1b7a8c"
-               data-theme="dark"
-               data-timezone="Asia/Colombo"
-               data-whatsapp="94777728439"
-               data-min-height="820"></div>
-          <script>
-            /* Load the form now, not when it scrolls into view. embed.js mounts
-               at DOMContentLoaded with loading="lazy" on the iframe; this page
-               exists for the form, so mount as soon as embed.js arrives and lift
-               the lazy flag. mount() is idempotent. */
-            window.__unifyEager = function () {
-              if (window.UnifyBooking) window.UnifyBooking.mount();
-              var frame = document.querySelector('#unifyWidget iframe');
-              if (frame) frame.setAttribute('loading', 'eager');
-            };
-            /* The widget posts its height every time it resizes. Its first post
-               is its own small "Loading…" card (the app has painted, but the
-               backend hasn't answered yet); once the tours arrive it grows to
-               the full form. So: hide this overlay on the first post, and if the
-               form isn't up after 6 s the backend is waking from sleep, so say
-               so above the widget's spinner. */
-            (function () {
-              var note = document.getElementById('unifyLoading');
-              var ready = false;
-              var slow = setTimeout(function () {
-                if (ready) return;
-                note.textContent = 'Waking up the booking system. The first load can take up to a minute…';
-                note.classList.add('is-static');
-                note.hidden = false;
-              }, 6000);
-              window.addEventListener('message', function onMsg(e) {
-                if (e.origin !== 'https://se-3090-se-002.vercel.app') return;
-                var d = e.data || {};
-                if (d.source !== 'unify-booking') return;
-                if (!note.classList.contains('is-static')) note.hidden = true;
-                if (d.type === 'unify-booking:height' && d.height >= 300) {
-                  ready = true;
-                  clearTimeout(slow);
-                  note.hidden = true;
-                  window.removeEventListener('message', onMsg);
-                }
-              });
-            })();
-          </script>
-          <script>
-            /* "Book Now" links elsewhere on the site add ?activity=<tour>. Open the
-               Unify form on that tour (names as they are in Unify). Runs before
-               embed.js, which reads data-service when it mounts the form.
-               Snorkeling and scuba diving are not booked in Unify: they open the
-               Snorkeling & diving form instead (see "Snorkeling & diving request"). */
-            (function () {
-              var tours = {
-                'whale watching': 'Whale Watching'
-              };
-              var activity = (new URLSearchParams(location.search).get('activity') || '').trim().toLowerCase();
-              var host = document.querySelector('#unifyWidget [data-unify-booking]');
-              if (host && tours[activity]) host.setAttribute('data-service', tours[activity]);
-            })();
-          </script>
-          <script src="https://se-3090-se-002.vercel.app/embed.js" async
-                  onload="window.__unifyEager()"
-                  onerror="window.__unifyFailed = true; if (window.__unifyFallback) window.__unifyFallback();"></script>
-          <script>
-            /* STOPGAP — remove once the widget is fixed (see CONTENT-TODO.md).
-               The deployed widget never posts its height: its ResizeObserver is
-               attached in a mount-only effect before the form renders, so embed.js
-               leaves the iframe at data-min-height (820px, scrolling=no) and the
-               form is clipped — on phones the date, time and Book button are cut
-               off. If no height message has arrived 4 s after the iframe loads,
-               give it room for the whole form. A real height message still wins
-               (embed.js sets the height on every message). */
-            (function () {
-              var heard = false, tries = 0;
-              window.addEventListener('message', function (e) {
-                if (e.origin === 'https://se-3090-se-002.vercel.app' && (e.data || {}).source === 'unify-booking') heard = true;
-              });
-              var wait = setInterval(function () {
-                var f = document.querySelector('#unifyWidget iframe');
-                if (!f) { if (++tries > 300) clearInterval(wait); return; }
-                clearInterval(wait);
-                f.addEventListener('load', function () {
-                  setTimeout(function () { if (!heard) f.style.height = (window.innerWidth < 600 ? 1560 : 1120) + 'px'; }, 4000);
-                  setTimeout(function () { var n = document.getElementById('unifyLoading'); if (!heard && n) n.hidden = true; }, 12000);
-                });
-              }, 100);
-            })();
-          </script>
+        <div class="booking-form form-grid" id="seatsForm">
+          <h3 class="booking-form__h form-field--full">Reserve Whale Watching Seats</h3>
+          <div class="error form-status form-status--err form-field--full" id="formError">Please enter the date, your name, a phone number and at least one ticket.</div>
+          <div class="form-field--full booking-departure">
+            <b>Whale Watching Boat · Morning Departure</b>
+            <span>Boarding 06:00–06:30 at Mirissa Harbour · departs 06:30</span>
+          </div>
+          <div class="form-field"><label for="tourDate">Date</label><input type="date" id="tourDate" required></div>
+          <div class="form-field"><label for="adultCount">Adults (11+) · LKR 11,000</label><select id="adultCount"></select></div>
+          <div class="form-field"><label for="childCount">Children (under 11) · LKR 5,500</label><select id="childCount"></select></div>
+          <div class="form-field"><label for="infantCount">Infants · free</label><select id="infantCount"></select></div>
+          <div class="form-field form-field--full"><label for="fullName">Full Name</label><input type="text" id="fullName" placeholder="Enter your full name" autocomplete="name" required></div>
+          <div class="form-field"><label for="phone">Phone / WhatsApp</label><input type="tel" id="phone" placeholder="+94 77 000 0000" autocomplete="tel" required></div>
+          <div class="form-field"><label for="email">Email (optional)</label><input type="email" id="email" placeholder="you@example.com" autocomplete="email"></div>
+          <div class="form-field form-field--full"><label for="specialRequests">Special requests (optional)</label><textarea id="specialRequests" placeholder="Dietary needs, mobility, hotel pickup, a birthday…"></textarea></div>
+          <div class="form-field--full">
+            <button class="btn-amber btn--submit" id="previewBtn" type="button">Preview Booking</button>
+            <p class="charter-note">We confirm your seats with you on WhatsApp. Prefer to talk? Call <a href="tel:+94777728439">+94 77 772 8439</a>.</p>
+          </div>
         </div>
 
-        <!-- Fallback: the original WhatsApp form. Hidden while the Unify widget
-             is working; shown automatically if embed.js fails to load or does
-             not mount within a few seconds, so the page always has a way to book. -->
-        <div class="booking-fallback" id="bookingFallback" hidden>
-          <div class="booking-form form-grid">
-            <h3 class="booking-form__h form-field--full">Reserve Your Seats</h3>
-            <div class="error form-status form-status--err form-field--full" id="formError">Please fill in all required fields.</div>
-            <div class="form-field form-field--full"><label for="fullName">Full Name</label><input type="text" id="fullName" placeholder="Enter your full name" autocomplete="name" required></div>
-            <div class="form-field"><label for="email">Email Address</label><input type="email" id="email" placeholder="Enter your email" autocomplete="email" required></div>
-            <div class="form-field"><label for="phone">Phone Number</label><input type="tel" id="phone" placeholder="Enter your phone number" autocomplete="tel" required></div>
-            <div class="form-field"><label for="tourDate">Tour Date</label><input type="date" id="tourDate" required></div>
-            <div class="form-field"><label for="tourTime">Time Slot</label>
-              <select id="tourTime" required>
-                <option value="06:30" selected>06:30 AM – Morning Departure (Boarding 06:00–06:30)</option>
-              </select></div>
-            <div class="form-field"><label for="adultCount">Adult Tickets (11+)</label>
-              <select id="adultCount">
-                <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
-              </select></div>
-            <div class="form-field"><label for="childCount">Child Tickets (under 11)</label>
-              <select id="childCount">
-                <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
-              </select></div>
-            <div class="form-field form-field--full"><label for="specialRequests">Special Requests (optional)</label><textarea id="specialRequests" placeholder="Dietary needs, mobility assistance, etc."></textarea></div>
-            <div class="form-field--full"><button class="btn-amber btn--submit" id="previewBtn" type="button">Preview Booking</button></div>
+        <div class="booking-summary glass-card" id="bookingSummary">
+          <h3 class="booking-summary__h">Booking Summary</h3>
+          <div class="summary-grid">
+            <div class="label">Tour</div><div class="value">Whale Watching (shared boat)</div>
+            <div class="label">Date</div><div class="value" id="sDate">—</div>
+            <div class="label">Departure</div><div class="value">06:30 (boarding 06:00–06:30)</div>
+            <div class="label">Adults</div><div class="value" id="sAdult">—</div>
+            <div class="label">Children</div><div class="value" id="sChild">—</div>
+            <div class="label">Infants</div><div class="value" id="sInfant">—</div>
+            <div class="label">Name</div><div class="value" id="sName">—</div>
+            <div class="label">Phone</div><div class="value" id="sPhone">—</div>
+            <div class="label">Email</div><div class="value" id="sEmail">—</div>
+            <div class="label">Requests</div><div class="value" id="sRequests">—</div>
           </div>
-
-          <div class="booking-summary glass-card" id="bookingSummary">
-            <h3 class="booking-summary__h">Booking Summary</h3>
-            <div class="summary-grid">
-              <div class="label">Name</div><div class="value" id="sName">—</div>
-              <div class="label">Email</div><div class="value" id="sEmail">—</div>
-              <div class="label">Phone</div><div class="value" id="sPhone">—</div>
-              <div class="label">Date</div><div class="value" id="sDate">—</div>
-              <div class="label">Time</div><div class="value" id="sTime">—</div>
-              <div class="label">Adult Tickets</div><div class="value" id="sAdult">—</div>
-              <div class="label">Child Tickets</div><div class="value" id="sChild">—</div>
-              <div class="label">Special Requests</div><div class="value" id="sRequests">—</div>
-            </div>
-            <div class="total-row">
-              <span class="total-label">Total Price</span>
-              <span class="total-value" id="sTotal">LKR 0</span>
-            </div>
-            <div class="actions">
-              <button class="btn-ghost btn--secondary" id="editBtn" type="button">Edit Booking</button>
-              <a class="btn-amber btn--whatsapp" id="whatsappBtn" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>Send via WhatsApp</a>
-            </div>
-            <div class="confirmation-note" id="confirmationNote">
-              ✅ Booking sent via WhatsApp. We'll contact you shortly to confirm.
-            </div>
+          <div class="total-row">
+            <span class="total-label">Total Price</span>
+            <span class="total-value" id="sTotal">LKR 0</span>
           </div>
+          <div class="actions">
+            <button class="btn-ghost btn--secondary" id="editBtn" type="button">Edit Booking</button>
+            <a class="btn-amber btn--whatsapp" id="whatsappBtn" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>Send via WhatsApp</a>
+          </div>
+          <div class="confirmation-note" id="confirmationNote">✅ Booking sent via WhatsApp. We'll reply shortly to confirm your seats.</div>
         </div>
       </div><!-- /paneShared -->
 
@@ -720,131 +608,68 @@
   <a class="glass-icon-btn" href="tel:+94777728439" aria-label="Call +94 77 772 8439"><svg class="i"><use href="#i-phone"/></svg></a>
 </div>
 
-<!-- ===== Booking logic (unchanged from the previous page) ===== -->
+<!-- ===== Booking logic: all three forms send a WhatsApp message ===== -->
 <script>
-  // Booking fallback: show the WhatsApp form if the Unify widget never mounts.
+  // ===== Shared whale watching seats =====
   (function () {
-    var widget = document.getElementById('unifyWidget');
-    var fallback = document.getElementById('bookingFallback');
-    if (!widget || !fallback) return;
-    var shown = false;
-    window.__unifyFallback = function () {
-      if (shown) return;
-      shown = true;
-      widget.hidden = true;
-      fallback.hidden = false;
-    };
-    if (window.__unifyFailed) window.__unifyFallback();
-    // No iframe after a generous wait = the script loaded but could not mount.
-    setTimeout(function () {
-      if (!widget.querySelector('iframe')) window.__unifyFallback();
-    }, 5000);
-  })();
+    var ADULT = 11000, CHILD = 5500; // LKR per seat; infants free
+    var $ = function (id) { return document.getElementById(id); };
+    var summary = $('bookingSummary');
+    if (!summary) return;
 
-  // Booking logic
-  const previewBtn = document.getElementById('previewBtn');
-  const editBtn = document.getElementById('editBtn');
-  const whatsappBtn = document.getElementById('whatsappBtn');
-  const formError = document.getElementById('formError');
-  const summary = document.getElementById('bookingSummary');
-  const confirmationNote = document.getElementById('confirmationNote');
+    var today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    $('tourDate').min = today.toISOString().slice(0, 10);
+    [['adultCount', 20, 2], ['childCount', 20, 0], ['infantCount', 10, 0]].forEach(function (s) {
+      var sel = $(s[0]);
+      for (var n = 0; n <= s[1]; n++) { var o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); }
+      sel.value = s[2];
+    });
 
-  const ADULT_PRICE = 11000;
-  const CHILD_PRICE = 5500;
+    function lkr(n) { return 'LKR ' + n.toLocaleString('en-US'); }
+    function withUsd(n) { var fx = window.MJL_FX; return lkr(n) + (fx ? ' (≈ ' + fx.usd(fx.toUsd(n)) + ')' : ''); }
 
-  function formatCurrency(amount) {
-    return 'LKR ' + amount.toLocaleString();
-  }
+    $('previewBtn').addEventListener('click', function () {
+      var date = $('tourDate').value, name = $('fullName').value.trim(), phone = $('phone').value.trim();
+      var email = $('email').value.trim(), req = $('specialRequests').value.trim();
+      var a = parseInt($('adultCount').value, 10) || 0, c = parseInt($('childCount').value, 10) || 0, i = parseInt($('infantCount').value, 10) || 0;
+      if (!date || !name || phone.replace(/[^0-9]/g, '').length < 6 || a + c === 0) { $('formError').style.display = 'block'; return; }
+      $('formError').style.display = 'none';
 
-  function getField(id) {
-    return document.getElementById(id);
-  }
+      var total = a * ADULT + c * CHILD;
+      $('sDate').textContent = date;
+      $('sAdult').textContent = a + ' × ' + lkr(ADULT);
+      $('sChild').textContent = c + ' × ' + lkr(CHILD);
+      $('sInfant').textContent = i ? i + ' (free)' : '0';
+      $('sName').textContent = name;
+      $('sPhone').textContent = phone;
+      $('sEmail').textContent = email || '—';
+      $('sRequests').textContent = req || 'None';
+      $('sTotal').textContent = withUsd(total);
 
-  function getVal(id) {
-    const el = getField(id);
-    return el ? el.value.trim() : '';
-  }
-
-  function getSelectVal(id) {
-    const el = getField(id);
-    return el ? el.value : '';
-  }
-
-  function getSelectText(id) {
-    const el = getField(id);
-    if (!el) return '';
-    const selected = el.options[el.selectedIndex];
-    return selected ? selected.text : '';
-  }
-
-  function buildSummary() {
-    const name = getVal('fullName');
-    const email = getVal('email');
-    const phone = getVal('phone');
-    const date = getVal('tourDate');
-    const time = getSelectText('tourTime');
-    const adultCount = parseInt(getSelectVal('adultCount')) || 0;
-    const childCount = parseInt(getSelectVal('childCount')) || 0;
-    const requests = getVal('specialRequests');
-
-    // Validate
-    if (!name || !email || !phone || !date || !time || (adultCount === 0 && childCount === 0)) {
-      formError.style.display = 'block';
-      return false;
-    }
-    formError.style.display = 'none';
-
-    // Populate summary
-    document.getElementById('sName').textContent = name;
-    document.getElementById('sEmail').textContent = email;
-    document.getElementById('sPhone').textContent = phone;
-    document.getElementById('sDate').textContent = date;
-    document.getElementById('sTime').textContent = time;
-    document.getElementById('sAdult').textContent = adultCount + ' × LKR ' + ADULT_PRICE.toLocaleString();
-    document.getElementById('sChild').textContent = childCount + ' × LKR ' + CHILD_PRICE.toLocaleString();
-    document.getElementById('sRequests').textContent = requests || 'None';
-
-    const total = (adultCount * ADULT_PRICE) + (childCount * CHILD_PRICE);
-    document.getElementById('sTotal').textContent = formatCurrency(total);
-
-    // Build WhatsApp link
-    const msg = `New Booking from Mirissa Jetliner website%0A%0A` +
-                `Name: ${name}%0A` +
-                `Email: ${email}%0A` +
-                `Phone: ${phone}%0A` +
-                `Date: ${date}%0A` +
-                `Time: ${time}%0A` +
-                `Adult Tickets: ${adultCount} × LKR ${ADULT_PRICE.toLocaleString()}%0A` +
-                `Child Tickets: ${childCount} × LKR ${CHILD_PRICE.toLocaleString()}%0A` +
-                `Total: LKR ${total.toLocaleString()}%0A` +
-                `Special Requests: ${requests || 'None'}`;
-
-    whatsappBtn.href = 'https://wa.me/94777728439?text=' + msg;
-    whatsappBtn.dataset.total = total;
-
-    return true;
-  }
-
-  previewBtn.addEventListener('click', () => {
-    if (buildSummary()) {
+      var msg = [
+        'Whale Watching Booking - mirissajetliner.com', '',
+        'Tour: Whale Watching (shared boat)', 'Date: ' + date,
+        'Departure: 06:30 (boarding 06:00-06:30, Mirissa Harbour)',
+        'Adults: ' + a + ' × ' + lkr(ADULT),
+        'Children: ' + c + ' × ' + lkr(CHILD),
+        'Infants (free): ' + i,
+        'Total: ' + withUsd(total),
+        'Name: ' + name, 'Phone: ' + phone, 'Email: ' + (email || '-'),
+        'Requests: ' + (req || 'None')
+      ].join('\n');
+      $('whatsappBtn').href = 'https://wa.me/94777728439?text=' + encodeURIComponent(msg);
       summary.classList.add('active');
+      $('confirmationNote').classList.remove('show');
       summary.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      confirmationNote.classList.remove('show');
-    }
-  });
-
-  editBtn.addEventListener('click', () => {
-    summary.classList.remove('active');
-    document.getElementById('booking-form').scrollIntoView({ behavior: 'smooth' });
-  });
-
-  whatsappBtn.addEventListener('click', (e) => {
-    // Show confirmation note after a short delay (when WhatsApp opens)
-    setTimeout(() => {
-      confirmationNote.classList.add('show');
-    }, 500);
-  });
-
+    });
+    $('editBtn').addEventListener('click', function () {
+      summary.classList.remove('active');
+      $('seatsForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('whatsappBtn').addEventListener('click', function () {
+      setTimeout(function () { $('confirmationNote').classList.add('show'); }, 500);
+    });
+  })();
 
   // ===== Shared / snorkeling & diving / private switch =====
   (function () {
@@ -1095,21 +920,6 @@
     });
   })();
 
-  // Pre-fill activity from URL query param (from out-activities.html)
-  (function prefillActivity() {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const activity = params.get('activity');
-      // Snorkeling and scuba diving have their own form, so leave the seats form alone.
-      if (activity && !/snorkel|scuba|div/i.test(activity)) {
-        // Add a small note in special requests
-        const req = document.getElementById('specialRequests');
-        if (req && !req.value) {
-          req.value = 'Activity: ' + activity;
-        }
-      }
-    } catch (e) {}
-  })();
 </script>
 <script>
   // Phones: the sticky Book bar steps aside while the booking form is on screen.

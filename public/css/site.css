@@ -647,8 +647,8 @@ html.mode-static.vt-leaving body { filter: blur(8px) brightness(.55); transition
 
 /* ======================================================================
    /book-now — Template B, usability first
-   Layout rule: the Unify iframe sits in a solid container. No
-   backdrop-filter and no transforms on it or on any ancestor.
+   The booking section is a solid container: three plain WhatsApp forms
+   behind one toggle switch.
    ====================================================================== */
 .page-book { --intro-h: 120vh; }
 .jump-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
@@ -670,19 +670,19 @@ html.mode-static.vt-leaving body { filter: blur(8px) brightness(.55); transition
 .charter-extras__tile span { font-size: 13.5px; color: var(--ink-2); }
 .charter-extras__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 
-.booking-section .booking-switch { margin: 22px 0 20px; }
-.booking-widget { position: relative; max-width: 680px; margin: 0 auto; min-height: 320px; border-radius: 14px; background: rgba(8,27,41,.92); }
-.booking-widget iframe { display: block; width: 100%; border: 0; }
-.booking-widget .booking-loading { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; padding: 40px 16px; text-align: center; color: var(--ink-2); font-size: 14px; }
-.booking-widget .booking-loading.is-static { position: static; padding: 0 0 14px; }
-.booking-widget .booking-loading[hidden] { display: none; }
-.booking-fallback { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
-.booking-fallback[hidden], .booking-widget[hidden] { display: none; }
+/* Booking type toggle switch: Shared seats | Snorkeling & diving | Private boat */
+.booking-section .booking-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 22px 0 20px; padding: 4px; border-radius: var(--radius-pill); border: 1px solid var(--glass-line); background: rgba(8,27,41,.6); }
+.booking-switch [role="tab"] { min-height: 46px; padding: 6px 14px; border: 0; border-radius: var(--radius-pill); background: transparent; font: 700 13.5px/1.15 var(--f-ui); color: var(--ink-2); cursor: pointer; transition: background .25s var(--ease-cine), color .25s; }
+.booking-switch [role="tab"]:hover { color: var(--ink); }
+.booking-switch [role="tab"][aria-selected="true"] { color: #1c1305; background: var(--amber-grad); }
+.booking-switch [role="tab"]:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.booking-departure { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--glass-line); font-size: 13px; color: var(--ink-2); }
+.booking-departure b { font: 700 14px/1.2 var(--f-ui); color: var(--ink); }
 .booking-form__h, .booking-summary__h { font: 700 19px/1.2 var(--f-display); text-transform: uppercase; }
 .booking-form .error { display: none; }
 .booking-summary { display: none; }
 .booking-summary.active { display: block; }
-#panePrivate .booking-summary.active, #paneTours .booking-summary.active { margin-top: 20px; }
+.booking-pane .booking-summary.active { margin-top: 20px; }
 .total-value--ask { font-size: 18px; }
 
 /* Snorkeling / Scuba Diving toggle switch (two radios styled as one segmented pill) */
@@ -719,7 +719,8 @@ html.mode-static.vt-leaving body { filter: blur(8px) brightness(.55); transition
 @media (max-width: 759px) {
   .page-book { --intro-h: 80vh; }
   body.page-book { padding-bottom: 84px; }
-  .booking-fallback { grid-template-columns: 1fr; }
+  .booking-section .booking-switch { border-radius: 18px; }
+  .booking-switch [role="tab"] { border-radius: 14px; padding: 6px 8px; font-size: 12.5px; }
   .charter-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) {

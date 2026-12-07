@@ -30,10 +30,11 @@ over a calm underwater background. URL unchanged, every anchor (`#tickets`,
 | Private Whale Watching $300 + poster image + 3 bullets | `#private-charters` → first `.charter-card` (poster now shown whole, never cropped) |
 | Private Deep Sea Fishing $400 + poster image + 4 bullets | `#private-charters` → second `.charter-card` |
 | Wildlife ticket LKR 6,500 · on-board list · call/WhatsApp | `#private-charters` → `.charter-extras` (3 tiles) |
-| "Reserve Your Trip" + Shared/Private tabs | `#booking-form` panel header + `.booking-switch` (`#tabShared` / `#tabPrivate`, ids unchanged) |
-| Unify booking widget (`data-unify-booking`, `embed.js`, `__unifyEager`, message listener, `?activity` mapping) | `#paneShared` → `#unifyWidget`, carried over **verbatim**, in a solid container with no blur or transform on it or any ancestor |
-| Fallback WhatsApp form "Reserve Your Seats" (all fields + validation) | `#bookingFallback` — same ids, restyled with `.form-field` / `.form-grid` |
+| "Reserve Your Trip" + Shared/Private tabs | `#booking-form` panel header + `.booking-switch` toggle switch (`#tabShared` / `#tabTours` / `#tabPrivate`) |
+| Unify booking widget | **removed** — whale watching seats now use a plain WhatsApp form |
+| WhatsApp form "Reserve Your Seats" (all fields + validation) | `#paneShared` → `#seatsForm` (was the Unify fallback; same field ids, plus infants and phone-only required) |
 | "Booking Summary" + totals + WhatsApp button | `#bookingSummary` — same ids, `.summary-grid` + `.total-row` |
+| Snorkeling & scuba diving booking (new) | `#paneTours` → `#toursForm`, Snorkeling/Scuba toggle, `#tSummary` |
 | "Request a Private Speed Boat" charter form | `#panePrivate` → `#charterForm`, same ids |
 | "Charter Request" summary | `#cSummary`, same ids |
 | "Prefer to chat? Message us on WhatsApp…" | `.booking-alt` under the booking panel |
