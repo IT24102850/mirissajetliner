@@ -27,7 +27,7 @@
     .mode-static .tour-a11y{position:static;width:auto;height:auto;clip:auto;white-space:normal;max-width:72ch;margin:120px auto 0;padding:0 6%}
     .mode-static .tour-a11y h3{font-family:var(--display,Fraunces,serif);margin-top:1.4em}
     /* Section B · photos */
-    .photos{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:90px 6% 70px;background:linear-gradient(180deg,transparent,var(--abyss,#030d13) 14%)}
+    .photos{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:90px 6% 70px;background:linear-gradient(180deg,rgba(3,13,19,0),var(--abyss,#030d13) 240px)}
     .photos__head{text-align:center;margin-bottom:34px}
     .photos__head .eyebrow{color:var(--dawn-soft,#ffd9a0);font-family:var(--mono,monospace);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
     .photos__head h2{font-family:var(--display,Fraunces,serif);font-size:clamp(32px,5vw,54px);font-weight:500;color:var(--foam,#f4faf8);margin:.3em 0}
@@ -42,6 +42,14 @@
     .lightbox img{max-width:92%;max-height:84vh;border-radius:12px;border:1px solid var(--line,rgba(223,243,240,.12))}
     .lightbox-close{position:absolute;top:28px;right:34px;font:400 30px/1 var(--mono,monospace);color:var(--mist,#8fb4bc);cursor:pointer}
     @media (max-width:480px){.gallery-grid{grid-template-columns:1fr 1fr;gap:10px}}
+    /* tour scroll distance (intro mode: stops 1–9 over the first 900vh / 700vh) */
+    .tour-scroll{height:1000vh}
+    @media (max-width:759px){.tour-scroll{height:800vh}}
+    .mode-static .tour-scroll{display:none}
+    /* once the tour is done, its overlay/HUD fade so the photos are clean */
+    .pieces,.tour-hud,.tour-skip,#cssLayer{transition:opacity .45s ease}
+    .tour-past .pieces,.tour-past .tour-hud,.tour-past .tour-skip,.tour-past #cssLayer{opacity:0;pointer-events:none}
+    .gallery-tail{position:relative;z-index:2;background:var(--abyss,#030d13);padding:10px 6% 60px}
   </style>
   <!-- Render mode before first paint: 3D unless WebGL is missing, ?static=1, or Simple view was chosen.
        Reduced motion keeps 3D (motion-calm). Shared partial: edit partials/head-mode.html, then npm run partials. -->
@@ -184,9 +192,12 @@
   <a href="#helm" data-anchor="helm">Helm</a>
 </nav>
 
-<canvas id="oceanCanvas" aria-hidden="true"></canvas>
-<div id="cssLayer"></div>
-<canvas id="occludeCanvas" aria-hidden="true"></canvas>
+<!-- THE STAGE: fixed full-screen WebGL world + CSS3D cards + occlusion layer -->
+<div class="stage" id="stage" aria-hidden="false">
+  <canvas id="oceanCanvas" aria-hidden="true"></canvas>
+  <div id="cssLayer"></div>
+  <canvas id="occludeCanvas" aria-hidden="true"></canvas>
+</div>
 
 <main id="world">
   <div class="scene-head scene-head--center" data-at="0" data-x="0" data-y="0.16" data-d="16" data-m="0" data-my="0.3">
@@ -199,6 +210,9 @@
 
 <div class="tour-hud glass"><span>Deck</span><span class="tour-hud__deck" id="deckLevel">Upper deck</span></div>
 <a class="tour-skip glass" href="#photos" data-skip-photos>Skip the tour → Photos</a>
+
+<!-- Scroll distance for the tour: the camera flies stops 1–9 across this, then Section B begins -->
+<div class="tour-scroll" aria-hidden="true"></div>
 
 <!-- Accessible / no-WebGL copy of the tour, deck by deck (spec §9) -->
 <section class="tour-a11y" aria-label="The Jetliner tour, deck by deck">
@@ -240,6 +254,7 @@
 </section>
 
 <div class="lightbox" id="lightbox"><span class="lightbox-close" id="lightboxClose">✕</span><img id="lightboxImage" src="" alt=""></div>
+<div class="gallery-tail">
 <footer class="site-footer glass-card glass-card--dark" >
   <div class="site-footer__cols">
     <nav aria-label="Navigate">
@@ -273,6 +288,7 @@
     <button class="site-footer__view" type="button" data-view-toggle><span class="view-3d">Simple view</span><span class="view-simple">3D view</span></button>
   </div>
 </footer>
+</div>
 
 <script src="/vendor/gsap@3.12.5/gsap.min.js" defer></script>
 <script src="/vendor/gsap@3.12.5/ScrollTrigger.min.js" defer></script>

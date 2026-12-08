@@ -83,8 +83,11 @@ export async function boot() {
     above: { boat: false, fluke: false, birds: 6 },   // no built-in home-page boat; ours is the subject
     below: { seabed: false },
     cards: { root: '#world' },
-    scroll: { scrub: small ? 1.1 : 1.5 },
+    scroll: { mode: 'intro', introVh: small ? 700 : 900, scrub: small ? 1.1 : 1.5 },   // the tour owns the first 900vh; Section B follows
     onFrame(p, dt, time) {
+      // past the tour: fade its overlay/HUD as Section B (the photos) scrolls in
+      const past = scrollY > (small ? 7 : 9) * innerHeight - innerHeight * 0.15;
+      if (past !== t.past) { document.documentElement.classList.toggle('tour-past', past); t.past = past; }
       // living sea: gentle heave / pitch / roll on the whole vessel
       if (boat) {
         t.bobT += dt;
