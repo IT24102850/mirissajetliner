@@ -26,7 +26,8 @@
       var gl = false;
       try { var c = document.createElement('canvas'); gl = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) {}
       var force = q.get('static');
-      var stat = force === '1' || (force !== '0' && (reduce || save || !gl));
+      var stat = force === '1' || (force !== '0' && !gl);
+      if (reduce) d.classList.add('motion-calm');
       d.classList.add(stat ? 'mode-static' : 'mode-world');
       if (q.has('poster')) d.classList.add('mode-poster');
     })();
