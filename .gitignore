@@ -38,3 +38,9 @@ build/
 .DS_Store
 .vercel
 .env*
+
+# dependencies
+node_modules/
+
+# large source model (pipeline input, re-exportable)
+public/models/source/
