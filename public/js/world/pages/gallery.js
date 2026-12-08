@@ -61,7 +61,7 @@ const CAST = [
     speed: 1.8, vis: [0.66, 0.86] },
 ];
 
-const MODEL = '/models/web/jetliner-59ft-exterior.glb';
+const MODEL = '/models/jetliner-59ft-full.glb';   // the original 59ft model, unprocessed (full vessel)
 
 function loadBoat() {
   const loader = new GLTFLoader();
