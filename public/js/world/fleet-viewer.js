@@ -1,6 +1,5 @@
 import { THREE } from './lib.js';
-import { loadGLB } from './assets.js';
-import { buildDeckSeats } from '../deck-seats.js';
+import { loadGLB, BOAT_URL } from './assets.js';
 
 /**
  * "Meet the Jetliner": a small, separate WebGL view inside the Fleet card.
@@ -37,16 +36,15 @@ export function createFleetViewer(canvas, card, { small }) {
   const turn = new THREE.Group();
   scene.add(turn);
   let ready = false;
-  loadGLB('/models/jetliner.glb').then((gltf) => {
+  loadGLB(BOAT_URL).then((gltf) => {
     const model = gltf.scene.clone(true);
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
     model.scale.setScalar(15 / size.x);
     box.setFromObject(model);
     model.position.set(-(box.min.x + box.max.x) / 2, -box.min.y - 0.95, -(box.min.z + box.max.z) / 2);
-    model.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = 0.15; } });
+    model.traverse((o) => { if (o.isMesh) o.material = o.material.clone(); });
     turn.add(model);
-    try { turn.add(buildDeckSeats(model, turn)); } catch (e) { /* bare deck */ }
     ready = true;
     card.classList.add('has-3d');
   }).catch(() => {});

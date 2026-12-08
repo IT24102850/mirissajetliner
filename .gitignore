@@ -45,5 +45,3 @@ node_modules/
 # large source model (pipeline input, re-exportable)
 public/models/source/
 
-# original full tour model (served locally, re-copyable from the source)
-public/models/jetliner-59ft-full.glb
