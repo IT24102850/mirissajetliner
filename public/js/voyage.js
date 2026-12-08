@@ -510,96 +510,150 @@ import { buildDeckSeats } from './deck-seats.js';
   }
 
   // ===========================================================================
-  // 6. THE CAST — every model faces nose-first down +Z
-  //    blue whale, manta and reef shark: rigged GLBs; everything else is
-  //    built procedurally by sea-life.js (all swim via their own shaders)
+  // 6. THE CAST — downloaded, rigged models only. Nothing here is modelled in
+  //    code: every animal is a real artist's GLB, cleaned by
+  //    tools/glb/build-models.py (sources + CC-BY credits: tools/glb/models.json,
+  //    public/models/credits.json). Every file is processed to face nose-first
+  //    down +Z.
+  //    Holders exist from the first frame, so the choreography below can run
+  //    before the models arrive; each model drops into its holders on load.
   // ===========================================================================
   const mixers = [];
+  const holdersByModel = {};
 
   function measureRig(root) {
     root.updateMatrixWorld(true);
     const box = new THREE.Box3();
     const v = new THREE.Vector3();
     let bones = 0;
+    // Box3.setFromObject() on a SkinnedMesh measures the bind-pose geometry,
+    // not the animal; bone positions give its real length.
     root.traverse((n) => { if (n.isBone) { box.expandByPoint(n.getWorldPosition(v)); bones++; } });
     if (bones < 2) box.setFromObject(root);
     return box;
   }
 
-  function dressAnimal(root, tint) {
+  // Keep the artists' PBR materials: their texture, normal and roughness maps
+  // ARE the realism. Just seat them in this scene: wetter, never see-through.
+  function dressAnimal(root) {
     root.traverse((o) => {
-      if (!o.isMesh && !o.isSkinnedMesh) return;
-      o.frustumCulled = false;
-      const src = Array.isArray(o.material) ? o.material : [o.material];
-      const out = src.map((m) => {
-        const phys = new THREE.MeshPhysicalMaterial({
-          color: m && m.color ? m.color.clone() : new THREE.Color('#5d7a88'),
-          map: (m && m.map) || null, normalMap: (m && m.normalMap) || null,
-          roughness: 0.45, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.3,
-        });
-        if (m && tint) {
-          if (/top|main|body/i.test(m.name) && tint.top) phys.color.set(tint.top);
-          if (/bottom|belly/i.test(m.name) && tint.belly) phys.color.set(tint.belly);
-        }
-        return phys;
+      if (!o.isMesh) return;
+      o.frustumCulled = false;   // skinned bounds go stale once the body bends
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
+        if (!m) return;
+        m.transparent = false;
+        m.depthWrite = true;
+        if ('roughness' in m) m.roughness = Math.min(m.roughness, 1) * 0.82;   // wet skin
+        if ('envMapIntensity' in m) m.envMapIntensity = 1.1;
       });
-      o.material = Array.isArray(o.material) ? out : out[0];
     });
   }
 
-  function spawn(gltf, { length, axis = 'z', tint, speed = 1 }) {
+  // Swim-cycle speed per model at amplitude 1 (clip lengths differ: the
+  // humpback's cycle is 10 s, the dolphin's 2.3 s, the turtle's 1.5 s).
+  const SWIM_RATE = { humpback: 1.0, blue: 0.9, dolphin: 1.0, turtle: 0.55, orca: 0.9 };
+
+  // length / fallback in metres; fallback applies while the blue whale role
+  // is played by the 14 m humpback stand-in (so a 24 m role becomes 15 m).
+  function holder(model, length, fallback) {
+    const h = new THREE.Group();
+    h.visible = false;
+    h.userData = { model, length, fallback: fallback || length, action: null };
+    scene.add(h);
+    (holdersByModel[model] = holdersByModel[model] || []).push(h);
+    return h;
+  }
+
+  function fill(h, gltf, length) {
     const model = SkeletonUtils.clone(gltf.scene);
-    dressAnimal(model, tint);
+    dressAnimal(model);
     const inner = new THREE.Group();
     inner.add(model);
     const size = measureRig(inner).getSize(new THREE.Vector3());
-    model.scale.multiplyScalar(length / Math.max(1e-4, axis === 'x' ? size.x : size.z));
+    model.scale.multiplyScalar(length / Math.max(1e-4, size.z));
     model.position.sub(measureRig(inner).getCenter(new THREE.Vector3()));
-    const holder = new THREE.Group();
-    holder.add(inner);
-    holder.visible = false;
-    holder.userData.length = length;
-    scene.add(holder);
+    h.add(inner);
+    h.userData.length = length;
     if (gltf.animations.length) {
       const mixer = new THREE.AnimationMixer(model);
-      const action = mixer.clipAction(gltf.animations[0]);
-      action.time = Math.random() * gltf.animations[0].duration;
-      action.timeScale = speed;
+      const clip = gltf.animations[0];
+      const action = mixer.clipAction(clip);
+      action.time = Math.random() * clip.duration;   // no two in lockstep
+      action.setEffectiveTimeScale(SWIM_RATE[h.userData.model] || 1);
       action.play();
-      mixers.push(mixer);
+      h.userData.action = action;
+      mixers.push({ mixer, h });
     }
-    return holder;
   }
 
-  function animal(key, opts) {
-    const a = createAnimal(key, { detail: isSmall ? 0.7 : 1, ...opts });
-    scene.add(a);
-    return a;
-  }
+  const SPECIES_INFO = {
+    dolphin: { name: 'Bottlenose dolphin', latin: 'Tursiops truncatus', size: 'up to 4 m' },
+    humpback: { name: 'Humpback whale', latin: 'Megaptera novaeangliae', size: 'up to 16 m' },
+    blue: { name: 'Blue whale', latin: 'Balaenoptera musculus', size: 'up to 30 m' },
+    orca: { name: 'Orca', latin: 'Orcinus orca', size: 'up to 8 m' },
+    turtle: { name: 'Green sea turtle', latin: 'Chelonia mydas', size: 'up to 1.2 m' },
+  };
 
   const cast = {
-    surfaceWhales: [], deepWhale: null, deepCalf: null, mantas: [], shark: null,
-    bowDolphins: [0, 1, 2, 3].map(() => animal('spinner', { rate: 1.3 })),
-    pod: [0, 1, 2, 3, 4, 5].map(() => animal('spinner')),
-    humpback: animal('humpback'),
-    sperm: animal('sperm'),
+    bowDolphins: Array.from({ length: isSmall ? 2 : 4 }, () => holder('dolphin', 2.3)),
+    pod: Array.from({ length: isSmall ? 4 : 6 }, (_, i) => holder('dolphin', 2.2 + (i % 3) * 0.2)),
+    surfaceWhales: [holder('blue', 17, 13), holder('blue', 12, 10)],
+    deepWhale: holder('blue', 24, 15),
+    deepCalf: holder('blue', 9, 6.5),
+    humpback: holder('humpback', 14),          // the breach
+    fluker: holder('humpback', 13.5),          // the fluke-up dive
   };
-  const loadAnimal = (url) => new Promise((res, rej) => loader.load(url, res, undefined, rej));
-  Promise.allSettled([
-    // blue-whale-web.glb: the Sketchfab blue whale with its textures cut to
-    // 1024 px (11.4 MB -> 2.7 MB); head at +Z like the rest of the cast.
-    loadAnimal('/models/blue-whale-web.glb').then((g) => {
-      cast.surfaceWhales = [spawn(g, { length: 17, speed: 0.6 }), spawn(g, { length: 12, speed: 0.7 })];
-      cast.deepWhale = spawn(g, { length: 24, speed: 0.45 });
-      cast.deepCalf = spawn(g, { length: 9, speed: 0.6 });
-    }),
-    loadAnimal('/models/manta-ray.glb').then((g) => {
-      cast.mantas = [0, 1].map(() => spawn(g, { length: 4.6, axis: 'x', tint: { top: '#1b2f3e', belly: '#e0eaee' }, speed: 0.5 }));
-    }),
-    loadAnimal('/models/shark.glb').then((g) => {
-      cast.shark = spawn(g, { length: 2.8, tint: { top: '#4a5960', belly: '#c5d0d4' }, speed: 0.8 });
-    }),
-  ]);
+
+  // Animals load on their own loader, so they never hold up the boat's
+  // "Bringing the Jetliner alongside" loading state.
+  const animalLoader = new GLTFLoader();
+  const loadGLB = (url) => new Promise((res, rej) => animalLoader.load(url, res, undefined, rej));
+  const MODEL_URL = {
+    dolphin: '/models/dolphin.glb',
+    humpback: '/models/humpback.glb',
+    orca: '/models/orca.glb',
+    turtle: '/models/sea-turtle.glb',
+    blue: '/models/blue-whale.glb',
+  };
+  let blueStandIn = false;
+
+  // Called once the parade (below) exists. credits.json lists the models
+  // actually built, so a species not downloaded yet is skipped, not 404'd.
+  function loadCast() {
+    fetch('/models/credits.json').then((r) => (r.ok ? r.json() : [])).catch(() => []).then((credits) => {
+      const have = new Set(credits.map((c) => c.file));
+      const humpbackGLB = loadGLB(MODEL_URL.humpback);
+      Object.keys(holdersByModel).forEach((model) => {
+        let glb;
+        if (model === 'humpback') glb = humpbackGLB;
+        else if (model === 'blue' && !have.has('blue-whale.glb')) {
+          blueStandIn = true;
+          useHumpbackForBlue();
+          glb = humpbackGLB;
+        } else glb = loadGLB(MODEL_URL[model]);
+        glb.then((g) => holdersByModel[model].forEach((h) => fill(h, g, blueStandIn && model === 'blue' ? h.userData.fallback : h.userData.length)))
+          .catch((err) => console.warn(`${model} model could not load:`, err));
+      });
+    });
+  }
+
+  // Until a commercial-licence blue whale is in public/models, the humpback
+  // plays the role, and the labels say so. Never call a humpback a blue whale.
+  function useHumpbackForBlue() {
+    const g = PARADE.find((x) => x.key === 'blue');
+    if (g && g.tag) {
+      const info = SPECIES_INFO.humpback;
+      g.tag.querySelector('b').textContent = info.name;
+      g.tag.querySelector('i').textContent = info.latin;
+      g.tag.querySelector('small').textContent = 'mother and calf';
+    }
+    const cap = section.querySelector('[data-species-caption="blue"]');
+    if (cap) {
+      cap.querySelector('.voyage__kicker').textContent = 'Humpback whale · up to 16 m';
+      cap.querySelector('h3').textContent = 'A mother and her calf';
+      cap.querySelector('p').textContent = 'Humpbacks travel as cow and calf, the calf tucked in by its mother’s flank. Off Mirissa, the same water is the blue whale’s feeding ground.';
+    }
+  }
 
   const tmpA = new THREE.Vector3();
   const tmpB = new THREE.Vector3();

@@ -1,0 +1,49 @@
+{
+  "_note": "Source GLBs live in assets-src/models/ (gitignored: raw Sketchfab downloads are 1-25 MB each). Run: python -P tools/glb/build-models.py",
+  "models": [
+    {
+      "out": "humpback.glb", "src": "humpback-connlan.glb",
+      "args": ["--max-tex", "2048", "--opaque", "--yaw", "90"],
+      "species": "humpback", "length_m": 14,
+      "credit": { "title": "Humpback Whale (Swimming)", "author": "Connlan_Immure",
+        "source": "https://sketchfab.com/3d-models/humpback-whale-swimming-f4912be9163a4f45b2480df8ccb8b2c6",
+        "license": "CC-BY-4.0" }
+    },
+    {
+      "out": "dolphin.glb", "src": "dolphin-alexpfe.glb",
+      "args": ["--max-tex", "1024", "--opaque", "--drop-unskinned"],
+      "species": "dolphin", "length_m": 2.6,
+      "credit": { "title": "Dolphin", "author": "Alex_Pfe",
+        "source": "https://sketchfab.com/3d-models/dolphin-c24dc835a6aa4d3c827450513525cdb8",
+        "license": "CC-BY-4.0" }
+    },
+    {
+      "out": "sea-turtle.glb", "src": "turtle-dnaelite.glb",
+      "args": ["--max-tex", "1024", "--opaque"],
+      "species": "turtle", "length_m": 1.1,
+      "credit": { "title": "Turtle Swimming Animation", "author": "DNAelite",
+        "source": "https://sketchfab.com/3d-models/turtle-swimming-animation-2d77a5d0b507485cb4384efe505a2a0e",
+        "license": "CC-BY-4.0" }
+    },
+    {
+      "out": "orca.glb", "src": "orca-dashdu.glb",
+      "args": ["--max-tex", "1024", "--opaque"],
+      "species": "orca", "length_m": 7,
+      "credit": { "title": "Killer Whale", "author": "Abner Wu (dashdu)",
+        "source": "https://sketchfab.com/3d-models/killer-whale-63b680d7e58f463a9868ed7bf163094a",
+        "license": "CC-BY-4.0" }
+    }
+  ],
+  "wanted": [
+    { "out": "blue-whale.glb", "src": "blue-whale-andrey.glb", "species": "blue", "length_m": 24,
+      "args": ["--max-tex", "2048", "--opaque"],
+      "credit": { "title": "Blue whale (Animated, downloadable)", "author": "andrey.",
+        "source": "https://sketchfab.com/3d-models/blue-whale-animated-downloadable-1fc22d7e249b41b995dbff1052bb2a1a",
+        "license": "CC-BY-4.0" } },
+    { "out": "sea-turtle.glb", "src": "turtle-eloiart.glb", "species": "turtle", "length_m": 1.1,
+      "args": ["--max-tex", "1024", "--opaque"],
+      "credit": { "title": "Sea Turtle", "author": "Eloiart",
+        "source": "https://sketchfab.com/3d-models/sea-turtle-23dcb315dea44f5082b020b04710bd31",
+        "license": "CC-BY-4.0" } }
+  ]
+}

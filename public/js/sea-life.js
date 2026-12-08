@@ -1,4 +1,4 @@
-import * as THREE from 'https://esm.sh/three@0.160.0';
+import * as THREE from 'three';
 
 /**
  * Procedural cetaceans and the whale shark for the landing-page voyage.
@@ -322,13 +322,22 @@ const SKIN_GLSL = /* glsl */`
       vec3 c = q * 55.0; float cell = n3(floor(c));
       float oval = step(0.9, cell) * (1.0 - smoothstep(0.18, 0.3, length(fract(c.zy) - 0.5)));
       col = mix(col, vec3(0.92, 0.9, 0.84), max(sc * smoothstep(0.4, 0.65, n3(q * 10.0)), oval) * 0.75);
-    } else if (sp == 12) { // whale shark: white spots in rows, pale bars
-      vec2 g = vec2(q.z * 46.0, (v + 1.0) * 9.0 + q.x * 6.0);
-      vec2 cid = floor(g); vec2 f = fract(g) - 0.5 + (vec2(h3(vec3(cid, 1.0)), h3(vec3(cid, 2.0))) - 0.5) * 0.4;
-      float spot = 1.0 - smoothstep(0.1, 0.15, length(f));
-      float bar = (1.0 - smoothstep(0.015, 0.035, abs(fract(q.z * 21.0 + n3(q * 12.0) * 0.15) - 0.5))) * step(q.z, 0.28);
-      float dorsalSide = smoothstep(-0.45, -0.2, v);
-      col = mix(col, vec3(0.86, 0.9, 0.88), max(spot, bar * 0.45) * dorsalSide);
+    } else if (sp == 12) { // whale shark: a loose checkerboard of pale spots between wavering pale bars
+      // the grid is warped by noise and every cell's spot is jittered, resized or left out,
+      // so it reads as skin, not a lattice; finer spots on the head, as on the real fish
+      float head = smoothstep(0.24, 0.36, q.z);
+      vec2 g = vec2(q.z * mix(44.0, 64.0, head), atan(q.x, q.y) * mix(5.5, 7.5, head));   // rows by angle round the body: no smear on the flat top
+      g += vec2(n3(q * 7.0) - 0.5, n3(q * 7.0 + 11.0) - 0.5) * 1.6;
+      vec2 cid = floor(g);
+      float hA = h3(vec3(cid, 1.0)), hB = h3(vec3(cid, 2.0)), hC = h3(vec3(cid, 3.0));
+      vec2 f = fract(g) - 0.5 + (vec2(hA, hB) - 0.5) * 0.62;
+      float rad = mix(0.07, 0.17, hC) * mix(1.0, 0.8, head);
+      float spot = (1.0 - smoothstep(rad * 0.7, rad, length(f * vec2(1.0, 1.0 + 0.4 * (hA - 0.5))))) * step(0.14, hB);
+      // bars: wavy, broken into dashes, behind the head only
+      float wave = q.z * 20.0 + (n3(q * 9.0) - 0.5) * 0.9 + (n3(q * 31.0) - 0.5) * 0.25;
+      float bar = (1.0 - smoothstep(0.012, 0.03, abs(fract(wave) - 0.5))) * (1.0 - head) * smoothstep(0.35, 0.55, n3(q * vec3(4.0, 26.0, 4.0)));
+      float dorsalSide = smoothstep(-0.55, -0.15, v + (n3(q * 5.0) - 0.5) * 0.2);
+      col = mix(col, vec3(0.7, 0.74, 0.72), max(spot * 0.9, bar * 0.34) * dorsalSide);
       if (q.z > 0.495 && abs(v + 0.05) < 0.2 && vPart < 0.5) col = vec3(0.04, 0.05, 0.06); // mouth
       if (vPart < 0.5 && q.z > 0.27 && q.z < 0.33 && v > -0.4 && v < 0.35) col *= 1.0 - 0.6 * smoothstep(0.004, 0.0, abs(fract(q.z * 110.0) - 0.5) - 0.4); // gill slits
     }

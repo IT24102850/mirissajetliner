@@ -1,5 +1,4 @@
-import { THREE, CSS3DRenderer, CSS3DObject, smooth, clamp01, lerp, rng } from './lib.js';
-import { sampleCamera } from './camera-path.js';
+import { THREE, CSS3DRenderer, CSS3DObject, smooth, clamp01, lerp, rng, lensFov } from './lib.js';
 
 /**
  * The UI lives in the world. Every [data-at] element becomes a CSS3DObject at
@@ -17,7 +16,13 @@ const UP = new THREE.Vector3(0, 1, 0);
 const _p = new THREE.Vector3(), _l = new THREE.Vector3(), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
 const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3();
 
-export function createCards({ layer, camera, small, scene }) {
+/**
+ * createCards({ layer, camera, small, scene, path,
+ *   root: selector of the content that floats in 3D (default '#world'),
+ *   chips: { gather: [p0, p1], merge: [p0, p1] } — fx="chip" cards fly in from a scatter, then fold into the CTA,
+ *   iso: [p0, p1] — fx="iso" cards lie tilted on the table until p1 })
+ */
+export function createCards({ layer, camera, small, scene, path, root = '#world', chips: chipOpt = { gather: [0.7, 0.78], merge: [0.84, 0.9] }, iso: isoOpt = [0, 0.08], fovAt = null }) {
   const css = new CSS3DRenderer();
   layer.appendChild(css.domElement);
   const cssScene = new THREE.Scene();
@@ -33,12 +38,13 @@ export function createCards({ layer, camera, small, scene }) {
 
   const R = rng(5);
   const num = (el, k, d) => (el.dataset[k] !== undefined && el.dataset[k] !== '' ? parseFloat(el.dataset[k]) : d);
-  const items = [...document.querySelectorAll('#world [data-at]')].map((el) => {
+  const items = [...document.querySelectorAll(`${root} [data-at]`)].map((el) => {
     const it = {
       el,
       at: num(el, 'at', 0), x: num(el, 'x', 0), y: num(el, 'y', 0), d: num(el, 'd', 12), rot: num(el, 'rot', 0),
       m: el.dataset.m, mx: num(el, 'mx', 0), my: el.dataset.my !== undefined ? parseFloat(el.dataset.my) : null, mo: num(el, 'mo', null),
       fx: el.dataset.fx || '',
+      pw: el.dataset.pw ? el.dataset.pw.split(',').map(Number) : null,   // optional progress window [from, to] (all screens)
       glass: el.classList.contains('glass'),
       count: el.querySelector('[data-count]'),
       home: new THREE.Vector3(), scatter: new THREE.Vector3(), scale: 1, w: 0, h: 0,
@@ -78,7 +84,7 @@ export function createCards({ layer, camera, small, scene }) {
   // ---------- placement ----------
   let W = innerWidth, H = innerHeight;
   function frameAt(p) {
-    const roll = sampleCamera(p, _p, _l);
+    const roll = path.sample(p, _p, _l);
     _f.copy(_l).sub(_p).normalize();
     _r.copy(_f).cross(UP).normalize();
     _u.copy(_r).cross(_f).normalize();
@@ -87,7 +93,7 @@ export function createCards({ layer, camera, small, scene }) {
   function layout() {
     W = innerWidth; H = innerHeight;
     css.setSize(W, H);
-    const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const tanH0 = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const aspect = W / H;
     const win = items.find((i) => i.fx === 'window');
     if (win) { win.el.style.width = `${Math.round(W * 0.93)}px`; win.el.style.height = `${Math.round(H * 0.88)}px`; }
@@ -98,6 +104,9 @@ export function createCards({ layer, camera, small, scene }) {
       const y = phone ? (it.my ?? -0.42) : it.y;
       const d = phone ? (it.fx === 'cta' ? 12 : 10) : it.d;
       frameAt(at);
+      // pages whose lens changes along the path (fovAt: base FOV at p) lay each card out with the
+      // lens it will be seen through, not whatever the camera has right now
+      const tanH = fovAt ? Math.tan(THREE.MathUtils.degToRad(lensFov(fovAt(at), aspect) / 2)) : tanH0;
       it.home.copy(_p).addScaledVector(_f, d).addScaledVector(_r, x * d * tanH * aspect).addScaledVector(_u, y * d * tanH);
       it.scale = (d * 2 * tanH) / H;
       it.obj.scale.setScalar(it.scale);
@@ -121,10 +130,6 @@ export function createCards({ layer, camera, small, scene }) {
     }
   }
 
-  const timeline = document.getElementById('timeline');
-  const tlRows = timeline ? [...timeline.children] : [];
-  const map = document.querySelector('.map');
-  const corner = document.querySelector('.cta-panel__corner');
   function countUp(el) {
     const target = +el.dataset.count, t0 = performance.now();
     const step = (now) => { const k = clamp01((now - t0) / 1200); el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
@@ -144,9 +149,9 @@ export function createCards({ layer, camera, small, scene }) {
       o.position.copy(it.home);
       let extra = 1;
       if (it.fx === 'chip') {
-        const gather = small ? 1 : smooth(0.7, 0.78, p);
+        const gather = small ? 1 : smooth(chipOpt.gather[0], chipOpt.gather[1], p);
         o.position.addScaledVector(it.scatter, 1 - gather);
-        const merge = smooth(0.84, 0.9, p);
+        const merge = chipOpt.merge ? smooth(chipOpt.merge[0], chipOpt.merge[1], p) : 0;
         if (merge > 0 && it.ctaPos) o.position.lerp(it.ctaPos, merge);
         o.scale.setScalar(it.scale * (1 - 0.55 * merge));
         extra = 1 - merge;
@@ -155,7 +160,7 @@ export function createCards({ layer, camera, small, scene }) {
       _q.copy(camera.quaternion);
       if (it.rotQ) _q.multiply(it.rotQ);
       if (it.fx === 'iso' && !small) {
-        const lie = 1 - smooth(0.0, 0.08, p);
+        const lie = 1 - smooth(isoOpt[0], isoOpt[1], p);
         _e.set(-1.0 * lie, 0, (it.x < 0 ? 0.45 : -0.45) * lie);
         _q.multiply(new THREE.Quaternion().setFromEuler(_e));
       }
@@ -178,7 +183,8 @@ export function createCards({ layer, camera, small, scene }) {
         a = 1 - smooth(d0 + 4, Math.max(25, d0 + 9), dist);
         b = it.fx === 'cta' ? (depth > 1 ? 1 : 0) : smooth(d0 * 0.35, d0 * 0.68, depth);
       }
-      const op = Math.max(0, Math.min(a, b) * extra);
+      const pw = it.pw ? smooth(it.pw[0] - 0.008, it.pw[0] + 0.008, p) * (1 - smooth(it.pw[1] - 0.008, it.pw[1] + 0.008, p)) : 1;
+      const op = Math.max(0, Math.min(a, b) * extra * pw);
       const blur = 10 * (1 - a) + 6 * (1 - b);
       const opR = Math.round(op * 1000) / 1000;
       if (opR !== it.op) {
@@ -214,14 +220,6 @@ export function createCards({ layer, camera, small, scene }) {
     }
     first = false;
     if (nearest < Infinity) focus += (nearest - focus) * 0.08;
-
-    if (timeline) {
-      const f = clamp01((p - 0.245) / (0.34 - 0.245));
-      timeline.style.setProperty('--fill', f.toFixed(3));
-      tlRows.forEach((li, i) => li.classList.toggle('is-reached', f >= i / (tlRows.length - 1) - 0.001));
-    }
-    if (map) map.style.setProperty('--draw', smooth(small ? 0.69 : 0.585, small ? 0.715 : 0.625, p).toFixed(3));
-    if (corner) corner.style.setProperty('--sweep', `${(90 + Math.sin(time * 0.6) * 40).toFixed(1)}deg`);
     css.render(cssScene, camera);
   }
 

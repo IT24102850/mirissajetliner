@@ -4,9 +4,25 @@
   "redirects": [
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": "mirissajetliner.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "mirissajetliner.com"
+        }
+      ],
       "destination": "https://www.mirissajetliner.com/$1",
       "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/vendor/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ]
 }

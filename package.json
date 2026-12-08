@@ -5,10 +5,18 @@
   "scripts": {
     "build": "echo 'No build step required for static site'",
     "start": "serve public",
-    "optimize-images": "node tools/convert-images.js"
+    "optimize-images": "node tools/convert-images.js",
+    "partials": "node tools/partials.mjs",
+    "vendor": "node tools/vendor.mjs",
+    "boat": "node tools/boat/build.mjs",
+    "tour:html": "node tools/boat/tour-html.mjs"
   },
   "devDependencies": {
     "serve": "^14.2.0",
-    "sharp": "^0.32.0"
+    "sharp": "^0.32.0",
+    "@gltf-transform/core": "^4.1.0",
+    "@gltf-transform/extensions": "^4.1.0",
+    "@gltf-transform/functions": "^4.1.0",
+    "meshoptimizer": "^0.22.0"
   }
 }

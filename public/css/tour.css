@@ -1,0 +1,120 @@
+/* /gallery — "Step Aboard — The Jetliner Tour" chrome (js/world/tour/ui.js).
+   3D mode: HUD, pins, deck plan, index, loading ring over the stage; the tour's
+   <section>s are visually hidden. Static mode (?static=1, no WebGL, Simple view):
+   the same sections become the "Deck by deck" article. */
+
+/* ---------- HUD ---------- */
+.tour-hud { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 6px;
+  padding: 6px 6px 6px 16px; border-radius: var(--radius-pill); font: 500 12px/1 var(--f-ui); color: var(--ink); transition: opacity .4s var(--ease-cine), transform .4s var(--ease-cine); }
+.tour-hud small { font: 500 10px/1 var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin-right: 6px; }
+.tour-hud__deck b { font: 600 11px/1 var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--amber-soft); }
+.tour-hud__stop { display: flex; align-items: baseline; gap: 8px; padding: 0 10px 0 12px; margin-left: 4px; border-left: 1px solid var(--glass-line); white-space: nowrap; color: var(--ink-2); }
+.tour-hud__stop b { font: 700 11px/1 var(--f-display); letter-spacing: .1em; color: var(--ink); }
+.tour-hud__btn { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; border-radius: var(--radius-pill); border: 1px solid var(--glass-line);
+  background: rgba(255,255,255,.06); color: var(--ink); font: 600 12px/1 var(--f-ui); cursor: pointer; }
+.tour-hud__btn:hover, .tour-hud__btn:focus-visible { background: rgba(255,255,255,.12); }
+.tour-hud__btn[aria-pressed="true"] { background: var(--amber-grad); color: #1c1305; border-color: transparent; }
+.tour-hud__btn--icon { width: 34px; padding: 0; justify-content: center; }
+.tour-hud .i { width: 15px; height: 15px; }
+.tour-hud.is-past, .tour-past .tour-skip, .tour-past .tour-map, .tour-past .tour-pins { opacity: 0; pointer-events: none; }
+.tour-hud.is-past { transform: translate(-50%, 20px); }
+
+.tour-skip { position: fixed; right: 18px; top: 84px; z-index: 40; padding: 10px 16px; border-radius: var(--radius-pill); font: 600 13px/1 var(--f-ui); color: var(--ink); text-decoration: none; transition: opacity .4s; }
+.tour-skip:hover, .tour-skip:focus-visible { background: var(--glass-hi); }
+
+/* ---------- pins + popover ---------- */
+.tour-pins { position: fixed; inset: 0; z-index: 32; pointer-events: none; transition: opacity .3s; }
+.tour-pin { position: absolute; left: 0; top: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 0; padding: 0; background: none; cursor: pointer; pointer-events: auto; }
+.tour-pin span { position: absolute; inset: 9px; border-radius: 50%; background: var(--amber-soft); box-shadow: 0 0 0 3px rgba(251,191,36,.25), 0 0 14px 2px rgba(245,158,11,.8); }
+.tour-pin span::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 1px solid rgba(251,191,36,.6); animation: tour-ping 2.2s var(--ease-cine) infinite; }
+.tour-pin:focus-visible { outline: 2px solid var(--amber-soft); outline-offset: 2px; border-radius: 50%; }
+@keyframes tour-ping { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+.motion-calm .tour-pin span::after { animation: none; }
+.tour-pop { position: fixed; left: 0; top: 0; z-index: 41; width: 260px; padding: 12px 14px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+.tour-pop b { display: block; font: 700 15px/1.25 var(--f-display); color: var(--ink); margin-bottom: 2px; }
+.tour-pop span { display: block; }
+.tour-pop__focus { margin-top: 10px; height: 30px; padding: 0 14px; border-radius: var(--radius-pill); border: 0; background: var(--amber-grad); color: #1c1305; font: 600 12px/1 var(--f-ui); cursor: pointer; }
+
+/* ---------- deck plan ---------- */
+.tour-map { position: fixed; right: 18px; bottom: 18px; z-index: 39; width: 300px; padding: 10px 12px 12px; border-radius: 18px; transition: opacity .4s; }
+.tour-map__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.tour-map__title { border: 0; background: none; color: var(--ink); font: 600 11px/1 var(--f-ui); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; padding: 4px 0; }
+.tour-map__title::after { content: ' ▾'; color: var(--ink-3); }
+.tour-map.is-collapsed .tour-map__title::after { content: ' ▸'; }
+.tour-map__tabs { display: flex; gap: 2px; padding: 2px; border-radius: var(--radius-pill); background: rgba(0,0,0,.25); }
+.tour-map__tabs button { height: 24px; padding: 0 10px; border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink-2); font: 600 11px/1 var(--f-ui); cursor: pointer; }
+.tour-map__tabs button[aria-pressed="true"] { background: rgba(255,255,255,.14); color: var(--ink); }
+.tour-map svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tour-map.is-collapsed svg, .tour-map.is-collapsed .tour-map__tabs { display: none; }
+.tour-map.is-collapsed { width: auto; }
+.tour-map.is-collapsed .tour-map__head { margin: 0; }
+.tour-map__hull { fill: rgba(125,211,252,.06); stroke: rgba(125,211,252,.55); stroke-width: 1.2; }
+.tour-map__room rect { fill: rgba(255,255,255,.08); stroke: rgba(255,255,255,.35); stroke-width: .8; cursor: pointer; transition: fill .2s; }
+.tour-map__room:hover rect, .tour-map__room:focus-visible rect { fill: rgba(251,191,36,.35); stroke: var(--amber-soft); }
+.tour-map__room:focus-visible { outline: none; }
+.tour-map__me { fill: var(--amber-soft); filter: drop-shadow(0 0 4px rgba(245,158,11,.9)); animation: tour-me 1.6s ease-in-out infinite; }
+.tour-map__cone { fill: rgba(251,191,36,.22); stroke: none; }
+@keyframes tour-me { 50% { opacity: .55; } }
+.motion-calm .tour-map__me { animation: none; }
+
+/* ---------- index drawer ---------- */
+.tour-index { position: fixed; top: 76px; right: 18px; bottom: 90px; z-index: 46; width: min(340px, calc(100vw - 36px)); padding: 16px 16px 10px; overflow: auto; }
+.tour-index__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.tour-index ol, .tour-index ul { list-style: none; }
+.tour-index > ol > li { margin-bottom: 12px; }
+.tour-index .eyebrow { margin-bottom: 6px; }
+.tour-index button[data-go] { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 0; border-radius: 10px; background: none; color: var(--ink-2); font: 500 14px/1.3 var(--f-ui); text-align: left; cursor: pointer; }
+.tour-index button[data-go]:hover, .tour-index button[data-go]:focus-visible { background: rgba(255,255,255,.08); color: var(--ink); }
+.tour-index__n { font: 700 11px/1 var(--f-display); letter-spacing: .1em; color: var(--ink-3); }
+.tour-index__tick { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--glass-line); }
+.tour-index .is-visited .tour-index__tick { border-color: transparent; background: var(--amber-grad); box-shadow: inset 0 0 0 4px rgba(28,19,5,.0); }
+.tour-index .is-visited .tour-index__tick::after { content: '✓'; display: block; font: 700 10px/16px var(--f-ui); text-align: center; color: #1c1305; }
+
+/* ---------- loading the interior ---------- */
+.tour-loading { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 42; display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border-radius: var(--radius-pill); font: 500 13px/1 var(--f-ui); color: var(--ink); }
+.tour-loading__ring { width: 26px; height: 26px; border-radius: 50%; background: conic-gradient(var(--amber-soft) calc(var(--f, 0) * 360deg), rgba(255,255,255,.14) 0); -webkit-mask: radial-gradient(circle, transparent 55%, #000 57%); mask: radial-gradient(circle, transparent 55%, #000 57%); }
+
+/* ---------- explore mode: the canvas takes the pointer ---------- */
+.tour-explore #oceanCanvas { pointer-events: auto; cursor: grab; touch-action: none; }
+.tour-explore #oceanCanvas:active { cursor: grabbing; }
+.tour-explore #cssLayer, .tour-explore .pieces, .tour-explore #occludeCanvas { pointer-events: none; }
+.tour-explore #cssLayer { opacity: 0; transition: opacity .3s; }
+.tour-explore, .tour-explore body { overflow: hidden; }
+
+.tour-title h1 { max-width: 12ch; }
+.tour-cta { width: min(560px, 92vw); }
+
+/* ---------- the tour's text: hidden in 3D (screen readers keep it), an article in static ---------- */
+.mode-world .tour-deck { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mode-world .tour-stop__img { display: none; }
+.mode-static .tour-hud, .mode-static .tour-skip, .mode-static .tour-map, .mode-static .tour-pins, .mode-static .tour-pop, .mode-static .tour-index, .mode-static .tour-loading { display: none !important; }
+.mode-static .page-tour #upper, .mode-static .page-tour #inside, .mode-static .page-tour #engine { display: none; }
+.mode-static .tour-deck { display: block; max-width: 1180px; margin: 0 auto; padding: 40px var(--gutter) 60px; }
+.mode-static .tour-deck__head { max-width: 62ch; margin-bottom: 28px; }
+.mode-static .tour-deck__head h2 { font: 800 clamp(30px, 5vw, 52px)/1.05 var(--f-display); color: var(--ink); margin: 8px 0 12px; }
+.mode-static .tour-deck__head p:not(.eyebrow) { color: var(--ink-2); line-height: 1.6; }
+.mode-static .tour-stop { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 26px; align-items: center; padding: 22px 0; border-top: 1px solid var(--glass-line); }
+.mode-static .tour-stop__img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 14px; background: #0b2433; }
+.mode-static .tour-stop h3 { font: 700 24px/1.2 var(--f-display); color: var(--ink); margin: 6px 0 8px; }
+.mode-static .tour-stop p:not(.eyebrow) { color: var(--ink-2); line-height: 1.6; }
+.mode-static .tour-stop ul { margin-top: 12px; padding-left: 18px; color: var(--ink-2); line-height: 1.55; font-size: 14.5px; }
+.mode-static .tour-stop li b { color: var(--ink); font-weight: 600; }
+@media (max-width: 759px) {
+  .mode-static .tour-stop { grid-template-columns: 1fr; gap: 14px; }
+}
+
+/* ---------- phones: the booking bar owns the bottom edge ---------- */
+@media (max-width: 759px) {
+  .page-tour { --pieces-dock: 178px; }       /* docked fact cards clear the booking bar, Skip and the deck-plan tab */
+  .tour-hud { top: 64px; bottom: auto; left: 10px; right: 10px; transform: none; padding: 5px 5px 5px 12px; justify-content: space-between; }
+  .tour-hud.is-past { transform: translateY(-20px); }
+  .tour-hud__stop span, .tour-hud__btn span { display: none; }
+  .tour-hud__stop { padding: 0 6px; }
+  .tour-hud__btn { width: 34px; padding: 0; justify-content: center; }
+  .tour-skip { top: auto; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 74px); right: 10px; padding: 9px 13px; font-size: 12px; }
+  .tour-map { right: 10px; left: auto; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 122px); width: min(300px, calc(100vw - 20px)); }
+  .tour-index { top: auto; left: 10px; right: 10px; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 74px); width: auto; max-height: 62vh; }
+}
+
+/* [hidden] wins over the display rules above */
+.tour-loading[hidden], .tour-pop[hidden], .tour-index[hidden], .tour-pin[hidden] { display: none !important; }
