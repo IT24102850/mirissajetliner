@@ -30,6 +30,8 @@ target/
 build/
 !**/src/main/**/build/
 !**/src/test/**/build/
+# the self-hosted three.js lives in public/vendor/three@x/build/ — never ignore it (the site 404s without it)
+!public/vendor/**/build/
 
 ### VS Code ###
 .vscode/
