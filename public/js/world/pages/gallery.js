@@ -1,7 +1,7 @@
 import { createWorld } from '../kit.js';
 import { createPieces } from '../pieces/index.js';
-import { THREE, GLTFLoader, smooth, clamp01 } from '../lib.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { THREE, smooth, clamp01 } from '../lib.js';
+import { loadGLB, BOAT_FULL_URL } from '../assets.js';
 
 /**
  * /gallery — Section A: "Step Aboard — The Jetliner Tour".
@@ -61,13 +61,9 @@ const CAST = [
     speed: 1.8, vis: [0.66, 0.86] },
 ];
 
-const MODEL = '/models/jetliner-59ft-full.glb';   // the original 59ft model, unprocessed (full vessel)
-
-function loadBoat() {
-  const loader = new GLTFLoader();
-  loader.setMeshoptDecoder(MeshoptDecoder);
-  return loader.loadAsync(MODEL);
-}
+// The full web build (interior included, meshopt): the tour's stops go inside.
+// Pages that only see the hull use BOAT_URL, the exterior build.
+const loadBoat = () => loadGLB(BOAT_FULL_URL);
 
 export async function boot() {
   const small = matchMedia('(max-width: 759px)').matches;

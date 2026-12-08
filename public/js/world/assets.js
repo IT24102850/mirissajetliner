@@ -1,12 +1,15 @@
 import { GLTFLoader } from './lib.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
-/** The vessel, everywhere on the site: the real 59 ft Mirissa Jetliner model. */
-export const BOAT_URL = '/models/jetliner-59ft-full.glb';
+/** The vessel on every page: the 59 ft model's exterior build (tools/boat/build.mjs, meshopt). */
+export const BOAT_URL = '/models/web/jetliner-59ft-exterior.glb';
+/** The full build, interior included: the gallery tour only. */
+export const BOAT_FULL_URL = '/models/web/jetliner-59ft.glb';
 
 // Approximate sizes (bytes) so the hairline moves by weight, not file count.
 const SIZE = {
-  '/models/jetliner-59ft-full.glb': 17.66e6,
+  '/models/web/jetliner-59ft-exterior.glb': 0.84e6,
+  '/models/web/jetliner-59ft.glb': 2.29e6,
   '/models/dolphin.glb': 2.22e6,
   '/models/humpback-whale.glb': 0.5e6,
   '/models/sperm-whale.glb': 0.53e6,

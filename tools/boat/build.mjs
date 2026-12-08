@@ -1,143 +1,368 @@
 /**
  * Boat asset pipeline — `npm run boat`
- * Reads public/models/source/Mirissa_Jetliner_59ft.glb and produces zone-preserving
- * web models + regenerates public/data/boat-hotspots.json. Keeps animated parts as
- * separate, named nodes (spec 2.2); merges the rest per (zone, material); quantize+meshopt.
- * Env overrides: RF=<ratio> simplify full, RE=<ratio> simplify exterior (default: full fidelity).
+ *
+ *   public/models/source/Mirissa_Jetliner_59ft.glb   (Blender export, 1,251 meshes; never loaded by the site)
+ *     → public/models/web/jetliner-59ft.glb            full boat, interior included
+ *     → public/models/web/jetliner-59ft-exterior.glb   what's visible from outside; every page's boat
+ *     → public/data/boat-hotspots.json                 feature centres / sizes / anchors + interior lights
+ *
+ * Zone-preserving: each zone (tools/boat/zones.mjs) is a named node under
+ * Boat_Root_SeaMotion; inside it, static parts are joined into one primitive per
+ * material. Moving parts are kept: source pivots (hinges, wheel/rudder/throttle
+ * pivots, propellers) keep their transform so they rotate about the real axle;
+ * the rest are named leaves or named groups. Glass loses KHR_materials_transmission
+ * (an extra full-scene render in three.js) for plain alpha blending.
+ *
+ * Model axes are kept: +X stern→bow, +Y up (waterline y = 0), Z across the beam.
+ * The static tilt on Boat_Root_SeaMotion is reset: the site animates the sea motion.
  */
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { dedup, weld, prune, meshopt, simplify, quantize } from '@gltf-transform/functions';
+import { join, weld, dedup, prune, quantize, meshopt, simplifyPrimitive, getBounds } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer';
 import fs from 'node:fs';
 import path from 'node:path';
-await MeshoptEncoder.ready; await MeshoptDecoder.ready; await MeshoptSimplifier.ready;
+import { zoneOf, INTERIOR, PIVOTS, KEEP, GROUPS, GLASS, FEATURES, SEAT } from './zones.mjs';
+
+await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready, MeshoptSimplifier.ready]);
 
 const SRC = 'public/models/source/Mirissa_Jetliner_59ft.glb';
-const OUT_DIR = 'public/models/web';
+const OUT_FULL = 'public/models/web/jetliner-59ft.glb';
+const OUT_EXT = 'public/models/web/jetliner-59ft-exterior.glb';
 const HOTSPOTS = 'public/data/boat-hotspots.json';
-fs.mkdirSync(OUT_DIR, { recursive: true });
-fs.mkdirSync(path.dirname(HOTSPOTS), { recursive: true });
 
-const ANIM = [/^Salon_SlidingDoor_Glass/,/^Salon_SlidingDoor_Frame/,/^EngineHatch_Panel_/,/^Propeller_.*(Blades|Hub)/,/^Rudder_.*Blade/,/^Radar_Dome/,/^FB_Helm_Wheel/,/^LowerHelm_Wheel/,/^Engine_.*Pulley/,/^Engine_.*DriveBelt/,/^Galley_Fridge/,/^Head_.*Door_Panel/,/^Foredeck_Hatch_Lid/,/^Windshield_Wiper/,/^Canopy_Canvas_Cloth/,/^Hull_Shell/,/_Chartplotter/,/^Salon_TV/];
-const isAnim = (n) => ANIM.some((r) => r.test(n));
-const ZONE_RULES = [
-  ['Z_EngineRoom',['Engine_Port','Engine_Stbd','Generator','Battery','FuelTank','FuelLine','FreshWater_Tank','FireSuppression','EngineRoom','EngineHatch','BilgePump','Seacock','SeaStrainer','Exhaust','EngineBed','Bulkhead_EngineRoom']],
-  ['Z_RunningGear',['Propeller','Shaft','ShaftCoupling','ShaftLog','StuffingBox','Strut','Rudder','TrimTab','Steering','Keel','Spray_Strake','Anode']],
-  ['Z_Bow',['Anchor','Windlass','BowRoller','Stem_Bar']],
-  ['Z_Foredeck',['Foredeck_Cushion','Foredeck_BackCushion','Foredeck_Teak','Foredeck_Hatch']],
-  ['Z_Stairs',['Foredeck_To_Flybridge_Stairs']],
-  ['Z_FBSeats',['FB_Seat']],['Z_FBHelm',['FB_Helm','FB_CaptainChair']],['Z_Canopy',['Canopy']],
-  ['Z_Mast',['Mast','Radar','Searchlight','GPS_Puck','VHF_Antenna','Horn_Trumpet','NavLight','Stern_Light']],
-  ['Z_LifeRings',['LifeRing']],['Z_Rails',['Flybridge','DeckRail','SternRail','Cleat','RubRail']],
-  ['Z_Salon',['Salon']],['Z_Galley',['Galley']],['Z_LowerHelm',['LowerHelm','Windshield']],
-  ['Z_HeadP',['Head_P']],['Z_HeadS',['Head_S']],['Z_Head',['Head']],['Z_Cabin',['FwdCabin','Companionway']],
-  ['Z_AftDeck',['AftDeck','AftLadder','LifeJacket','FireExtinguisher','Loose','LadderWell']],
-  ['Z_Boarding',['TransomLadder','JetlinerSign','Banner_Stern']],
-  ['Z_Hull',['HullName','HullLength','JetlinerSign_WhaleTail','Banner','Hull','Keel','Deck_','Fascia']],
-];
-const zoneOf = (n) => { for (const [z,ps] of ZONE_RULES) if (ps.some(p=>n.startsWith(p))) return z; return 'Z_Structure'; };
-const INTERIOR = new Set(['Z_Salon','Z_Galley','Z_LowerHelm','Z_HeadP','Z_HeadS','Z_Head','Z_Cabin','Z_EngineRoom']);
+// Simplification (meshopt; [ratio, error relative to the mesh extent, lockBorder]). The full
+// model keeps what the interior stops see up close; the exterior is a distance model.
+// The culled lettering is flat open caps, all border vertices: lockBorder would freeze it,
+// so only the full model (seen up close inside) locks the hull's borders.
+const FULL_SIMPLIFY = { Z_Hull: [0.7, 0.001, true] };
+const EXT_SIMPLIFY = { '*': [0.5, 0.002, false], Z_Hull: [0.5, 0.001, false], Z_Boarding: [0.5, 0.001, false] };
 
-const tP=(m,x,y,z)=>[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]];
-function normalMat(m){const a=m[0],b=m[1],c=m[2],d=m[4],e=m[5],f=m[6],g=m[8],h=m[9],i=m[10];const A=e*i-f*h,B=f*g-d*i,C=d*h-e*g,det=a*A+b*B+c*C||1e-9,id=1/det;return [A*id,(c*h-b*i)*id,(b*f-c*e)*id,B*id,(a*i-c*g)*id,(c*d-a*f)*id,C*id,(b*g-a*h)*id,(a*e-b*d)*id];}
-const tN=(nm,x,y,z)=>{let X=nm[0]*x+nm[3]*y+nm[6]*z,Y=nm[1]*x+nm[4]*y+nm[7]*z,Z=nm[2]*x+nm[5]*y+nm[8]*z;const l=Math.hypot(X,Y,Z)||1;return [X/l,Y/l,Z/l];};
-const collect=(doc)=>{const out=[];const walk=(n)=>{if(n.getMesh())out.push(n);n.listChildren().forEach(walk);};doc.getRoot().listScenes()[0].listChildren().forEach(walk);return out;};
-const worldMatrix=(n)=> typeof n.getWorldMatrix==='function'?n.getWorldMatrix():n.getMatrix();
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
+  .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 
-function buildZoned(doc,{dropInterior=false}={}){
-  const root=doc.getRoot(); const nodes=collect(doc); const zoneNode={}; const newScene=doc.createScene('Boat');
-  const getZone=(z)=>{if(!zoneNode[z]){const zn=doc.createNode(z);newScene.addChild(zn);zoneNode[z]=zn;}return zoneNode[z];};
-  const buckets=new Map(); const mats=root.listMaterials(); const mi=(m)=>m?mats.indexOf(m):-1; let animCount=0;
-  for(const node of nodes){ const name=node.getName()||''; const z=zoneOf(name); if(dropInterior&&INTERIOR.has(z))continue;
-    const M=worldMatrix(node),NM=normalMat(M);
-    for(const prim of node.getMesh().listPrimitives()){ const pos=prim.getAttribute('POSITION'); if(!pos)continue; const nrm=prim.getAttribute('NORMAL'); const idxA=prim.getIndices();
-      const pa=pos.getArray(),na=nrm?nrm.getArray():null,count=pos.getCount();
-      const wp=new Float32Array(count*3),wn=na?new Float32Array(count*3):null;
-      for(let i=0;i<count;i++){const [x,y,z2]=tP(M,pa[i*3],pa[i*3+1],pa[i*3+2]);wp[i*3]=x;wp[i*3+1]=y;wp[i*3+2]=z2;if(na){const[nx,ny,nz]=tN(NM,na[i*3],na[i*3+1],na[i*3+2]);wn[i*3]=nx;wn[i*3+1]=ny;wn[i*3+2]=nz;}}
-      const idx=idxA?Array.from(idxA.getArray()):[...Array(count).keys()]; const mat=prim.getMaterial();
-      if(isAnim(name)){ const np=doc.createPrimitive().setMaterial(mat);
-        np.setAttribute('POSITION',doc.createAccessor().setType('VEC3').setArray(wp));
-        if(wn)np.setAttribute('NORMAL',doc.createAccessor().setType('VEC3').setArray(wn));
-        np.setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(idx)));
-        getZone(z).addChild(doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(np))); animCount++;
-      } else { const key=z+'|'+mi(mat)+'|'+(wn?'N':'n'); let b=buckets.get(key); if(!b){b={z,mat,nrm:wn?[]:null,pos:[],idx:[],base:0};buckets.set(key,b);}
-        for(let i=0;i<wp.length;i++)b.pos.push(wp[i]); if(b.nrm&&wn)for(let i=0;i<wn.length;i++)b.nrm.push(wn[i]); for(const ii of idx)b.idx.push(ii+b.base); b.base+=count; }
-    }
+// ---------------------------------------------------------------- small mat4 helpers (column-major)
+const mul = (a, b) => {
+  const o = new Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+    o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
   }
-  let merged=0;
-  for(const [,b] of buckets){ const np=doc.createPrimitive().setMaterial(b.mat);
-    np.setAttribute('POSITION',doc.createAccessor().setType('VEC3').setArray(new Float32Array(b.pos)));
-    if(b.nrm)np.setAttribute('NORMAL',doc.createAccessor().setType('VEC3').setArray(new Float32Array(b.nrm)));
-    np.setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(b.idx)));
-    getZone(b.z).addChild(doc.createNode(b.z+'_m'+mi(b.mat)).setMesh(doc.createMesh(b.z+'_static').addPrimitive(np))); merged++;
+  return o;
+};
+const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+const test = (list, name) => list.some((r) => r.test(name));
+
+// ---------------------------------------------------------------- source → zoned document
+async function load() {
+  const doc = await io.read(SRC);
+  const root = doc.getRoot();
+  const scene = root.getDefaultScene() || root.listScenes()[0];
+  const sea = scene.listChildren().find((n) => n.getName() === 'Boat_Root_SeaMotion');
+  if (!sea) throw new Error('Boat_Root_SeaMotion not found');
+  sea.setTranslation([0, 0, 0]).setRotation([0, 0, 0, 1]).setScale([1, 1, 1]);
+  // loose props and the controls empty live under the motion root too
+  for (const n of scene.listChildren()) if (n !== sea) { scene.removeChild(n); sea.addChild(n); }
+  // no textures anywhere: drop UVs so more primitives share a layout and can join
+  for (const mesh of root.listMeshes()) for (const prim of mesh.listPrimitives()) {
+    for (const sem of prim.listSemantics()) if (sem !== 'POSITION' && sem !== 'NORMAL') prim.setAttribute(sem, null);
   }
-  root.setDefaultScene(newScene); for(const s of root.listScenes())if(s!==newScene)s.dispose();
-  return {animCount,merged,zones:Object.keys(zoneNode)};
-}
-function stats(doc){ const scene=doc.getRoot().listScenes()[0]; let tris=0,dc=0; const perZone={};
-  for(const zn of scene.listChildren()){ const z=zn.getName(); perZone[z]={tris:0,dc:0};
-    const walk=(n)=>{const me=n.getMesh();if(me)for(const p of me.listPrimitives()){dc++;perZone[z].dc++;const idx=p.getIndices();const t=idx?idx.getCount()/3:p.getAttribute('POSITION').getCount()/3;tris+=t;perZone[z].tris+=t;}n.listChildren().forEach(walk);};
-    walk(zn);
-  } return {tris,dc,perZone};
-}
-async function make(label,outfile,{dropInterior=false,simplifyRatio=null}={}){
-  const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder,'meshopt.decoder':MeshoptDecoder});
-  const doc=await io.read(SRC); const info=buildZoned(doc,{dropInterior});
-  await doc.transform(weld({toleranceNormal:0.5}),dedup(),prune());
-  if(simplifyRatio)await doc.transform(simplify({simplifier:MeshoptSimplifier,ratio:simplifyRatio,error:0.001}));
-  await doc.transform(quantize({quantizePosition:14,quantizeNormal:10}),meshopt({encoder:MeshoptEncoder,level:'high'}));
-  await io.write(outfile,doc); return {label,outfile,sz:fs.statSync(outfile).size,...stats(doc),...info};
+  // transmission glass → alpha blend
+  for (const m of root.listMaterials()) {
+    const a = GLASS[m.getName()];
+    if (a === undefined) continue;
+    for (const ext of ['KHR_materials_transmission', 'KHR_materials_ior', 'KHR_materials_volume', 'KHR_materials_specular']) m.setExtension(ext, null);
+    const c = m.getBaseColorFactor();
+    m.setBaseColorFactor([c[0], c[1], c[2], a]).setAlphaMode('BLEND').setRoughnessFactor(0.05).setMetallicFactor(0).setDoubleSided(true);
+  }
+  return { doc, root, scene, sea };
 }
 
-// ---------- hotspots ----------
-const FEATURES=[
- ['bow','Bow: anchor, windlass, bow roller',['Anchor','Windlass','BowRoller','Stem_Bar']],
- ['foredeck','Foredeck lounge',['Foredeck_Cushion','Foredeck_BackCushion','Foredeck_Teak','Foredeck_Hatch']],
- ['stairs','Stairs to upper deck',['Foredeck_To_Flybridge_Stairs']],
- ['fb_seats','Upper deck seating',['FB_Seat']],['fb_helm','Upper helm & captain chair',['FB_Helm','FB_CaptainChair']],
- ['canopy','Canopy',['Canopy']],['mast','Mast, radar, lights',['Mast','Radar','Searchlight','GPS_Puck','VHF_Antenna','Horn_Trumpet','NavLight','Stern_Light']],
- ['life_rings','Life rings',['LifeRing']],['rails','Upper rails',['Flybridge_Rail','Flybridge_Stanchion','DeckRail','SternRail']],
- ['salon','Salon',['Salon']],['galley','Galley',['Galley']],['lower_helm','Lower helm',['LowerHelm','Windshield']],
- ['head_p','Washroom (port)',['Head_P']],['head_s','Washroom (starboard)',['Head_S']],['cabin','Forward cabin',['FwdCabin','Companionway']],
- ['aft_deck','Aft deck',['AftDeck','AftLadder','LifeJacket','FireExtinguisher','Loose']],
- ['boarding','Boarding: transom ladder & sign',['TransomLadder','JetlinerSign','Banner_Stern']],
- ['engine_room','Engine room',['Engine_Port','Engine_Stbd','Generator','Battery','FuelTank','FreshWater_Tank','FireSuppression','EngineRoom','EngineHatch','BilgePump','Seacock','SeaStrainer']],
- ['running_gear','Running gear: props, rudders',['Propeller','Shaft','Strut','Rudder','TrimTab','Steering','Keel','Spray_Strake']],
- ['hull','Hull graphics',['HullName','HullLength','JetlinerSign_WhaleTail']],
-];
-function genHotspots(){
-  const io=new NodeIO().registerExtensions(ALL_EXTENSIONS); const doc=io.readSync?io.readSync(SRC):null;
-}
-async function genHotspotsAsync(){
-  const io=new NodeIO().registerExtensions(ALL_EXTENSIONS); const doc=await io.read(SRC);
-  const nodes=collect(doc); const out={generatedFrom:path.basename(SRC),units:'metres',note:'Regenerated by tools/boat/build.mjs from node prefixes. x=stern->bow, y=up, z=beam(+stbd).',features:{}};
-  let seats=0;
-  for(const [id,title,prefixes] of FEATURES){ let mn=[Infinity,Infinity,Infinity],mx=[-Infinity,-Infinity,-Infinity],nn=0;
-    for(const node of nodes){ const name=node.getName()||''; if(!prefixes.some(p=>name.startsWith(p)))continue; nn++; const M=worldMatrix(node);
-      for(const prim of node.getMesh().listPrimitives()){ const pa=prim.getAttribute('POSITION'); if(!pa)continue; const a=pa.getArray(),c=pa.getCount(),step=Math.max(1,Math.floor(c/400));
-        for(let i=0;i<c;i+=step){const [x,y,z]=tP(M,a[i*3],a[i*3+1],a[i*3+2]);if(x<mn[0])mn[0]=x;if(y<mn[1])mn[1]=y;if(z<mn[2])mn[2]=z;if(x>mx[0])mx[0]=x;if(y>mx[1])mx[1]=y;if(z>mx[2])mx[2]=z;}
+/**
+ * Hull lettering (names, banners, sign text) is extruded type glued to the hull:
+ * ~300k of the source's 524k triangles. Its back faces sit against the hull and are
+ * never seen → always dropped. Its side walls only read at grazing angles up close
+ * → dropped from the exterior (distance) model too, leaving flat decal-like type.
+ */
+const LETTERING = /^(HullName_|HullLength|Banner_(Aft|Bow|Fwd)_[PS]_\d$|Banner_Stern_\d$|JetlinerSign_(Sub|Title)_)/;
+function cullLettering(doc, sea, { keepSides }) {
+  let before = 0, after = 0, flipped = 0;
+  sea.traverse((node) => {
+    const mesh = node.getMesh();
+    if (!mesh || !LETTERING.test(node.getName() || '')) return;
+    const W = node.getWorldMatrix();
+    const name = node.getName();
+    const stern = /Stern/.test(name);
+    for (const prim of mesh.listPrimitives()) {
+      const pos = prim.getAttribute('POSITION');
+      let ia = prim.getIndices();
+      if (!pos || !ia) continue;
+      // The export shares one index buffer between copies of the same text (port/starboard/
+      // stern banners): each node picks its own cap, so each needs its own indices.
+      if (ia.listParents().filter((p) => p !== doc.getRoot()).length > 1) { ia = ia.clone(); prim.setIndices(ia); }
+      const p = pos.getArray(), idx = ia.getArray();
+      const wp = (i) => { const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2]; return [W[0] * x + W[4] * y + W[8] * z + W[12], W[1] * x + W[5] * y + W[9] * z + W[13], W[2] * x + W[6] * y + W[10] * z + W[14]]; };
+      // outward: away from the hull's centreline (sides) or aft (stern)
+      let cz = 0;
+      for (let i = 0; i < pos.getCount(); i++) cz += wp(i)[2];
+      const out = stern ? [-1, 0, 0] : [0, 0, Math.sign(cz) || 1];
+      // Split faces into the two caps (facing ±out) and the side walls. Winding isn't
+      // trusted (Blender's text→mesh flips some glyph objects), so the FRONT cap is the
+      // one farther from the hull: larger |z| on the sides, smaller x at the stern.
+      const caps = [[], []], sides = [], reach = [0, 0];
+      for (let t = 0; t < idx.length; t += 3) {
+        const a = wp(idx[t]), b = wp(idx[t + 1]), c = wp(idx[t + 2]);
+        const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        const l = Math.hypot(n[0], n[1], n[2]) || 1;
+        const d = (n[0] * out[0] + n[1] * out[1] + n[2] * out[2]) / l;
+        const tri = [idx[t], idx[t + 1], idx[t + 2]];
+        if (Math.abs(d) <= 0.35) { sides.push(...tri); continue; }
+        const k = d > 0 ? 0 : 1;
+        caps[k].push(...tri);
+        reach[k] += stern ? -(a[0] + b[0] + c[0]) / 3 : Math.abs(a[2] + b[2] + c[2]) / 3;
       }
+      const mean = [caps[0].length ? reach[0] / (caps[0].length / 3) : -Infinity, caps[1].length ? reach[1] / (caps[1].length / 3) : -Infinity];
+      const front = mean[0] >= mean[1] ? 0 : 1;
+      const cap = caps[front];
+      if (front === 1) {
+        // the visible cap is wound inward (single-sided materials would cull it once its
+        // back cap is gone): turn its triangles and normals to face out of the hull
+        for (let t = 0; t < cap.length; t += 3) { const s = cap[t + 1]; cap[t + 1] = cap[t + 2]; cap[t + 2] = s; }
+        const nrm = prim.getAttribute('NORMAL');
+        if (nrm) {
+          const na = nrm.getArray(), seen = new Set(cap);
+          for (const vi of seen) {
+            const x = na[vi * 3], y = na[vi * 3 + 1], z = na[vi * 3 + 2];
+            const dn = (W[0] * x + W[4] * y + W[8] * z) * out[0] + (W[1] * x + W[5] * y + W[9] * z) * out[1] + (W[2] * x + W[6] * y + W[10] * z) * out[2];
+            if (dn < 0) { na[vi * 3] *= -1; na[vi * 3 + 1] *= -1; na[vi * 3 + 2] *= -1; }
+          }
+          nrm.setArray(na);
+        }
+        flipped++;
+      }
+      // Lift the cap 4 mm off the hull. The white banner panels behind the type reach
+      // the cap's depth (z 2.596 vs 2.597): with the side walls gone (exterior) the panel
+      // z-fights the letters and wins on some of them. Local delta = Rᵀ·out (unit scale).
+      const LIFT = 0.004;
+      const dl = [W[0] * out[0] + W[1] * out[1] + W[2] * out[2], W[4] * out[0] + W[5] * out[1] + W[6] * out[2], W[8] * out[0] + W[9] * out[1] + W[10] * out[2]];
+      const pa = pos.getArray();
+      for (const vi of new Set(cap)) { pa[vi * 3] += dl[0] * LIFT; pa[vi * 3 + 1] += dl[1] * LIFT; pa[vi * 3 + 2] += dl[2] * LIFT; }
+      pos.setArray(pa);
+      const keep = cap.concat(keepSides ? sides : []);
+      before += idx.length / 3; after += keep.length / 3;
+      ia.setArray(new Uint32Array(keep));
     }
-    if(id==='fb_seats') seats=nn;
-    if(!nn){out.features[id]={title,nodes:0};continue;}
-    const ctr=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2].map(v=>+v.toFixed(3));
-    out.features[id]={title,nodes:nn,center:ctr,size:[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]].map(v=>+v.toFixed(3)),anchor:[ctr[0],+mx[1].toFixed(3),ctr[2]]};
-  }
-  fs.writeFileSync(HOTSPOTS,JSON.stringify(out,null,2));
-  return {features:Object.keys(out.features).length, seats};
+  });
+  return { before, after, flipped };
 }
 
-const RF=process.env.RF?+process.env.RF:null, RE=process.env.RE?+process.env.RE:null;
-const hs=await genHotspotsAsync();
-const full=await make('FULL',path.join(OUT_DIR,'jetliner-59ft.glb'),{simplifyRatio:RF});
-const ext=await make('EXTERIOR',path.join(OUT_DIR,'jetliner-59ft-exterior.glb'),{dropInterior:true,simplifyRatio:RE});
-const mb=(b)=>(b/1048576).toFixed(2)+' MB';
-console.log('\n================ BOAT PIPELINE REPORT ================');
-console.log('hotspots:',hs.features,'features ->',HOTSPOTS,'| upper-deck seat nodes:',hs.seats);
-for(const r of [full,ext]){
-  console.log(`\n${r.label}  ${r.outfile}`);
-  console.log('  size',mb(r.sz),'| draw calls',r.dc,'| triangles',Math.round(r.tris).toLocaleString(),'| anim nodes',r.animCount,'| merged',r.merged,'| zones',r.zones.length);
+function disposeTree(n) { n.listChildren().forEach(disposeTree); n.dispose(); }
+
+/** Reparent every source node into zone nodes; returns the zones + the nodes join must skip. */
+function zone(doc, sea, { dropInterior }) {
+  const zones = new Map();
+  const keepers = new Set();
+  const getZone = (z) => {
+    if (!zones.has(z)) { const n = doc.createNode(z); sea.addChild(n); zones.set(z, n); keepers.add(n); }
+    return zones.get(z);
+  };
+  const groups = new Map();
+  const getGroup = (zn, gname) => {
+    const k = zn.getName() + '|' + gname;
+    if (!groups.has(k)) { const g = doc.createNode(gname); zn.addChild(g); groups.set(k, g); keepers.add(g); }
+    return groups.get(k);
+  };
+  let pivots = 0, kept = 0;
+  const trash = [];
+
+  // Move `node` under `target`. P = transform of node's current parent expressed in
+  // target's space. Pivots/keepers keep their (re-expressed) transform and adopt their
+  // own descendants; everything else lands flat in the zone, unnamed, ready to join.
+  function place(node, P, target, z) {
+    const name = node.getName() || '';
+    const M = mul(P, node.getMatrix());
+    const parent = node.getParentNode();
+    const children = node.listChildren().slice();
+    if (test(PIVOTS, name) || test(KEEP, name)) {
+      if (parent !== target) { if (parent) parent.removeChild(node); target.addChild(node); }
+      node.setMatrix(M);
+      keepers.add(node);
+      if (test(PIVOTS, name)) pivots++; else kept++;
+      for (const c of children) place(c, I, node, z);
+      return;
+    }
+    const g = GROUPS.find(([, rx]) => rx.test(name));
+    const dest = g ? getGroup(getZone(z), g[0]) : target;
+    if (node.getMesh()) {
+      if (parent !== dest) { if (parent) parent.removeChild(node); dest.addChild(node); }
+      node.setMatrix(M);
+      node.setName('');
+      node.getMesh().setName('');
+      for (const c of children) place(c, M, dest, z);
+    } else {
+      for (const c of children) place(c, M, dest, z);
+      trash.push(node);
+    }
+  }
+
+  for (const top of sea.listChildren().slice()) {
+    const z = zoneOf(top.getName() || '');
+    if (dropInterior && INTERIOR.has(z)) { sea.removeChild(top); disposeTree(top); continue; }
+    sea.removeChild(top);
+    const zn = getZone(z);
+    zn.addChild(top);
+    place(top, I, zn, z);
+  }
+  for (const n of trash) { const p = n.getParentNode(); if (p) p.removeChild(n); n.dispose(); }
+  return { zones, keepers, pivots, kept };
 }
-console.log('\nper-zone (FULL)  tris / drawcalls');
-Object.entries(full.perZone).sort((a,b)=>b[1].tris-a[1].tris).forEach(([z,v])=>console.log('  '+z.padEnd(14),String(Math.round(v.tris)).padStart(7),'/',v.dc));
+
+/** Name merged leaves "<zone>~<material>" so the runtime can find them (x-ray, clipping). */
+function nameMerged(zones) {
+  for (const [z, zn] of zones) {
+    zn.traverse((n) => {
+      const mesh = n.getMesh();
+      if (!mesh || n.getName()) return;
+      const mats = [...new Set(mesh.listPrimitives().map((p) => p.getMaterial()?.getName() || 'none'))];
+      n.setName(`${z}~${mats.join('+')}`);
+      mesh.setName(n.getName());
+    });
+  }
+}
+
+function simplifyZones(zones, rules) {
+  let before = 0, after = 0;
+  for (const [z, zn] of zones) {
+    const rule = rules[z] || rules['*'];
+    if (!rule) continue;
+    const [ratio, error, lockBorder] = rule;
+    zn.traverse((n) => {
+      const mesh = n.getMesh();
+      if (!mesh) return;
+      // moving parts keep their full mesh (the hull shell is the exception: it's big)
+      if (!n.getName().includes('~') && n.getName() !== 'Hull_Shell') return;
+      for (const prim of mesh.listPrimitives()) {
+        const t0 = prim.getIndices() ? prim.getIndices().getCount() / 3 : 0;
+        simplifyPrimitive(prim, { simplifier: MeshoptSimplifier, ratio, error, lockBorder });
+        before += t0; after += prim.getIndices() ? prim.getIndices().getCount() / 3 : 0;
+      }
+    });
+  }
+  return { before, after };
+}
+
+function stats(sea) {
+  let tris = 0, dc = 0;
+  const perZone = {};
+  for (const zn of sea.listChildren()) {
+    const s = (perZone[zn.getName()] = { tris: 0, dc: 0 });
+    zn.traverse((n) => {
+      const mesh = n.getMesh();
+      if (!mesh) return;
+      for (const p of mesh.listPrimitives()) {
+        const t = (p.getIndices() ? p.getIndices().getCount() : p.getAttribute('POSITION').getCount()) / 3;
+        s.tris += t; s.dc++; tris += t; dc++;
+      }
+    });
+  }
+  return { tris, dc, perZone };
+}
+
+async function build(out, { dropInterior, simplifyRules }) {
+  const { doc, sea } = await load();
+  const letters = cullLettering(doc, sea, { keepSides: !dropInterior });
+  const z = zone(doc, sea, { dropInterior });
+  await doc.transform(
+    prune({ keepLeaves: true }),
+    dedup(),
+    weld(),
+    join({ keepNamed: false, filter: (n) => !z.keepers.has(n) }),
+  );
+  nameMerged(z.zones);
+  const simp = simplifyZones(z.zones, simplifyRules);
+  const st = stats(sea);
+  await doc.transform(
+    prune({ keepLeaves: true }),
+    quantize({ quantizePosition: 14, quantizeNormal: 10 }),
+    meshopt({ encoder: MeshoptEncoder, level: 'high' }),
+  );
+  await io.write(out, doc);
+  return { out, size: fs.statSync(out).size, ...st, pivots: z.pivots, kept: z.kept, simp, letters };
+}
+
+// ---------------------------------------------------------------- hotspots + seat count (from the source, reset pose)
+async function hotspots() {
+  const { sea } = await load();
+  const leaves = [];
+  sea.traverse((n) => { if (n.getMesh()) leaves.push(n); });
+  const union = (nodes) => {
+    const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+    for (const n of nodes) {
+      const b = getBounds(n);
+      for (let i = 0; i < 3; i++) { mn[i] = Math.min(mn[i], b.min[i]); mx[i] = Math.max(mx[i], b.max[i]); }
+    }
+    return { mn, mx };
+  };
+  const r3 = (v) => v.map((x) => +x.toFixed(3));
+  const features = {};
+  for (const [id, title, prefixes] of FEATURES) {
+    const nodes = leaves.filter((n) => prefixes.some((p) => (n.getName() || '').startsWith(p)));
+    if (!nodes.length) { features[id] = { title, nodes: 0 }; continue; }
+    const { mn, mx } = union(nodes);
+    const c = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2];
+    features[id] = { title, zone: zoneOf(nodes[0].getName()), nodes: nodes.length, center: r3(c), size: r3([mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]]), anchor: r3([c[0], mx[1], c[2]]) };
+  }
+  // lamps (Light_White) → the runtime's point lights
+  const lights = leaves
+    .filter((n) => n.getMesh().listPrimitives().some((p) => p.getMaterial()?.getName() === 'Light_White'))
+    .map((n) => { const { mn, mx } = union([n]); return { name: n.getName(), zone: zoneOf(n.getName()), at: r3([(mn[0] + mx[0]) / 2, mn[1], (mn[2] + mx[2]) / 2]) }; });
+  // seats: FB_Seat_<row>_<nn> leaves made of a seat/cushion material
+  const rows = {};
+  for (const n of leaves) {
+    const m = SEAT.exec(n.getName() || '');
+    if (!m) continue;
+    const mats = n.getMesh().listPrimitives().map((p) => p.getMaterial()?.getName() || '');
+    if (!mats.some((x) => /Seat|Cushion|Vinyl/.test(x))) continue;
+    rows[m[1]] = (rows[m[1]] || 0) + 1;
+  }
+  const foredeck = leaves.filter((n) => /^Foredeck_Cushion_[PS]\d+$/.test(n.getName() || '')).length;
+  const all = union(leaves);
+  const out = {
+    generatedFrom: path.basename(SRC),
+    generatedBy: 'tools/boat/build.mjs',
+    units: 'metres',
+    axes: '+X stern→bow, +Y up (waterline y = 0), Z beam (port −Z, starboard +Z)',
+    bounds: { min: r3(all.mn), max: r3(all.mx) },
+    features,
+    lights,
+  };
+  fs.mkdirSync(path.dirname(HOTSPOTS), { recursive: true });
+  fs.writeFileSync(HOTSPOTS, JSON.stringify(out, null, 2) + '\n');
+  return { features: Object.keys(features).length, lights: lights.length, rows, foredeck, bounds: out.bounds };
+}
+
+// ---------------------------------------------------------------- run + report
+fs.mkdirSync(path.dirname(OUT_FULL), { recursive: true });
+const t0 = Date.now();
+const hs = await hotspots();
+const full = await build(OUT_FULL, { dropInterior: false, simplifyRules: FULL_SIMPLIFY });
+const ext = await build(OUT_EXT, { dropInterior: true, simplifyRules: EXT_SIMPLIFY });
+
+const kb = (b) => `${(b / 1024).toFixed(0)} KB`;
+console.log('\n==================== BOAT PIPELINE REPORT ====================');
+console.log(`source   ${SRC}  ${(fs.statSync(SRC).size / 1048576).toFixed(1)} MB  bounds ${JSON.stringify(hs.bounds)}`);
+for (const [label, r, budget] of [['FULL', full, [3 * 1024 * 1024, 250]], ['EXTERIOR', ext, [900 * 1024, 250]]]) {
+  const ok = r.size <= budget[0] && r.dc <= budget[1];
+  console.log(`\n${label.padEnd(9)} ${r.out}`);
+  console.log(`  ${kb(r.size)} (budget ${kb(budget[0])}) · ${r.dc} draw calls (budget ${budget[1]}) · ${Math.round(r.tris).toLocaleString()} triangles  ${ok ? 'OK' : 'OVER BUDGET'}`);
+  console.log(`  lettering ${Math.round(r.letters.before).toLocaleString()} → ${Math.round(r.letters.after).toLocaleString()} tris (hidden faces culled; ${r.letters.flipped} inward-wound caps turned out)`);
+  console.log(`  pivots kept ${r.pivots} · moving leaves kept ${r.kept} · simplified ${Math.round(r.simp.before).toLocaleString()} → ${Math.round(r.simp.after).toLocaleString()} tris`);
+  console.log('  zone             triangles  draws');
+  Object.entries(r.perZone).sort((a, b) => b[1].tris - a[1].tris)
+    .forEach(([zname, v]) => console.log(`  ${zname.padEnd(15)} ${String(Math.round(v.tris)).padStart(9)}  ${String(v.dc).padStart(5)}`));
+}
+const seatTotal = Object.values(hs.rows).reduce((a, b) => a + b, 0);
+console.log(`\nhotspots ${HOTSPOTS}: ${hs.features} features, ${hs.lights} lamps`);
+console.log(`SEATS (model): upper deck ${seatTotal} = ${Object.entries(hs.rows).map(([k, v]) => `${k} ${v}`).join(' + ')}; foredeck cushions ${hs.foredeck}`);
+console.log('        (never shown on the page: the published figure is "max 120 passengers")');
+console.log(`done in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

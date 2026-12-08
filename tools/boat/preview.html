@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!--
+  Boat pipeline QA viewer (not part of the site). Serve the repo root, then:
+    /tools/boat/preview.html?model=full|exterior|source&view=side|quarter|top|letters|salon|engine|props|stern
+      &pose=1   swing every pivot / moving part (checks hinges sit on their axles)
+      &hot=1    amber dots on every boat-hotspots.json anchor
+  window.__ready turns true after the first frame; window.__info has draw calls / triangles.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Boat preview</title>
+<style>html,body{margin:0;height:100%;background:#7aa7c2}canvas{display:block;width:100%;height:100%}#i{position:fixed;left:8px;top:6px;font:12px monospace;color:#fff;text-shadow:0 1px 2px #000}</style>
+<script type="importmap">{"imports":{"three":"/public/vendor/three@0.160.0/build/three.module.min.js","three/addons/":"/public/vendor/three@0.160.0/addons/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas><div id="i"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const q = new URLSearchParams(location.search);
+const MODELS = { full: '/public/models/web/jetliner-59ft.glb', exterior: '/public/models/web/jetliner-59ft-exterior.glb', source: '/public/models/source/Mirissa_Jetliner_59ft.glb' };
+const VIEWS = {
+  side: [[9.2, 3.2, 26], [9.2, 2.6, 0], 40],
+  quarter: [[30, 8, 18], [9, 2, 0], 40],
+  top: [[9.2, 34, 0.01], [9.2, 0, 0], 40],
+  letters: [[7, 1.6, 9], [7, 1.4, 0], 40],
+  stern: [[-9, 2.4, 4], [0.5, 1.6, 0], 40],
+  salon: [[3.8, 2.85, 0.3], [9.0, 2.3, 0], 60],
+  engine: [[4.6, 1.9, 2.2], [5.1, 0.3, 0], 60],
+  props: [[7, -3.6, 6.5], [1.0, -0.9, 0], 50],
+  upper: [[11.0, 5.6, 0], [3.5, 4.0, 0], 60],
+};
+const [cp, look, fov] = VIEWS[q.get('view') || 'side'];
+
+const renderer = new THREE.WebGLRenderer({ canvas: c, antialias: true });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#7aa7c2');
+// cheap studio environment so PBR metals/clearcoat aren't black
+const pm = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene();
+envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, color: '#9fb8c8' })));
+const sky = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide }));
+sky.position.y = 9; sky.rotation.x = Math.PI / 2; envScene.add(sky);
+scene.environment = pm.fromScene(envScene, 0.04).texture;
+scene.add(new THREE.HemisphereLight('#dfefff', '#334455', 1.2));
+const sun = new THREE.DirectionalLight('#fff2dd', 2.4); sun.position.set(20, 30, 25); scene.add(sun);
+const fill = new THREE.DirectionalLight('#cfe3ff', 0.8); fill.position.set(-20, 10, -15); scene.add(fill);
+// waterline reference
+const water = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshBasicMaterial({ color: '#2a6f8f', transparent: true, opacity: 0.35, depthWrite: false }));
+water.rotation.x = -Math.PI / 2; scene.add(water);
+if (q.get('view') === 'salon' || q.get('view') === 'engine') { const pl = new THREE.PointLight('#ffe8c8', 6, 8); pl.position.copy(new THREE.Vector3(...look)).add(new THREE.Vector3(0, 0.8, 0)); scene.add(pl); }
+
+const camera = new THREE.PerspectiveCamera(fov, innerWidth / innerHeight, 0.05, 500);
+camera.position.set(...cp); camera.lookAt(...look);
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const t0 = performance.now();
+const gltf = await loader.loadAsync(MODELS[q.get('model') || 'full']);
+const boat = gltf.scene;
+scene.add(boat);
+const loadMs = Math.round(performance.now() - t0);
+
+if (q.has('pose')) {
+  const rot = (rx, axis, a) => boat.traverse((o) => { if (rx.test(o.name)) o.rotateOnAxis(axis, a); });
+  rot(/^EngineHatch_Hinge_\d$/, new THREE.Vector3(0, 0, 1), 1.0);
+  rot(/^Head_[PS]_Door_Hinge$/, new THREE.Vector3(0, 1, 0), 1.2);
+  rot(/_Wheel_Pivot$/, new THREE.Vector3(1, 0, 0), 1.0);
+  rot(/^Rudder_.*_Pivot$/, new THREE.Vector3(0, 1, 0), 0.5);
+  boat.traverse((o) => { if (o.name === 'Canopy_Canvas_Cloth') o.visible = false; });
+}
+if (q.has('hot')) {
+  const hs = await (await fetch('/public/data/boat-hotspots.json')).json();
+  const g = new THREE.SphereGeometry(0.09, 12, 8), m = new THREE.MeshBasicMaterial({ color: '#f59e0b', depthTest: false });
+  for (const f of Object.values(hs.features)) if (f.anchor) { const s = new THREE.Mesh(g, m); s.position.set(...f.anchor); s.renderOrder = 9; scene.add(s); }
+}
+renderer.render(scene, camera);
+const info = { loadMs, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, names: [] };
+boat.traverse((o) => { if (o.name && !o.isMesh) info.names.push(o.name); });
+i.textContent = `${q.get('model') || 'full'} · ${q.get('view') || 'side'} · ${info.calls} calls · ${info.tris.toLocaleString()} tris · load ${loadMs} ms`;
+window.__info = info;
+window.__ready = true;
+</script>
+</body>
+</html>
