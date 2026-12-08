@@ -86,14 +86,17 @@ export function createAbove({ quality, env, sun: SUN, boat: boatOpt = { at: [11,
   const wake = makeWake(hull);
   boat.add(wake);
 
-  function setBoat(gltf) {
+  // prepBoat fits the model without adding it, so the stage can compile its shaders
+  // off the main thread first (adding it straight away stalls the first frame ~1-2 s).
+  function prepBoat(gltf) {
     const model = fitJetliner(gltf, 15);   // the scene is framed around a 15 m boat
     const box = new THREE.Box3().setFromObject(model);
     hull.bowX = box.min.x; hull.sternX = box.max.x; hull.beam = (box.max.z - box.min.z) / 2;
     wake.material.uniforms.uHull.value.set(hull.bowX, hull.sternX, hull.beam);
     model.traverse((o) => { if (o.isMesh) o.material.envMapIntensity = 0.9; });
-    boat.add(model);
+    return model;
   }
+  function setBoat(gltf) { const model = prepBoat(gltf); boat.add(model); return model; }
 
   // ---------- Seabirds ----------
   const birds = makeBirds(quality.small ? Math.max(2, Math.round(birdCount * 0.57)) : birdCount);   // 7 → 4 on phones
@@ -132,7 +135,7 @@ export function createAbove({ quality, env, sun: SUN, boat: boatOpt = { at: [11,
     splash.update(u, time);
   }
 
-  return { group, sky, water, sun, hemi, boat, fluke, setBoat, update, splash };
+  return { group, sky, water, sun, hemi, boat, fluke, prepBoat, setBoat, update, splash };
 }
 
 // ---------------------------------------------------------------------------

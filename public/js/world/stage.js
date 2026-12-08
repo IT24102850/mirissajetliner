@@ -244,11 +244,31 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
 
   // ---------- Loading: the cast one model at a time in the page's order;
   //            the boat (if the page has one) streams alongside from the start ----------
+  // Link an object's above-water shader variants without blocking (KHR_parallel_shader_compile).
+  // Programs are keyed on the bound render target, so bind the one the opening shot draws into.
+  function precompileAbove(obj) {
+    const wasAbove = scene.fog === fogAbove, rt = renderer.getRenderTarget();
+    let pr = Promise.resolve();
+    try { st.dress('above'); renderer.setRenderTarget(split.rtA); pr = renderer.compileAsync(obj, camera, scene); } catch (e) { /* first sight compiles instead */ }
+    renderer.setRenderTarget(rt);
+    st.dress(wasAbove ? 'above' : 'below');
+    return Promise.race([pr.catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
+  }
+  // The boat goes first and alone: it is in the opening shot, the animals only show up
+  // further down the journey, so they must not split its bandwidth.
   let boatReady = false;
-  const castP = load.reduce((chain, kind) => chain.then(() => creatures.load(kind)), Promise.resolve());
   const boatP = above.boat.visible
-    ? loadGLB(JETLINER_URL).then((g) => { above.setBoat(g); boatReady = true; }).catch((e) => console.warn('[world] boat failed', e))
+    ? loadGLB(JETLINER_URL).then((g) => {
+      const model = above.prepBoat(g);
+      return precompileAbove(model).then(() => { above.boat.add(model); boatReady = true; });
+    }).catch((e) => console.warn('[world] boat failed', e))
     : Promise.resolve();
+  const castP = load.reduce((chain, kind) => chain.then(() => creatures.load(kind)), boatP);
+  // Keep the poster up until the opening shot is complete (boat in), capped so a slow
+  // network still gets the live ocean after a few seconds.
+  let revealOk = !above.boat.visible;
+  boatP.then(() => { revealOk = true; });
+  setTimeout(() => { revealOk = true; }, 6000);
   const allLoaded = Promise.all([boatP, castP]);
   // Compile the underwater world, the boat and every animal once they're loaded, so the
   // first dive or an animal's first appearance doesn't block the main thread on a shader
@@ -373,7 +393,7 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
 
     composer.render(dt);
     adapt(dt);
-    if (first) { first = false; onFirstFrame && onFirstFrame(); }
+    if (first && revealOk) { first = false; onFirstFrame && onFirstFrame(); }
   }
 
   if (new URLSearchParams(location.search).has('debug')) window.__stage = { scene, camera, above, below, creatures, bloom, bokeh, grade, renderer };

@@ -2,7 +2,7 @@ import { THREE, GLTFLoader } from './lib.js';
 
 // Approximate sizes (bytes) so the hairline moves by weight, not file count.
 const SIZE = {
-  '/models/jetliner.glb': 8.79e6,
+  '/models/jetliner.glb?v=59ft-2': 8.79e6,
   '/models/dolphin.glb': 2.22e6,
   '/models/humpback-whale.glb': 0.5e6,
   '/models/sperm-whale.glb': 0.53e6,
@@ -42,7 +42,9 @@ export function loadGLB(url) {
  * Own material clones (callers tweak them per renderer); emissive lamps capped so
  * daylight bloom doesn't turn the deck lights into blobs.
  */
-export const JETLINER_URL = '/models/jetliner.glb';
+// The ?v= tag busts any browser/CDN copy of an older boat; bump it whenever the GLB is
+// rebuilt, and keep index.html's <link rel="preload"> on the same URL so the fetch is reused.
+export const JETLINER_URL = '/models/jetliner.glb?v=59ft-2';
 export function fitJetliner(gltf, length = 15) {
   const model = gltf.scene.clone(true);
   const box = new THREE.Box3().setFromObject(model);

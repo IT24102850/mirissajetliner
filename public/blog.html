@@ -46,8 +46,9 @@
   <script>document.documentElement.classList.add('js-anim');setTimeout(function(){var d=document.documentElement;if(!d.classList.contains('blog-ready'))d.classList.remove('js-anim')},4000)</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/blog.css" />
+  <link rel="stylesheet" href="/css/navigation.css" />
   <script type="importmap">{"imports":{"three":"/vendor/three@0.160.0/build/three.module.min.js","three/addons/":"/vendor/three@0.160.0/addons/"}}</script>
   <script type="application/ld+json">
   {
@@ -157,53 +158,73 @@
 <div class="ocean-css" aria-hidden="true"><i class="ocean-css__surface"></i><i class="ocean-css__rays"></i><i class="ocean-css__deep"></i></div>
 <canvas id="oceanBack" class="ocean-canvas ocean-canvas--back" aria-hidden="true"></canvas>
 
-<!-- ===== NAV ===== -->
-<header class="bnav" id="bnav">
-  <a class="bnav__brand" href="/" aria-label="Mirissa Jetliner home">
-    <svg class="bnav__logo" aria-hidden="true"><use href="#i-fluke"/></svg>
-    <span>Mirissa<br>Jetliner</span>
-  </a>
-  <nav class="bnav__links" aria-label="Site">
-    <a href="/">Home</a>
-    <a href="/about-us">About Us</a>
-    <a href="/activities">Activities</a>
-    <a href="/blog" aria-current="page">Blog</a>
-    <a href="/gallery">Gallery</a>
-    <a href="/contact-us">Contact</a>
-    <a href="/research">Research</a>
+<!-- @nav skip=main blog=on bookbar=off viewtoggle=off -->
+<a class="skip-link" href="#main" data-skip-scene="">Skip to content</a>
+<div class="load-bar" id="loadBar" aria-hidden="true"><span></span></div>
+<header class="site-nav" id="siteNav">
+  <a class="wordmark" href="/" aria-label="Mirissa Jetliner home">MIRISSA JETLINER</a>
+  <nav class="site-links" aria-label="Site">
+    <a href="/" data-nav="home">Home</a>
+    <a href="/about-us" data-nav="about-us">About Us</a>
+    <a href="/activities" data-nav="activities">Activities</a>
+    <a href="/blog" data-nav="blog" aria-current="page">Blog</a>
+    <a href="/gallery" data-nav="gallery">Gallery</a>
+    <a href="/contact-us" data-nav="contact-us">Contact</a>
+    <a href="/research" data-nav="research">Research</a>
   </nav>
-  <form class="bnav__search" role="search" id="logSearch">
-    <label class="sr-only" for="logQuery">Search the log</label>
-    <input id="logQuery" type="search" placeholder="Search" list="speciesList" autocomplete="off" />
+  <div class="nav-right">
+    <a class="btn-amber btn-amber--sm" href="/book-now" data-nav="book-now">Book Now</a>
+    <button class="glass-icon-btn" id="menuOpen" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menuSheet"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<div class="menu-sheet" id="menuSheet" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+  <button class="glass-icon-btn menu-sheet__close" id="menuClose" type="button" aria-label="Close menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <nav class="menu-sheet__cols" aria-label="All pages">
+    <div>
+      <p class="eyebrow">Tours</p>
+      <a href="/whale-watching" data-nav="whale-watching">Whale Watching</a>
+      <a href="/activities" data-nav="activities">Activities &amp; Private Charters</a>
+      <a href="/out-activities" data-nav="out-activities">Snorkeling, Diving &amp; Tours</a>
+      <a href="/book-now" data-nav="book-now">Prices &amp; Booking</a>
+    </div>
+    <div>
+      <p class="eyebrow">Mirissa Jetliner</p>
+      <a href="/" data-nav="home">Home</a>
+      <a href="/gallery" data-nav="gallery">Gallery</a>
+      <a href="/blog" data-nav="blog" aria-current="page">Voyage Log</a>
+      <a href="/research" data-nav="research">Research</a>
+      <a href="/about-us" data-nav="about-us">About Us</a>
+      <a href="/contact-us" data-nav="contact-us">Contact</a>
+    </div>
+  </nav>
+    <form class="nav-sheet__search" role="search" data-search>
+    <label class="sr-only" for="sheetQuery">Search the log</label>
+    <input id="sheetQuery" type="search" placeholder="Search the log" list="speciesList" autocomplete="off" />
     <button type="submit" aria-label="Search"><svg class="i"><use href="#i-search"/></svg></button>
   </form>
-  <button class="bnav__burger" id="sheetOpen" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navSheet"><svg class="i"><use href="#i-menu"/></svg></button>
-</header>
+    <div class="menu-sheet__foot">
+    <p class="menu-sheet__contact"><a href="https://wa.me/94777728439" rel="noopener">WhatsApp</a> · <a href="tel:+94777728439">+94 77 772 8439</a> · <a href="mailto:wowwhales@gmail.com">wowwhales@gmail.com</a></p>
+      </div>
+</div>
+<!-- /@nav -->
 <datalist id="speciesList">
   <option value="Blue Whale"></option><option value="Sperm Whale"></option><option value="Spinner Dolphin"></option>
   <option value="Bryde’s Whale"></option><option value="Humpback Whale"></option><option value="Killer Whale (Orca)"></option>
   <option value="Whale Shark"></option><option value="Sea Turtle"></option><option value="Responsible Whale Watching"></option>
   <option value="Whale Watching Tips"></option>
 </datalist>
-<div class="nav-sheet" id="navSheet" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
-  <button class="nav-sheet__close" id="sheetClose" type="button" aria-label="Close menu"><svg class="i"><use href="#i-x"/></svg></button>
-  <nav aria-label="Site (menu)">
-    <a href="/">Home</a><a href="/about-us">About Us</a><a href="/activities">Activities</a><a href="/blog" aria-current="page">Blog</a>
-    <a href="/gallery">Gallery</a><a href="/contact-us">Contact</a><a href="/research">Research</a>
-  </nav>
-  <form class="nav-sheet__search" role="search" data-search>
-    <label class="sr-only" for="sheetQuery">Search the log</label>
-    <input id="sheetQuery" type="search" placeholder="Search the log" list="speciesList" autocomplete="off" />
-    <button type="submit" aria-label="Search"><svg class="i"><use href="#i-search"/></svg></button>
-  </form>
-</div>
-
 <main id="main">
   <!-- ===== HERO ===== -->
   <section class="hero" aria-labelledby="heroTitle">
     <div class="hero__inner" id="heroInner">
+      <p class="hero__eyebrow">Field notes from Mirissa, Sri Lanka</p>
       <h1 class="hero__title" id="heroTitle"><span>From the</span> <span>Captain's Log</span></h1>
-      <p class="hero__copy">Insights, stories, and guides from our years on the water. Learn about the majestic creatures we encounter and how we work to protect them.</p>
+      <p class="hero__copy">A closer look at the whales, dolphins and ocean we meet—plus thoughtful ways to make every encounter count.</p>
+      <form class="hero__search" role="search" id="logSearch">
+        <label class="sr-only" for="logQuery">Search the log</label>
+        <input id="logQuery" type="search" placeholder="Search the log" list="speciesList" autocomplete="off" />
+        <button type="submit" aria-label="Search"><svg class="i"><use href="#i-search"/></svg></button>
+      </form>
     </div>
   </section>
 

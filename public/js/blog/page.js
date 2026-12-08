@@ -41,11 +41,12 @@ function flash(card) {
 }
 
 // ---------- nav + sheet ----------
-const nav = $('#bnav');
-const sheet = $('#navSheet'), sheetOpen = $('#sheetOpen'), sheetClose = $('#sheetClose');
+const nav = $('#siteNav');
+const sheet = $('#menuSheet'), sheetOpen = $('#menuOpen'), sheetClose = $('#menuClose');
 function setSheet(open) {
   sheet.hidden = !open;
   sheetOpen.setAttribute('aria-expanded', String(open));
+  document.body.classList.toggle('menu-open', open);
   (open ? sheetClose : sheetOpen).focus();
 }
 sheetOpen.addEventListener('click', () => setSheet(true));
@@ -261,7 +262,7 @@ $$('#logSearch, [data-search]').forEach((form) => form.addEventListener('submit'
   e.preventDefault();
   const input = $('input', form);
   const hit = search(input.value);
-  if (form.closest('#navSheet')) setSheet(false);
+  if (form.closest('#menuSheet')) setSheet(false);
   if (!hit) { live.textContent = `Nothing in the log matches “${input.value}”.`; input.select(); return; }
   live.textContent = `${$('h2', hit).textContent.trim()}.`;
   // a card inside a phone carousel: bring it to the front of its track first

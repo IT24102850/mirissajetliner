@@ -1,517 +1,309 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
-  <meta name="description" content="Explore all the exciting marine activities offered by Mirissa Jetliner, from whale watching to snorkeling adventures." />
-  <link rel="icon" type="image/x-icon" href="./images/gallery/favicon.ico" />
-  <meta name="theme-color" content="#030d13" />
-  <meta property="og:title" content="Our Activities — Mirissa Jetliner" />
-  <meta property="og:description" content="Discover premium whale watching, dolphin tours, and other marine adventures with Mirissa Jetliner." />
-  <meta property="og:image" content="./images/whale303.jpg" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Our Activities — Mirissa Jetliner</title>
-  <style>
-    /* ===== RESET & VARIABLES (mirror index) ===== */
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    :root {
-      --abyss: #030d13;
-      --deep: #072330;
-      --mid: #0f3f52;
-      --surface-teal: #1b7a8c;
-      --dawn: #f3a35c;
-      --dawn-soft: #ffd9a0;
-      --foam: #f4faf8;
-      --ink: #dff3f0;
-      --mist: #8fb4bc;
-      --line: rgba(223, 243, 240, 0.12);
-      --card: rgba(244, 250, 248, 0.045);
-      --card-hover: rgba(244, 250, 248, 0.08);
-      --display: 'Fraunces', Georgia, serif;
-      --body: 'Inter', -apple-system, sans-serif;
-      --mono: 'IBM Plex Mono', ui-monospace, monospace;
-      --shadow-glow: 0 20px 40px -12px rgba(0,0,0,0.7);
+  <meta name="description" content="Explore all the marine activities offered by Mirissa Jetliner, from whale watching to snorkeling, diving, fishing and private speed boat charters.">
+  <link rel="canonical" href="https://www.mirissajetliner.com/activities">
+  <meta name="theme-color" content="#081b29">
+  <meta property="og:title" content="Our Activities — Mirissa Jetliner">
+  <meta property="og:description" content="Premium whale watching, dolphin tours, private charters and other marine adventures with Mirissa Jetliner.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.mirissajetliner.com/activities">
+  <meta property="og:image" content="https://www.mirissajetliner.com/images/whale303.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/images/gallery/favicon.ico">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <!-- @head-mode -->
+  <!-- Render mode before first paint: 3D unless WebGL is missing, ?static=1, or Simple view was chosen.
+       Reduced motion keeps 3D (motion-calm). Shared partial: edit partials/head-mode.html, then npm run partials. -->
+  <script>
+    (function () {
+      var d = document.documentElement, q = new URLSearchParams(location.search);
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var gl = false;
+      try { var c = document.createElement('canvas'); gl = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) {}
+      var force = q.get('static');
+      var pref = null; try { pref = localStorage.getItem('mj-view'); } catch (e) {}
+      var stat = force === '1' || (force !== '0' && (!gl || pref === 'simple'));
+      if (reduce) d.classList.add('motion-calm');
+      d.classList.add(stat ? 'mode-static' : 'mode-world');
+      if (q.has('poster')) d.classList.add('mode-poster');
+      // Chromium sometimes skips a cross-document view transition it started (it can't capture a heavy
+      // page) and reports the leftover rejection here. The veil already covers that cut, so drop just that error.
+      addEventListener('unhandledrejection', function (e) {
+        var r = e.reason;
+        if (r && r.name === 'InvalidStateError' && /^Transition was aborted/.test(r.message || '')) e.preventDefault();
+      });
+      // arriving from another page: start under the same depth colour (js/world/transition.js lifts it)
+      try {
+        var vt = JSON.parse(sessionStorage.getItem('mj-vt') || 'null');
+        sessionStorage.removeItem('mj-vt');
+        if (vt && Date.now() - vt.t < 4000) { d.classList.add('vt-veil'); d.style.setProperty('--vt-color', vt.c); }
+      } catch (e) {}
+    })();
+  </script>
+  <!-- /@head-mode -->
+  <script>
+    // The Jetliner is in this page's opening shot: start its download before the module graph.
+    // Same URL as JETLINER_URL in js/world/assets.js, so GLTFLoader's fetch reuses it.
+    if (document.documentElement.classList.contains('mode-world')) {
+      var l = document.createElement('link');
+      l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = '/models/jetliner.glb?v=59ft-2';
+      l.setAttribute('fetchpriority', 'high');
+      document.head.appendChild(l);
     }
-    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
-    body {
-      font-family: var(--body);
-      background: var(--abyss);
-      color: var(--ink);
-      line-height: 1.6;
-      overflow-x: hidden;
-      background-image: url('images/whale303.jpg');
-      background-size: cover;
-      background-position: center 30%;
-      background-attachment: fixed;
-    }
-    a { color: inherit; text-decoration: none; }
-    img { max-width: 100%; display: block; }
-    ul { list-style: none; }
-    :focus-visible {
-      outline: 2px solid var(--dawn);
-      outline-offset: 3px;
-      border-radius: 4px;
-    }
-
-    /* ===== OVERLAY ===== */
-    .body-overlay {
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(3,13,19,.6) 0%, rgba(5,20,28,.85) 45%, var(--abyss) 100%);
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    /* ===== HEADER ===== */
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 18px 6%;
-      position: fixed;
-      width: 100%;
-      top: 0;
-      z-index: 1000;
-      background: transparent;
-      transition: background .4s ease, border-color .4s ease, padding .3s ease, box-shadow .3s ease;
-    }
-    .header.scrolled {
-      background: rgba(3, 13, 19, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 6%;
-      box-shadow: 0 4px 30px rgba(0,0,0,0.4);
-    }
-    .logo { display: flex; align-items: center; gap: 10px; }
-    .logo a { display: flex; align-items: center; gap: 10px; }
-    .logo img { width: 28px; height: 28px; border-radius: 6px; box-shadow: 0 0 12px rgba(243,163,92,0.2); }
-    .logo span {
-      font-family: var(--display);
-      font-size: 20px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      color: var(--foam);
-      text-shadow: 0 0 20px rgba(243,163,92,0.15);
-    }
-    .nav-menu { display: flex; align-items: center; gap: 36px; }
-    .nav-menu a {
-      font-size: 13px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      font-weight: 500;
-      color: var(--mist);
-      position: relative;
-      padding-bottom: 4px;
-      transition: color .25s;
-    }
-    .nav-menu a::after {
-      content: '';
-      position: absolute;
-      left: 0; bottom: 0;
-      width: 0; height: 1.5px;
-      background: var(--dawn);
-      transition: width .3s ease;
-    }
-    .nav-menu a:hover { color: var(--foam); }
-    .nav-menu a:hover::after { width: 100%; }
-    .mobile-menu-btn {
-      display: none;
-      background: none;
-      border: none;
-      color: var(--foam);
-      font-size: 26px;
-      cursor: pointer;
-      z-index: 1001;
-      padding: 4px 8px;
-    }
-
-    /* ===== MAIN CONTENT ===== */
-    .main-content {
-      position: relative;
-      z-index: 1;
-      padding: 120px 6% 80px;
-      max-width: 1280px;
-      margin: 0 auto;
-    }
-
-    /* Hero */
-    .page-hero {
-      text-align: center;
-      padding: 40px 0 50px;
-    }
-    .page-hero h1 {
-      font-family: var(--display);
-      font-size: clamp(40px, 6vw, 64px);
-      font-weight: 500;
-      color: var(--foam);
-      letter-spacing: -0.01em;
-      text-shadow: 0 4px 40px rgba(0,0,0,0.5);
-    }
-    .page-hero p {
-      max-width: 55ch;
-      margin: 18px auto 0;
-      color: var(--mist);
-      font-size: 17px;
-    }
-    .page-hero .eyebrow {
-      font-family: var(--mono);
-      font-size: 12px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--dawn-soft);
-      margin-bottom: 16px;
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .page-hero .eyebrow::before {
-      content: '';
-      width: 32px; height: 1.5px;
-      background: var(--dawn);
-      box-shadow: 0 0 10px rgba(243,163,92,0.5);
-    }
-    .page-hero .eyebrow::after {
-      content: '';
-      width: 32px; height: 1.5px;
-      background: var(--dawn);
-      box-shadow: 0 0 10px rgba(243,163,92,0.5);
-    }
-
-    /* Activities Grid */
-    .activities-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 24px;
-      margin-top: 40px;
-    }
-    .activity-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 28px 24px;
-      backdrop-filter: blur(4px);
-      box-shadow: var(--shadow-glow);
-      transition: all .3s ease;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-    }
-    .activity-card:hover {
-      transform: translateY(-5px);
-      background: var(--card-hover);
-      border-color: rgba(223, 243, 240, 0.2);
-    }
-    .activity-card .icon {
-      font-size: 42px;
-      margin-bottom: 12px;
-      line-height: 1;
-    }
-    .activity-card h3 {
-      font-family: var(--display);
-      font-size: 22px;
-      color: var(--dawn-soft);
-      font-weight: 500;
-      margin-bottom: 10px;
-    }
-    .activity-card p {
-      color: var(--mist);
-      font-size: 15px;
-      margin-bottom: 16px;
-      flex-grow: 1;
-    }
-    .activity-card .btn {
-      padding: 12px 28px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      transition: all .3s ease;
-      display: inline-block;
-      border: 1px solid transparent;
-      background: var(--dawn);
-      color: var(--abyss);
-      align-self: center;
-    }
-    .activity-card .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 26px -8px rgba(243,163,92,0.6);
-    }
-
-  /* ===== SOCIAL DOCK — premium, glossy ===== */
-    .social-dock {
-      position: fixed;
-      bottom: 28px;
-      right: 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      z-index: 850;
-    }
-    .social-dock a {
-      width: 44px;
-      height: 44px;
-      background: rgba(7, 35, 48, 0.7);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid var(--line);
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform .3s cubic-bezier(.34,1.56,.64,1), border-color .3s ease, background .3s ease, box-shadow .3s ease;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
-    }
-    .social-dock a:hover {
-      transform: translateY(-4px) scale(1.05);
-      border-color: var(--dawn);
-      background: rgba(15, 63, 82, 0.9);
-      box-shadow: 0 8px 28px rgba(243,163,92,0.25);
-    }
-    .social-dock svg {
-      width: 18px;
-      height: 18px;
-      stroke: var(--mist);
-      fill: none;
-      transition: stroke .3s ease, fill .3s ease;
-    }
-    .social-dock a[data-fill] svg { fill: var(--mist); stroke: none; }
-    .social-dock a:hover svg { stroke: var(--dawn-soft); }
-    .social-dock a:hover svg[data-fillicon] { fill: var(--dawn-soft); }
-    .social-dock a:hover svg { fill: var(--dawn-soft); }
-
-    /* ===== RESPONSIVE ===== */
-    @media (max-width: 768px) {
-      .header { padding: 12px 5%; }
-      .mobile-menu-btn { display: block; }
-      .nav-menu {
-        position: fixed;
-        top: 0; right: 0;
-        height: 100vh;
-        width: 76%;
-        max-width: 320px;
-        background: rgba(3,13,19,0.97);
-        backdrop-filter: blur(16px);
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
-        gap: 28px;
-        padding: 0 40px;
-        transform: translateX(100%);
-        transition: transform .4s cubic-bezier(.25,.46,.45,.94);
-        border-left: 1px solid var(--line);
-        box-shadow: -8px 0 40px rgba(0,0,0,0.5);
-      }
-      .nav-menu.active { transform: translateX(0); }
-      .main-content { padding: 100px 5% 50px; }
-      .page-hero { padding: 20px 0 30px; }
-      .activities-grid { grid-template-columns: 1fr; }
-      .social-dock { bottom: 80px; right: 16px; }
-      .social-dock a { width: 40px; height: 40px; }
-    }
-    @media (max-width: 480px) {
-      .page-hero h1 { font-size: 32px; }
-      .activity-card { padding: 20px 16px; }
-      .activity-card h3 { font-size: 19px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
-    }
-  
-    /* Private speed boat charters */
-    .charter-band { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 36px; }
-    .charter-band .activity-card { border-color: rgba(243,163,92,0.35); }
-    .charter-band .price { font-family: var(--mono); font-size: 26px; color: var(--dawn); margin: 2px 0 6px; }
-    .charter-band .price small { display: block; font-size: 13px; color: var(--mist); font-family: var(--body); margin-top: 2px; }
-    .charter-band .tag { display: inline-block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dawn-soft); border: 1px solid rgba(243,163,92,0.4); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; align-self: center; width: auto; }
-</style>
-  <link rel="stylesheet" href="/css/ocean-cinema.css" />
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
   <script type="importmap">{"imports":{"three":"/vendor/three@0.160.0/build/three.module.min.js","three/addons/":"/vendor/three@0.160.0/addons/"}}</script>
+  <link rel="modulepreload" href="/vendor/three@0.160.0/build/three.module.min.js">
+  <link rel="modulepreload" href="/js/world/lib.js">
+  <link rel="modulepreload" href="/js/world/kit.js">
+  <link rel="modulepreload" href="/js/world/pages/activities.js">
 </head>
-<body>
-<canvas id="oceanCanvas" aria-hidden="true"></canvas>
-<div class="cinema-vignette" aria-hidden="true"></div>
-<div class="cinema-grain" aria-hidden="true"></div>
-<div class="letterbox letterbox--top" aria-hidden="true"></div>
-<div class="letterbox letterbox--bottom" aria-hidden="true"></div>
-
-<!-- Background overlay -->
-<div class="body-overlay"></div>
-
-<!-- ===== HEADER ===== -->
-<header class="header" id="siteHeader">
-  <div class="logo">
-    <a href="/">
-      <img src="./images/gallery/favicon.ico" alt="Mirissa Jetliner Logo">
-      <span>Mirissa Jetliner</span>
-    </a>
-  </div>
-  <button class="mobile-menu-btn" id="menuToggle" aria-label="Toggle menu">☰</button>
-  <nav class="nav-menu" id="navMenu">
-    <a href="/">Home</a>
-    <a href="/about-us">About Us</a>
-    <a href="/activities">Activities</a>
-    <a href="/blog">Blog</a>
-    <a href="/gallery">Gallery</a>
-    <a href="/contact-us">Contact</a>
-    <a href="/research">Research</a>
+<body class="working dive page-activities" data-world="activities">
+<!-- @icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 19 12 7 20 7 4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-anchor" viewBox="0 0 24 24"><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/></symbol>
+    <symbol id="i-ship" viewBox="0 0 24 24"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-cloudsun" viewBox="0 0 24 24"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.95 12.65a4 4 0 0 0-5.93-4.13"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></symbol>
+    <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></symbol>
+    <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2"/><path d="M10 2v2"/><path d="M14 2v2"/></symbol>
+    <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+    <symbol id="i-aid" viewBox="0 0 24 24"><path d="M12 11v4"/><path d="M14 13h-4"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/></symbol>
+    <symbol id="i-buoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.36 18.36a9 9 0 0 0 0-12.72"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.53 2.3a.53.53 0 0 1 .95 0l2.31 4.68a2.12 2.12 0 0 0 1.6 1.16l5.16.76a.53.53 0 0 1 .3.9l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.01a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 9.8a.53.53 0 0 1 .3-.9l5.16-.76a2.12 2.12 0 0 0 1.6-1.16z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-fluke" viewBox="0 0 48 32"><path d="M24 31c-.6-5.4-1.6-9.6-4.4-13C16 13.6 9.8 13 5.2 9.6 3 8 1.6 5.6 1 3c3.6 1.2 7.6 1.4 11.6 2.6 5 1.4 9 4.6 11.4 8.4 2.4-3.8 6.4-7 11.4-8.4C39.4 4.4 43.4 4.2 47 3c-.6 2.6-2 5-4.2 6.6C38.2 13 32 13.6 28.4 18c-2.8 3.4-3.8 7.6-4.4 13Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/></symbol>
+    <symbol id="i-mask" viewBox="0 0 24 24"><path d="M2 10a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v1a4 4 0 0 1-4 4h-2.5l-1.5-2h-4l-1.5 2H6a4 4 0 0 1-4-4z"/><path d="M19 15v3a3 3 0 0 1-3 3h-1"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol>
+    <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></symbol>
+  </defs>
+</svg>
+<!-- /@icons -->
+<!-- @nav skip=main -->
+<a class="skip-link" href="#main" data-skip-scene="">Skip to content</a>
+<div class="load-bar" id="loadBar" aria-hidden="true"><span></span></div>
+<header class="site-nav" id="siteNav">
+  <a class="wordmark" href="/" aria-label="Mirissa Jetliner home">MIRISSA JETLINER</a>
+  <nav class="site-links" aria-label="Site">
+    <a href="/" data-nav="home">Home</a>
+    <a href="/about-us" data-nav="about-us">About Us</a>
+    <a href="/activities" data-nav="activities" aria-current="page">Activities</a>
+    <a href="/blog" data-nav="blog">Blog</a>
+    <a href="/gallery" data-nav="gallery">Gallery</a>
+    <a href="/contact-us" data-nav="contact-us">Contact</a>
+    <a href="/research" data-nav="research">Research</a>
   </nav>
+  <div class="nav-right">
+    <a class="btn-amber btn-amber--sm" href="/book-now" data-nav="book-now">Book Now</a>
+    <button class="glass-icon-btn" id="menuOpen" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menuSheet"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
 </header>
-
-<!-- ===== MAIN ===== -->
-<main class="main-content">
-  <!-- Hero -->
-  <section class="page-hero">
-    <div class="eyebrow">Explore the Blue</div>
-    <h1>Our Activities</h1>
-    <p>From whale watching to snorkeling and coastal cruises — every trip is crafted for adventure, comfort, and respect for the ocean.</p>
-  </section>
-
-  <!-- Private speed boat charters -->
-  <section class="charter-band" aria-label="Private speed boat charters">
-    <div class="activity-card">
-      <span class="tag">Private speed boat</span>
-      <div class="icon">🐋</div>
-      <h3>Private Whale Watching</h3>
-      <div class="price" data-usd="300">$300 <small>for the whole boat · up to 8 guests</small></div>
-      <p>An exclusive charter just for your group. Breakfast, water, king coconut, fruits and soft drinks on board; life jackets and safety insurance. Wildlife ticket <span data-lkr="6500">LKR 6,500</span> per person.</p>
-      <a href="/book-now?charter=whale#booking-form" class="btn">Request Private Boat</a>
+<div class="menu-sheet" id="menuSheet" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+  <button class="glass-icon-btn menu-sheet__close" id="menuClose" type="button" aria-label="Close menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <nav class="menu-sheet__cols" aria-label="All pages">
+    <div>
+      <p class="eyebrow">Tours</p>
+      <a href="/whale-watching" data-nav="whale-watching">Whale Watching</a>
+      <a href="/activities" data-nav="activities" aria-current="page">Activities &amp; Private Charters</a>
+      <a href="/out-activities" data-nav="out-activities">Snorkeling, Diving &amp; Tours</a>
+      <a href="/book-now" data-nav="book-now">Prices &amp; Booking</a>
     </div>
-    <div class="activity-card">
-      <span class="tag">Private speed boat</span>
-      <div class="icon">🎣</div>
-      <h3>Private Deep Sea Fishing</h3>
-      <div class="price" data-usd="400">$400 <small>for the whole boat · up to 10 guests</small></div>
-      <p>Twin Suzuki 200 engines and 3 fishing rods on board. Breakfast and refreshments included; life jackets for every guest and safety insurance. Wildlife ticket <span data-lkr="6500">LKR 6,500</span> per person.</p>
-      <a href="/book-now?charter=fishing#booking-form" class="btn">Request Private Boat</a>
+    <div>
+      <p class="eyebrow">Mirissa Jetliner</p>
+      <a href="/" data-nav="home">Home</a>
+      <a href="/gallery" data-nav="gallery">Gallery</a>
+      <a href="/blog" data-nav="blog">Voyage Log</a>
+      <a href="/research" data-nav="research">Research</a>
+      <a href="/about-us" data-nav="about-us">About Us</a>
+      <a href="/contact-us" data-nav="contact-us">Contact</a>
     </div>
-  </section>
+  </nav>
+    <div class="menu-sheet__foot">
+    <p class="menu-sheet__contact"><a href="https://wa.me/94777728439" rel="noopener">WhatsApp</a> · <a href="tel:+94777728439">+94 77 772 8439</a> · <a href="mailto:wowwhales@gmail.com">wowwhales@gmail.com</a></p>
+        <button class="btn-ghost btn-ghost--sm" type="button" data-view-toggle><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span class="view-3d">Switch to Simple view</span><span class="view-simple">Switch to 3D view</span></button>
+      </div>
+</div>
+<div class="book-bar glass" role="region" aria-label="Quick booking">
+  <a class="btn-amber" href="/book-now">Book Now</a>
+  <a class="glass-icon-btn" href="https://wa.me/94777728439" rel="noopener" aria-label="Ask on WhatsApp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg></a>
+  <a class="glass-icon-btn" href="tel:+94777728439" aria-label="Call +94 77 772 8439"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+</div>
+<!-- /@nav -->
 
-  <!-- Activities Grid -->
-  <section class="activities-grid">
-    <div class="activity-card">
-      <div class="icon">🐋</div>
-      <h3>Whale Watching</h3>
-      <p>One morning departure daily at 06:30 (boarding 06:00–06:30) to spot blue whales, sperm whales, and dolphins. Upper-deck seating, expert crew, all-inclusive. <span data-lkr="11000">LKR 11,000</span> per adult, <span data-lkr="5500">LKR 5,500</span> per child (below 11), infants free.</p>
-      <a href="/book-now?activity=Whale%20Watching#booking-form" class="btn">Book Now</a>
-    </div>
+<div class="stage" aria-hidden="true"><canvas id="oceanCanvas"></canvas></div>
 
-    <div class="activity-card">
-      <div class="icon">🤿</div>
-      <h3>Snorkeling</h3>
-      <p>Explore vibrant coral reefs and swim alongside tropical fish in protected areas. Guided small-group tours with all gear included. About 3 hours. <span data-usd="25">$25</span> per adult, <span data-usd="12.5">$12.50</span> per child.</p>
-      <a href="/book-now?activity=Snorkeling#booking-form" class="btn">Book Now</a>
-    </div>
-
-    <div class="activity-card">
-      <div class="icon">🐠</div>
-      <h3>Scuba Diving</h3>
-      <p>Certified dive operators for beginners and experienced divers. Full equipment rental and guided dives available. About 4 hours. Ages 12 and over. Message us on WhatsApp for the price.</p>
-      <a href="https://wa.me/94777728439?text=Hi%20Mirissa%20Jetliner%2C%20I%27d%20like%20to%20know%20the%20price%20for%20Scuba%20Diving." class="btn" target="_blank" rel="noopener">Get Price on WhatsApp</a>
-    </div>
-
-    <div class="activity-card">
-      <div class="icon">🎣</div>
-      <h3>Deep Sea Fishing</h3>
-      <p>Private speed boat charter: <span data-usd="400">$400</span> for the whole boat, up to 10 guests. Twin Suzuki 200 engines, 3 fishing rods on board, experienced crew. Wildlife ticket <span data-lkr="6500">LKR 6,500</span> per person.</p>
-      <a href="/book-now?charter=fishing#booking-form" class="btn">Request Private Boat</a>
-    </div>
-
-    <div class="activity-card">
-      <div class="icon">⛵</div>
-      <h3>Coastal Boat Tours</h3>
-      <p>Leisurely cruises for birdwatching, sunset views, and family outings. Comfortable seating with refreshments on board. About 2.5 hours. <span data-usd="300">$300</span> for the whole boat, plus a wildlife ticket of <span data-lkr="7000">LKR 7,000</span> per person.</p>
-      <a href="/book-now?charter=coastal#booking-form" class="btn">Book Private Boat</a>
-    </div>
-
-    <div class="activity-card">
-      <div class="icon">📸</div>
-      <h3>Photo Tours</h3>
-      <p>Specialized photography excursions with expert guidance to capture the perfect shot of marine life and coastal landscapes. Private speed boat, priced by the hour: we confirm the hourly rate on WhatsApp.</p>
-      <a href="/book-now?charter=photo#booking-form" class="btn">Book Private Boat</a>
+<main id="main">
+  <!-- ===== Intro: the Jetliner on the surface; scrolling dives the camera ===== -->
+  <section class="page-intro" id="intro">
+    <div class="page-intro__inner">
+      <p class="eyebrow">Explore the Blue</p>
+      <h1 class="scene-h1">Our Activities</h1>
+      <p class="lede">From whale watching to snorkeling and coastal cruises: every trip is crafted for adventure, comfort, and respect for the ocean.</p>
+      <nav class="jump-chips" aria-label="On this page">
+        <a class="glass-chip" href="#charters"><svg class="i i-amber"><use href="#i-ship"/></svg>Private Speed Boat Charters</a>
+        <a class="glass-chip" href="#tours"><svg class="i i-amber"><use href="#i-fluke"/></svg>All Tours</a>
+      </nav>
     </div>
   </section>
+
+  <div class="panel-wrap">
+    <!-- ===== Private speed boat charters ===== -->
+    <section class="panel glass-card glass-card--dark" id="charters" aria-labelledby="charters-h">
+      <p class="eyebrow">Private Speed Boat · The Whole Boat for Your Group</p>
+      <h2 class="scene-h2" id="charters-h">Private Charters</h2>
+      <div class="panel__grid">
+        <article class="glass-card price-card">
+          <span class="tag-pill">Private speed boat</span>
+          <h3 class="price-card__name"><svg class="i i-amber"><use href="#i-fluke"/></svg> Private Whale Watching</h3>
+          <p class="price-card__price" data-usd="300">$300 <small>whole boat · up to 8 guests</small></p>
+          <p class="price-card__meta">An exclusive charter just for your group. Breakfast, water, king coconut, fruits and soft drinks on board; life jackets and safety insurance. Wildlife ticket <span data-lkr="6500">LKR 6,500</span> per person.</p>
+          <div class="price-card__actions"><a href="/book-now?charter=whale#booking-form" class="btn-amber btn-amber--sm">Request Private Boat</a></div>
+        </article>
+        <article class="glass-card price-card">
+          <span class="tag-pill">Private speed boat</span>
+          <h3 class="price-card__name"><svg class="i i-amber"><use href="#i-fish"/></svg> Private Deep Sea Fishing</h3>
+          <p class="price-card__price" data-usd="400">$400 <small>whole boat · up to 10 guests</small></p>
+          <p class="price-card__meta">Twin Suzuki 200 engines and 3 fishing rods on board. Breakfast and refreshments included; life jackets for every guest and safety insurance. Wildlife ticket <span data-lkr="6500">LKR 6,500</span> per person.</p>
+          <div class="price-card__actions"><a href="/book-now?charter=fishing#booking-form" class="btn-amber btn-amber--sm">Request Private Boat</a></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== Every tour ===== -->
+    <section class="panel glass-card glass-card--dark" id="tours" aria-labelledby="tours-h">
+      <p class="eyebrow">Daily from Mirissa Harbour</p>
+      <h2 class="scene-h2" id="tours-h">Every Trip We Run</h2>
+      <div class="panel__grid panel__grid--3">
+        <article class="glass-card act-card">
+          <span class="act-card__icon"><svg class="i"><use href="#i-fluke"/></svg></span>
+          <h3 class="act-card__h">Whale Watching</h3>
+          <p>One morning departure daily at 06:30 (boarding 06:00–06:30) to spot blue whales, sperm whales, and dolphins. Upper-deck seating, expert crew, all-inclusive. <span data-lkr="11000">LKR 11,000</span> per adult, <span data-lkr="5500">LKR 5,500</span> per child (below 11), infants free.</p>
+          <a href="/book-now?activity=Whale%20Watching#booking-form" class="btn-amber btn-amber--sm">Book Now</a>
+        </article>
+        <article class="glass-card act-card">
+          <span class="act-card__icon"><svg class="i"><use href="#i-mask"/></svg></span>
+          <h3 class="act-card__h">Snorkeling</h3>
+          <p>Explore vibrant coral reefs and swim alongside tropical fish in protected areas. Guided small-group tours with all gear included. About 3 hours. <span data-usd="25">$25</span> per adult, <span data-usd="12.5">$12.50</span> per child.</p>
+          <a href="/book-now?activity=Snorkeling#booking-form" class="btn-amber btn-amber--sm">Book Now</a>
+        </article>
+        <article class="glass-card act-card">
+          <span class="act-card__icon"><svg class="i"><use href="#i-drop"/></svg></span>
+          <h3 class="act-card__h">Scuba Diving</h3>
+          <p>Certified dive operators for beginners and experienced divers. Full equipment rental and guided dives available. About 4 hours. Ages 12 and over. Message us on WhatsApp for the price.</p>
+          <a href="https://wa.me/94777728439?text=Hi%20Mirissa%20Jetliner%2C%20I%27d%20like%20to%20know%20the%20price%20for%20Scuba%20Diving." class="btn-ghost btn-ghost--sm" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>Get Price on WhatsApp</a>
+        </article>
+        <article class="glass-card act-card">
+          <span class="act-card__icon"><svg class="i"><use href="#i-fish"/></svg></span>
+          <h3 class="act-card__h">Deep Sea Fishing</h3>
+          <p>Private speed boat charter: <span data-usd="400">$400</span> for the whole boat, up to 10 guests. Twin Suzuki 200 engines, 3 fishing rods on board, experienced crew. Wildlife ticket <span data-lkr="6500">LKR 6,500</span> per person.</p>
+          <a href="/book-now?charter=fishing#booking-form" class="btn-amber btn-amber--sm">Request Private Boat</a>
+        </article>
+        <article class="glass-card act-card">
+          <span class="act-card__icon"><svg class="i"><use href="#i-ship"/></svg></span>
+          <h3 class="act-card__h">Coastal Boat Tours</h3>
+          <p>Leisurely cruises for birdwatching, sunset views, and family outings. Comfortable seating with refreshments on board. About 2.5 hours. <span data-usd="300">$300</span> for the whole boat, plus a wildlife ticket of <span data-lkr="7000">LKR 7,000</span> per person.</p>
+          <a href="/book-now?charter=coastal#booking-form" class="btn-amber btn-amber--sm">Book Private Boat</a>
+        </article>
+        <article class="glass-card act-card">
+          <span class="act-card__icon"><svg class="i"><use href="#i-camera"/></svg></span>
+          <h3 class="act-card__h">Photo Tours</h3>
+          <p>Specialized photography excursions with expert guidance to capture the perfect shot of marine life and coastal landscapes. Private speed boat, priced by the hour: we confirm the hourly rate on WhatsApp.</p>
+          <a href="/book-now?charter=photo#booking-form" class="btn-amber btn-amber--sm">Book Private Boat</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== Close ===== -->
+    <section class="panel glass-card glass-card--dark panel--cta" aria-labelledby="act-cta-h">
+      <p class="eyebrow">Not sure which trip?</p>
+      <h2 class="scene-h2" id="act-cta-h">Ask the Crew</h2>
+      <p class="lede">Tell us your dates and who's coming. We'll suggest the trip that fits, and the best sea conditions for it.</p>
+      <div class="panel-actions">
+        <a class="btn-amber" href="/book-now">Check Prices &amp; Book</a>
+        <a class="btn-ghost" href="https://wa.me/94777728439" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>WhatsApp Us</a>
+      </div>
+    </section>
+  </div>
 </main>
 
-<!-- ===== SOCIAL DOCK (premium, same as index) ===== -->
-<div class="social-dock">
-  <a href="https://wa.me/94777728439" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-  </a>
-  <a href="https://www.facebook.com/share/1G4xsrWQTt/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-  </a>
-  <a href="https://www.tiktok.com/@mirissajetliner" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
-  </a>
-  <a href="https://www.instagram.com/nihalwalewatching?igsh=MTlsZzdvcTNiMnZ2cg==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="19.5" cy="4.5" r="1.5"/></svg>
-  </a>
-  <a href="https://www.tripadvisor.com/Profile/jetlinermirissa" target="_blank" rel="noopener noreferrer" aria-label="Tripadvisor" title="Tripadvisor">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-  </a>
-  <a href="https://www.youtube.com/channel/UCr-fLwz-vOUq23pK5VtVWiA" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>
-  </a>
-</div>
-<!-- ===== SCRIPTS ===== -->
-<script>
-  // Mobile menu
-  const menuToggle = document.getElementById('menuToggle');
-  const navMenu = document.getElementById('navMenu');
-  if (menuToggle && navMenu) {
-    menuToggle.addEventListener('click', () => navMenu.classList.toggle('active'));
-    navMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navMenu.classList.remove('active')));
-  }
-
-  // Header scroll effect
-  const header = document.getElementById('siteHeader');
-  const onScrollHeader = () => {
-    if (header) header.classList.toggle('scrolled', window.scrollY > 40);
-  };
-  document.addEventListener('scroll', onScrollHeader, { passive: true });
-  onScrollHeader();
-
-  // Fade-in for cards
-  const cards = document.querySelectorAll('.activity-card');
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.style.opacity = '1';
-        entry.target.style.transform = 'translateY(0)';
-      }
-    });
-  }, { threshold: 0.1 });
-  cards.forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(20px)';
-    el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
-    observer.observe(el);
-  });
-</script>
-<script src="/js/prices.js" defer></script>
-<!-- Cinema Film HUD Dock -->
-<div class="cinema-dock" id="cinemaDock" role="region" aria-label="Cinematic tour controls">
-  <button type="button" class="cinema-dock__btn" id="cinemaPlayBtn">
-    <span class="cinema-icon">▶</span><span>Play Film</span>
-  </button>
-  <div class="cinema-dock__meta">
-    <div class="cinema-dock__telemetry">
-      <span id="cinemaDepthLabel">DEPTH 004m</span>
-      <span id="cinemaTimeLabel">06:00 HRS</span>
+<!-- @footer -->
+<footer class="site-footer glass-card glass-card--dark">
+  <div class="site-footer__cols">
+    <nav aria-label="Navigate">
+      <p class="eyebrow">Navigate</p>
+      <ul><li><a href="/">Home</a></li><li><a href="/about-us">About Us</a></li><li><a href="/activities">Activities</a></li><li><a href="/gallery">Gallery</a></li><li><a href="/research">Research</a></li></ul>
+    </nav>
+    <nav aria-label="Book">
+      <p class="eyebrow">Book</p>
+      <ul><li><a href="/book-now">Prices &amp; Booking</a></li><li><a href="/contact-us">Contact Us</a></li><li><a href="/blog">Voyage Log</a></li></ul>
+    </nav>
+    <div>
+      <p class="eyebrow">Reach Us</p>
+      <ul>
+        <li><a href="mailto:wowwhales@gmail.com"><svg class="i"><use href="#i-mail"/></svg>wowwhales@gmail.com</a></li>
+        <li><a href="tel:+94777728439"><svg class="i"><use href="#i-phone"/></svg>+94 77 772 8439</a></li>
+        <li><a href="https://wa.me/94777728439" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>WhatsApp</a></li>
+        <li><a href="/contact-us"><svg class="i"><use href="#i-pin"/></svg>Mirissa Harbour, Sri Lanka</a></li>
+      </ul>
     </div>
-    <div class="cinema-dock__bar"><div class="cinema-dock__fill" id="cinemaProgressFill"></div></div>
   </div>
-  <button type="button" class="cinema-dock__speed" id="cinemaSpeedBtn" title="Playback speed">1×</button>
-</div>
-<script type="module" src="/js/ocean-cinema.js"></script>
+  <div class="site-footer__bottom">
+    <ul class="site-footer__social" aria-label="Mirissa Jetliner elsewhere">
+      <li><a href="https://www.youtube.com/channel/UCr-fLwz-vOUq23pK5VtVWiA" rel="noopener" aria-label="YouTube"><img src="/images/youtube-svgrepo-com.svg" alt="" width="20" height="20"></a></li>
+      <li><a href="https://www.tiktok.com/@mirissajetliner" rel="noopener" aria-label="TikTok"><img src="/images/tiktok-logo-logo-svgrepo-com.svg" alt="" width="20" height="20"></a></li>
+      <li><a href="https://www.tripadvisor.com/Profile/jetlinermirissa" rel="noopener" aria-label="Tripadvisor"><img src="/images/trip-advisor-svgrepo-com.svg" alt="" width="20" height="20"></a></li>
+      <li><a href="https://www.instagram.com/nihalwalewatching?igsh=MTlsZzdvcTNiMnZ2cg==" rel="noopener" aria-label="Instagram"><svg class="i"><use href="#i-instagram"/></svg></a></li>
+      <li><a href="https://www.facebook.com/share/1G4xsrWQTt/" rel="noopener" aria-label="Facebook"><svg class="i"><use href="#i-facebook"/></svg></a></li>
+    </ul>
+    <p class="site-footer__note">Boarding 06:00–06:30 · Departs daily, 06:30, Mirissa Harbour.</p>
+    <p class="site-footer__copy">Mirissa Jetliner © <span data-year>2026</span> | All Rights Reserved</p>
+    <button class="site-footer__view" type="button" data-view-toggle><span class="view-3d">Simple view</span><span class="view-simple">3D view</span></button>
+  </div>
+</footer>
+<!-- /@footer -->
+
+<script src="/vendor/gsap@3.12.5/gsap.min.js" defer></script>
+<script src="/vendor/gsap@3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="/js/prices.js" defer></script>
+<script type="module" src="/js/site.js"></script>
 </body>
 </html>
