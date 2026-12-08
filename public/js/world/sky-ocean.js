@@ -1,5 +1,5 @@
 import { THREE, Sky, Water, GLSL_NOISE, mergeGeometries, smooth, clamp01, lerp, rng } from './lib.js';
-import { buildDeckSeats } from '../deck-seats.js';
+import { fitJetliner } from './assets.js';
 
 /**
  * Above the surface: sky, cloud banks, the Water.js ocean, the Jetliner under
@@ -87,24 +87,12 @@ export function createAbove({ quality, env, sun: SUN, boat: boatOpt = { at: [11,
   boat.add(wake);
 
   function setBoat(gltf) {
-    const model = gltf.scene.clone(true);
+    const model = fitJetliner(gltf, 15);   // the scene is framed around a 15 m boat
     const box = new THREE.Box3().setFromObject(model);
-    const size = box.getSize(new THREE.Vector3());
-    const L = 15, DRAFT = 0.95;
-    model.scale.setScalar(L / size.x);
-    box.setFromObject(model);
-    model.position.set(-(box.min.x + box.max.x) / 2, -box.min.y - DRAFT, -(box.min.z + box.max.z) / 2);
-    box.setFromObject(model);
     hull.bowX = box.min.x; hull.sternX = box.max.x; hull.beam = (box.max.z - box.min.z) / 2;
     wake.material.uniforms.uHull.value.set(hull.bowX, hull.sternX, hull.beam);
-    model.traverse((o) => {
-      if (!o.isMesh) return;
-      o.material = o.material.clone();   // the fleet viewer shares the source materials
-      o.material.metalness = 0.15;
-      o.material.envMapIntensity = 0.9;
-    });
+    model.traverse((o) => { if (o.isMesh) o.material.envMapIntensity = 0.9; });
     boat.add(model);
-    try { boat.add(buildDeckSeats(model, boat)); } catch (e) { /* deck stays bare */ }
   }
 
   // ---------- Seabirds ----------

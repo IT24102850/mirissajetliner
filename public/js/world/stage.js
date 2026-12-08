@@ -2,7 +2,7 @@ import { THREE, EffectComposer, Pass, FullScreenQuad, UnrealBloomPass, ShaderPas
 import { createAbove } from './sky-ocean.js';
 import { createBelow } from './underwater.js';
 import { createCreatures } from './creatures.js';
-import { loadGLB } from './assets.js';
+import { loadGLB, JETLINER_URL } from './assets.js';
 import { resolveEnvironment, sunVector } from './environments.js';
 
 /**
@@ -247,7 +247,7 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
   let boatReady = false;
   const castP = load.reduce((chain, kind) => chain.then(() => creatures.load(kind)), Promise.resolve());
   const boatP = above.boat.visible
-    ? loadGLB('/models/jetliner.glb').then((g) => { above.setBoat(g); boatReady = true; }).catch((e) => console.warn('[world] boat failed', e))
+    ? loadGLB(JETLINER_URL).then((g) => { above.setBoat(g); boatReady = true; }).catch((e) => console.warn('[world] boat failed', e))
     : Promise.resolve();
   const allLoaded = Promise.all([boatP, castP]);
   // Compile the underwater world, the boat and every animal once they're loaded, so the

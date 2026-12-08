@@ -1,8 +1,8 @@
-import { GLTFLoader } from './lib.js';
+import { THREE, GLTFLoader } from './lib.js';
 
 // Approximate sizes (bytes) so the hairline moves by weight, not file count.
 const SIZE = {
-  '/models/jetliner.glb': 6.52e6,
+  '/models/jetliner.glb': 8.79e6,
   '/models/dolphin.glb': 2.22e6,
   '/models/humpback-whale.glb': 0.5e6,
   '/models/sperm-whale.glb': 0.53e6,
@@ -34,4 +34,26 @@ export function loadGLB(url) {
   cache.set(url, pr);
   emit();
   return pr;
+}
+
+/**
+ * The Jetliner (built by tools/glb/jetliner59.py: bow -X, waterline y = 0, real metres).
+ * Returns a fitted clone: `length` m long, centred on x/z, waterline kept at y = 0.
+ * Own material clones (callers tweak them per renderer); emissive lamps capped so
+ * daylight bloom doesn't turn the deck lights into blobs.
+ */
+export const JETLINER_URL = '/models/jetliner.glb';
+export function fitJetliner(gltf, length = 15) {
+  const model = gltf.scene.clone(true);
+  const box = new THREE.Box3().setFromObject(model);
+  const k = length / (box.max.x - box.min.x);
+  model.scale.setScalar(k);
+  model.position.set(-(box.min.x + box.max.x) / 2 * k, 0, -(box.min.z + box.max.z) / 2 * k);
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material = o.material.clone();
+    if (o.material.emissiveIntensity > 1.2) o.material.emissiveIntensity = 1.2;
+  });
+  model.updateMatrixWorld(true);
+  return model;
 }
