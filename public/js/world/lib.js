@@ -38,6 +38,13 @@ float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a
 export const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const clamp01 = (x) => Math.min(1, Math.max(0, x));
 export const lerp = (a, b, t) => a + (b - a) * t;
+/** the vertical FOV actually used for a shot's base FOV: portrait screens widen it (capped +36°)
+ *  so the subject keeps its width. Shared by the stage (camera) and the CSS3D card layout. */
+export function lensFov(base, aspect) {
+  if (aspect >= 1) return base;
+  const r = Math.PI / 180;
+  return Math.min(base + 36, 2 * Math.atan(Math.tan(base * r * 32 / 42) / aspect) / r);
+}
 
 // Seeded PRNG so every reload composes the same reef, rays and pods.
 export function rng(seed = 1) {

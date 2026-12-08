@@ -1,4 +1,4 @@
-import { THREE, CSS3DRenderer, CSS3DObject, smooth, clamp01, lerp, rng } from './lib.js';
+import { THREE, CSS3DRenderer, CSS3DObject, smooth, clamp01, lerp, rng, lensFov } from './lib.js';
 
 /**
  * The UI lives in the world. Every [data-at] element becomes a CSS3DObject at
@@ -22,7 +22,7 @@ const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector
  *   chips: { gather: [p0, p1], merge: [p0, p1] } — fx="chip" cards fly in from a scatter, then fold into the CTA,
  *   iso: [p0, p1] — fx="iso" cards lie tilted on the table until p1 })
  */
-export function createCards({ layer, camera, small, scene, path, root = '#world', chips: chipOpt = { gather: [0.7, 0.78], merge: [0.84, 0.9] }, iso: isoOpt = [0, 0.08] }) {
+export function createCards({ layer, camera, small, scene, path, root = '#world', chips: chipOpt = { gather: [0.7, 0.78], merge: [0.84, 0.9] }, iso: isoOpt = [0, 0.08], fovAt = null }) {
   const css = new CSS3DRenderer();
   layer.appendChild(css.domElement);
   const cssScene = new THREE.Scene();
@@ -44,6 +44,7 @@ export function createCards({ layer, camera, small, scene, path, root = '#world'
       at: num(el, 'at', 0), x: num(el, 'x', 0), y: num(el, 'y', 0), d: num(el, 'd', 12), rot: num(el, 'rot', 0),
       m: el.dataset.m, mx: num(el, 'mx', 0), my: el.dataset.my !== undefined ? parseFloat(el.dataset.my) : null, mo: num(el, 'mo', null),
       fx: el.dataset.fx || '',
+      pw: el.dataset.pw ? el.dataset.pw.split(',').map(Number) : null,   // optional progress window [from, to] (all screens)
       glass: el.classList.contains('glass'),
       count: el.querySelector('[data-count]'),
       home: new THREE.Vector3(), scatter: new THREE.Vector3(), scale: 1, w: 0, h: 0,
@@ -92,7 +93,7 @@ export function createCards({ layer, camera, small, scene, path, root = '#world'
   function layout() {
     W = innerWidth; H = innerHeight;
     css.setSize(W, H);
-    const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const tanH0 = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const aspect = W / H;
     const win = items.find((i) => i.fx === 'window');
     if (win) { win.el.style.width = `${Math.round(W * 0.93)}px`; win.el.style.height = `${Math.round(H * 0.88)}px`; }
@@ -103,6 +104,9 @@ export function createCards({ layer, camera, small, scene, path, root = '#world'
       const y = phone ? (it.my ?? -0.42) : it.y;
       const d = phone ? (it.fx === 'cta' ? 12 : 10) : it.d;
       frameAt(at);
+      // pages whose lens changes along the path (fovAt: base FOV at p) lay each card out with the
+      // lens it will be seen through, not whatever the camera has right now
+      const tanH = fovAt ? Math.tan(THREE.MathUtils.degToRad(lensFov(fovAt(at), aspect) / 2)) : tanH0;
       it.home.copy(_p).addScaledVector(_f, d).addScaledVector(_r, x * d * tanH * aspect).addScaledVector(_u, y * d * tanH);
       it.scale = (d * 2 * tanH) / H;
       it.obj.scale.setScalar(it.scale);
@@ -179,7 +183,8 @@ export function createCards({ layer, camera, small, scene, path, root = '#world'
         a = 1 - smooth(d0 + 4, Math.max(25, d0 + 9), dist);
         b = it.fx === 'cta' ? (depth > 1 ? 1 : 0) : smooth(d0 * 0.35, d0 * 0.68, depth);
       }
-      const op = Math.max(0, Math.min(a, b) * extra);
+      const pw = it.pw ? smooth(it.pw[0] - 0.008, it.pw[0] + 0.008, p) * (1 - smooth(it.pw[1] - 0.008, it.pw[1] + 0.008, p)) : 1;
+      const op = Math.max(0, Math.min(a, b) * extra * pw);
       const blur = 10 * (1 - a) + 6 * (1 - b);
       const opR = Math.round(op * 1000) / 1000;
       if (opR !== it.op) {

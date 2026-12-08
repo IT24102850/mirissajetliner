@@ -149,6 +149,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .anchors a.is-active { color: var(--amber); }
 .anchors a.is-active::after { transform: scaleX(1); }
 .nav-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.nav-right #menuOpen { display: none; }
 .anchors + .nav-right { margin-left: 0; }
 
 .menu-sheet {
@@ -321,9 +322,11 @@ a.chip:hover { border-color: rgba(245,158,11,.6); color: #fff; }
 .foot { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
 
 @media (max-width: 759px) {
-  .site-nav { height: 56px; }
+  .site-nav { height: 56px; gap: 10px; padding-inline: 12px; }
   .anchors { display: none; }
   .wordmark { font-size: 15px; }
+  .nav-right { gap: 6px; }
+  .nav-right > .btn-amber { height: 34px; padding-inline: 12px; font-size: 11px; }
   .hero-window__rail, .sun-disc { display: none !important; }
   .hero-copy { width: 86vw; }
   .tour-card, .list-card, .telemetry, .timeline-card, .sea-widget, .feature, .fleet-card, .crew, .map-card, .scene-head { width: min(92vw, 420px); }
@@ -339,7 +342,7 @@ a.chip:hover { border-color: rgba(245,158,11,.6); color: #fff; }
 /* ======================================================================
    POSTER capture (?poster) — scene only
    ====================================================================== */
-.mode-poster #cssLayer, .mode-poster #occludeCanvas, .mode-poster .site-nav, .mode-poster .load-bar, .mode-poster .hero-poster { display: none !important; }
+.mode-poster #cssLayer, .mode-poster #occludeCanvas, .mode-poster .site-nav, .mode-poster .anchors, .mode-poster .book-bar, .mode-poster .skip-link, .mode-poster .load-bar, .mode-poster .hero-poster { display: none !important; }
 
 /* ======================================================================
    STATIC MODE — every scene as a normal section, same content
@@ -352,7 +355,7 @@ a.chip:hover { border-color: rgba(245,158,11,.6); color: #fff; }
   background-size: cover; background-position: center;
 }
 .mode-static .scene > * { max-width: 100%; }
-.mode-static .scene--surface { background-image: linear-gradient(180deg, rgba(4,12,20,.2), rgba(4,12,20,.85)), url('/textures/hero-poster.webp'), url('/images/whale303.jpg'); }
+.mode-static .scene--surface { background-image: linear-gradient(180deg, rgba(4,12,20,.2), rgba(4,12,20,.85)), url('/textures/hero-poster.webp?v=59ft-3'), url('/images/whale303.jpg'); }
 .mode-static .scene--crossing { background-image: linear-gradient(180deg, rgba(4,12,20,.85), rgba(8,27,41,.8)), url('/images/whales/spinner.jpg'); }
 .mode-static .scene--vessel { background-image: linear-gradient(180deg, rgba(8,27,41,.85), rgba(11,42,61,.82)), url('/images/whales/bluewhale.png'); }
 .mode-static .scene--crew { background-image: linear-gradient(180deg, rgba(11,42,61,.85), rgba(4,12,20,.85)), url('/images/whales/sperm.jpg'); }
@@ -558,6 +561,20 @@ body.working { --nav-shade: 1; }
 
 /* Home: the scene anchors take the centre of the bar instead of the site links */
 body:has(.anchors--bar) .site-links { display: none; }
+body:has(.anchors--bar) .nav-right #menuOpen {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  border-color: rgba(255,255,255,.2);
+  background: rgba(255,255,255,.08);
+  box-shadow: 0 6px 24px rgba(0,0,0,.12);
+}
+body:has(.anchors--bar) .nav-right #menuOpen .i {
+  width: 20px;
+  height: 20px;
+  color: #e5e7eb;
+  stroke-width: 2.25;
+}
 .anchors--bar { position: fixed; z-index: 41; top: 0; left: 50%; transform: translateX(-50%); height: 64px; align-items: center; margin: 0; }
 /* Other journey pages: a vertical progress rail on the right, amber dots, labels on hover/focus */
 .anchors--rail { position: fixed; z-index: 41; right: clamp(10px, 1.6vw, 22px); top: 50%; transform: translateY(-50%); flex-direction: column; gap: 14px; margin: 0; }
@@ -591,7 +608,10 @@ body:has(.anchors--bar) .site-links { display: none; }
 body.working .site-footer { margin: 0 auto 40px; }
 .mode-static .site-footer { margin: 0 auto 40px; }
 
-@media (max-width: 1100px) { .site-links { display: none; } }
+@media (max-width: 900px) {
+  .site-links { display: none; }
+  .nav-right #menuOpen { display: inline-grid; }
+}
 @media (max-width: 759px) {
   .site-footer__cols { grid-template-columns: 1fr 1fr; }
   .site-footer__cols > :last-child { grid-column: 1 / -1; }
@@ -647,8 +667,8 @@ html.mode-static.vt-leaving body { filter: blur(8px) brightness(.55); transition
 
 /* ======================================================================
    /book-now — Template B, usability first
-   Layout rule: the Unify iframe sits in a solid container. No
-   backdrop-filter and no transforms on it or on any ancestor.
+   The booking section is a solid container: three plain WhatsApp forms
+   behind one toggle switch.
    ====================================================================== */
 .page-book { --intro-h: 120vh; }
 .jump-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
@@ -670,19 +690,19 @@ html.mode-static.vt-leaving body { filter: blur(8px) brightness(.55); transition
 .charter-extras__tile span { font-size: 13.5px; color: var(--ink-2); }
 .charter-extras__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 
-.booking-section .booking-switch { margin: 22px 0 20px; }
-.booking-widget { position: relative; max-width: 680px; margin: 0 auto; min-height: 320px; border-radius: 14px; background: rgba(8,27,41,.92); }
-.booking-widget iframe { display: block; width: 100%; border: 0; }
-.booking-widget .booking-loading { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; padding: 40px 16px; text-align: center; color: var(--ink-2); font-size: 14px; }
-.booking-widget .booking-loading.is-static { position: static; padding: 0 0 14px; }
-.booking-widget .booking-loading[hidden] { display: none; }
-.booking-fallback { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
-.booking-fallback[hidden], .booking-widget[hidden] { display: none; }
+/* Booking type toggle switch: Shared seats | Snorkeling & diving | Private boat */
+.booking-section .booking-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 22px 0 20px; padding: 4px; border-radius: var(--radius-pill); border: 1px solid var(--glass-line); background: rgba(8,27,41,.6); }
+.booking-switch [role="tab"] { min-height: 46px; padding: 6px 14px; border: 0; border-radius: var(--radius-pill); background: transparent; font: 700 13.5px/1.15 var(--f-ui); color: var(--ink-2); cursor: pointer; transition: background .25s var(--ease-cine), color .25s; }
+.booking-switch [role="tab"]:hover { color: var(--ink); }
+.booking-switch [role="tab"][aria-selected="true"] { color: #1c1305; background: var(--amber-grad); }
+.booking-switch [role="tab"]:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.booking-departure { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--glass-line); font-size: 13px; color: var(--ink-2); }
+.booking-departure b { font: 700 14px/1.2 var(--f-ui); color: var(--ink); }
 .booking-form__h, .booking-summary__h { font: 700 19px/1.2 var(--f-display); text-transform: uppercase; }
 .booking-form .error { display: none; }
 .booking-summary { display: none; }
 .booking-summary.active { display: block; }
-#panePrivate .booking-summary.active, #paneTours .booking-summary.active { margin-top: 20px; }
+.booking-pane .booking-summary.active { margin-top: 20px; }
 .total-value--ask { font-size: 18px; }
 
 /* Snorkeling / Scuba Diving toggle switch (two radios styled as one segmented pill) */
@@ -719,11 +739,71 @@ html.mode-static.vt-leaving body { filter: blur(8px) brightness(.55); transition
 @media (max-width: 759px) {
   .page-book { --intro-h: 80vh; }
   body.page-book { padding-bottom: 84px; }
-  .booking-fallback { grid-template-columns: 1fr; }
+  .booking-section .booking-switch { border-radius: 18px; }
+  .booking-switch [role="tab"] { border-radius: 14px; padding: 6px 8px; font-size: 12.5px; }
   .charter-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) {
   .charter-card { grid-template-columns: 1fr; }
   .charter-card picture { border-radius: var(--radius-card) var(--radius-card) 0 0; }
   .charter-card img { height: auto; }
+}
+
+/* ======================================================================
+   DIVE PAGES — Template B where the whole scroll flies the camera
+   (js/world/pages/dive.js): /activities, /research, /contact-us
+   ====================================================================== */
+body.dive { --intro-h: 115vh; }
+.panel__grid--3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.panel-wrap--2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; }
+.panel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 22px; }
+.panel--cta { text-align: center; }
+.panel--cta .lede { margin-inline: auto; }
+.panel--cta .panel-actions { justify-content: center; }
+.tag-pill { align-self: flex-start; padding: 4px 10px; border-radius: var(--radius-pill); border: 1px solid rgba(245,158,11,.45); color: var(--amber-soft); font: 600 10.5px/1.2 var(--f-ui); letter-spacing: .12em; text-transform: uppercase; }
+.price-card__name .i { width: 18px; height: 18px; vertical-align: -3px; margin-right: 4px; }
+.price-card__meta { line-height: 1.6; }
+.act-card, .research-tile { display: flex; flex-direction: column; gap: 12px; }
+.act-card p, .research-tile p { font-size: 14px; line-height: 1.65; color: var(--ink-2); }
+.act-card > .btn-amber, .act-card > .btn-ghost { align-self: flex-start; margin-top: auto; }
+.act-card__icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.35); color: var(--amber); }
+.act-card__icon .i { width: 22px; height: 22px; }
+.act-card__h { font: 700 18px/1.2 var(--f-display); text-transform: uppercase; letter-spacing: .01em; }
+.research-tile__no { font: 800 28px/1 var(--f-display); color: var(--amber); opacity: .85; }
+.research-tile .link-arrow { margin-top: auto; }
+.intro-contact { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; font-size: 14px; text-shadow: 0 1px 12px rgba(4,12,20,.9); }
+.intro-contact a { display: inline-flex; align-items: center; gap: 8px; }
+.intro-contact .i { width: 16px; height: 16px; }
+.contact-form-3d { margin-top: 22px; }
+.form-note { font-size: 13px; color: var(--ink-3); }
+.map-frame { margin: 20px 0 16px; border-radius: 12px; overflow: hidden; border: 1px solid var(--glass-line); aspect-ratio: 4 / 3; background: rgba(4,12,20,.6); }
+.map-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.mode-static body.dive .page-intro { --intro-img: url('/textures/hero-poster.webp?v=59ft-3'); }
+@media (max-width: 759px) {
+  body.dive { --intro-h: 88vh; padding-bottom: 84px; }
+  .panel-actions .btn-amber, .panel-actions .btn-ghost { flex: 1 1 auto; }
+}
+
+/* ======================================================================
+   GALLERY — tour photos hung as CSS3D frames in the ocean (js/world/pages/gallery.js)
+   ====================================================================== */
+.photo-card { display: block; width: 440px; padding: 10px; border-radius: 18px; color: var(--ink); cursor: zoom-in; }
+.photo-card img { display: block; width: 100%; height: 290px; object-fit: cover; border-radius: 11px; }
+.photo-card__cap { display: flex; align-items: baseline; gap: 10px; padding: 10px 6px 4px; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+.photo-card__no { font: 700 11px/1 var(--f-display); letter-spacing: .14em; color: var(--amber); }
+.photo-card:hover .photo-card__cap, .photo-card:focus-visible .photo-card__cap { color: var(--ink); }
+.gal-chapter { display: flex; flex-direction: column; align-items: center; gap: 10px; font: 800 clamp(40px, 5vw, 76px)/1 var(--f-display); text-transform: uppercase; letter-spacing: .02em; color: var(--ink); text-shadow: 0 2px 40px rgba(0,0,0,.45); white-space: nowrap; }
+.gal-cta { width: min(620px, 92vw); }
+.gal-cta__sub { margin: 14px auto 0; max-width: 42ch; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+.gal-cta .hero-copy__actions { justify-content: center; margin-top: 24px; }
+.mode-world .gal-grid { display: contents; }
+.mode-static .gal-scene { flex-direction: column; align-items: stretch; }
+.mode-static .gal-chapter { align-items: flex-start; font-size: clamp(30px, 6vw, 48px); white-space: normal; }
+.mode-static .gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; width: 100%; }
+.mode-static .photo-card { width: auto; }
+.mode-static .photo-card img { height: auto; aspect-ratio: 4 / 3; }
+.mode-static .page-gallery #aboard { background: linear-gradient(180deg, rgba(4,12,20,.9), rgba(8,27,41,.92)); }
+@media (max-width: 759px) {
+  .photo-card { width: 300px; padding: 8px; }
+  .photo-card img { height: 200px; }
 }

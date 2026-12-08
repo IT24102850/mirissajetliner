@@ -1,5 +1,5 @@
 import { THREE } from './lib.js';
-import { loadGLB, BOAT_URL } from './assets.js';
+import { loadGLB, fitJetliner, JETLINER_URL } from './assets.js';
 
 /**
  * "Meet the Jetliner": a small, separate WebGL view inside the Fleet card.
@@ -36,14 +36,10 @@ export function createFleetViewer(canvas, card, { small }) {
   const turn = new THREE.Group();
   scene.add(turn);
   let ready = false;
-  loadGLB(BOAT_URL).then((gltf) => {
-    const model = gltf.scene.clone(true);
-    const box = new THREE.Box3().setFromObject(model);
-    const size = box.getSize(new THREE.Vector3());
-    model.scale.setScalar(15 / size.x);
-    box.setFromObject(model);
-    model.position.set(-(box.min.x + box.max.x) / 2, -box.min.y - 0.95, -(box.min.z + box.max.z) / 2);
-    model.traverse((o) => { if (o.isMesh) o.material = o.material.clone(); });
+  loadGLB(JETLINER_URL).then((gltf) => {
+    const model = fitJetliner(gltf, 15);
+    // sit the keel on the contact disc
+    model.position.y = -0.95 - new THREE.Box3().setFromObject(model).min.y;
     turn.add(model);
     ready = true;
     card.classList.add('has-3d');

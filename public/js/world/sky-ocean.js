@@ -1,4 +1,5 @@
 import { THREE, Sky, Water, GLSL_NOISE, mergeGeometries, smooth, clamp01, lerp, rng } from './lib.js';
+import { fitJetliner } from './assets.js';
 
 /**
  * Above the surface: sky, cloud banks, the Water.js ocean, the Jetliner under
@@ -85,28 +86,17 @@ export function createAbove({ quality, env, sun: SUN, boat: boatOpt = { at: [11,
   const wake = makeWake(hull);
   boat.add(wake);
 
-  function setBoat(gltf) {
-    // The real 59 ft model: metres, stern x≈0 → bow x≈18.7, +Y up, waterline at y≈0.
-    // The scene (wake shader, framing) expects the bow toward −X, so turn it round.
-    const model = gltf.scene.clone(true);
+  // prepBoat fits the model without adding it, so the stage can compile its shaders
+  // off the main thread first (adding it straight away stalls the first frame ~1-2 s).
+  function prepBoat(gltf) {
+    const model = fitJetliner(gltf, 15);   // the scene is framed around a 15 m boat
     const box = new THREE.Box3().setFromObject(model);
-    const size = box.getSize(new THREE.Vector3());
-    const L = 15;
-    model.scale.setScalar(L / size.x);
-    model.rotation.y = Math.PI;
-    model.updateMatrixWorld(true);
-    box.setFromObject(model);
-    model.position.set(-(box.min.x + box.max.x) / 2, 0, -(box.min.z + box.max.z) / 2);   // keep its own waterline
-    box.setFromObject(model);
     hull.bowX = box.min.x; hull.sternX = box.max.x; hull.beam = (box.max.z - box.min.z) / 2;
     wake.material.uniforms.uHull.value.set(hull.bowX, hull.sternX, hull.beam);
-    model.traverse((o) => {
-      if (!o.isMesh) return;
-      o.material = o.material.clone();   // the fleet viewer shares the source materials
-      o.material.envMapIntensity = 1.0;  // its own PBR materials (stainless stays metallic)
-    });
-    boat.add(model);
+    model.traverse((o) => { if (o.isMesh) o.material.envMapIntensity = 0.9; });
+    return model;
   }
+  function setBoat(gltf) { const model = prepBoat(gltf); boat.add(model); return model; }
 
   // ---------- Seabirds ----------
   const birds = makeBirds(quality.small ? Math.max(2, Math.round(birdCount * 0.57)) : birdCount);   // 7 → 4 on phones
@@ -145,7 +135,7 @@ export function createAbove({ quality, env, sun: SUN, boat: boatOpt = { at: [11,
     splash.update(u, time);
   }
 
-  return { group, sky, water, sun, hemi, boat, fluke, setBoat, update, splash };
+  return { group, sky, water, sun, hemi, boat, fluke, prepBoat, setBoat, update, splash };
 }
 
 // ---------------------------------------------------------------------------

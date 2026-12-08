@@ -12,6 +12,7 @@ import { createPath, createScenes } from './camera-path.js';
  *     fps,                          // cap (Template B backgrounds run at 30)
  *     pauseOnInput,                 // stop rendering while a form field (or an embedded iframe) has focus
  *     drift,                        // slow camera sway in world units (Template B backgrounds)
+ *     cam(p, pos, look, dt, time),  // page camera hook (see stage.js): { fov, parallax, manual }
  *     onFrame(p, dt, time),         // page hook after the cards update
  *   }) → { stage, cards, path, scenes, goTo, get progress() }
  *
@@ -64,7 +65,7 @@ export async function createWorld(cfg) {
 
   // ---------- the world ----------
   const stage = createStage(canvas, {
-    small, path, env: cfg.env, cast: cfg.cast, load: cfg.load, above: cfg.above, below: cfg.below, look: cfg.look,
+    small, path, env: cfg.env, cast: cfg.cast, load: cfg.load, above: cfg.above, below: cfg.below, look: cfg.look, cam: cfg.cam,
     timeScale: calm ? 0.6 : 1, minTier: saveData ? 3 : 0, drift: (cfg.drift || 0) * (calm ? 0.5 : 1),
     onFirstFrame: () => { root.classList.add('is-rendering'); window.__world.ready = true; },
   });
@@ -196,5 +197,5 @@ export async function createWorld(cfg) {
   }
   requestAnimationFrame(frame);
 
-  return { stage, cards, path, scenes, goTo, flags, get progress() { return state.p; } };
+  return { stage, cards, path, scenes, goTo, flags, pToY, get lenis() { return lenis; }, get progress() { return state.p; } };
 }

@@ -1,0 +1,155 @@
+{
+  "_about": "Content for the /gallery 3D tour (js/world/pages/gallery.js). Every claim here is already published on the site (see `source`), comes straight from the 59 ft model (length, twin engines, twin propellers), or is a neutral place name. Places with confirmed:false are still visited by the camera, but their cards show only `title` until the owner confirms them: set confirmed:true and fill `body`/`facts` (questions in CONTENT-TODO.md). After editing, run `npm run tour:html` to refresh the page's text copy of the tour.",
+  "places": [
+    { "id": "foredeck", "title": "Foredeck", "body": "", "facts": [], "zone": "Z_Foredeck", "confirmed": false },
+    { "id": "radar", "title": "Radar", "body": "", "facts": [], "zone": "Z_Mast", "confirmed": false },
+    { "id": "salon", "title": "Salon", "body": "", "facts": [], "zone": "Z_Salon", "confirmed": false },
+    { "id": "salon_tv", "title": "TV", "body": "", "facts": [], "zone": "Z_Salon", "confirmed": false },
+    { "id": "galley", "title": "Galley", "body": "", "facts": [], "zone": "Z_Galley", "confirmed": false },
+    { "id": "lower_helm", "title": "Lower helm", "body": "", "facts": [], "zone": "Z_LowerHelm", "confirmed": false },
+    { "id": "washrooms", "title": "Washrooms", "body": "", "facts": [], "zone": "Z_HeadP", "confirmed": false },
+    { "id": "cabin", "title": "Cabin", "body": "", "facts": [], "zone": "Z_Cabin", "confirmed": false },
+    { "id": "generator", "title": "Generator", "body": "", "facts": [], "zone": "Z_EngineRoom", "confirmed": false }
+  ],
+  "stops": [
+    {
+      "id": "arrival", "n": 1, "title": "Arrival at dawn", "deck": "Waterline",
+      "text": "The Mirissa Jetliner off Mirissa at first light. Built for one job: taking guests out to the blue whales and spinner dolphins.",
+      "cards": []
+    },
+    {
+      "id": "hull", "n": 2, "title": "The hull, end to end", "deck": "Waterline",
+      "text": "59 feet from stern to bow. A purpose-built whale-watching vessel, not a repurposed fishing boat.",
+      "cards": [
+        { "at": [7.6, 3.05, 2.64], "title": "Mirissa Jetliner", "body": "Whales Watching VIP Speed Vessel.", "side": "right", "source": "model (hull banners)" },
+        { "at": [6.6, 0.75, 2.6], "title": "Purpose-built", "body": "Not a repurposed fishing boat.", "side": "left", "source": "index.html" }
+      ]
+    },
+    {
+      "id": "bow", "n": 3, "title": "The bow", "deck": "Main deck",
+      "text": "Up forward: the anchor, the windlass and the bow roller.",
+      "cards": [
+        { "feature": "windlass", "title": "Anchoring gear", "body": "Windlass, anchor and bow roller.", "side": "left", "source": "model" }
+      ]
+    },
+    {
+      "id": "foredeck", "n": 4, "title": "Foredeck", "deck": "Main deck",
+      "text": "The foredeck, ahead of the wheelhouse.",
+      "cards": [ { "feature": "foredeck", "place": "foredeck", "side": "right" } ]
+    },
+    {
+      "id": "stairs", "n": 5, "title": "Up to the upper deck", "deck": "Main deck",
+      "text": "Stairs from the foredeck lead up to the upper deck.",
+      "cards": [ { "feature": "stairs", "title": "Stairs to the upper deck", "body": "From the foredeck to the open upper deck.", "side": "right", "source": "model" } ]
+    },
+    {
+      "id": "upper-deck", "n": 6, "title": "The upper deck", "deck": "Upper deck",
+      "text": "The best seats on the ocean: purpose-built upper-deck sightlines under a shade canopy, with life rings at the rails and a life jacket for every seat.",
+      "cards": [
+        { "feature": "fb_seats", "title": "Purpose-built upper-deck sightlines", "body": "The best seats on the ocean.", "side": "left", "source": "index.html" },
+        { "feature": "canopy", "title": "Shade canopy", "body": "Over the whole upper deck.", "side": "right", "source": "model" },
+        { "feature": "life_ring_fb_3", "title": "Life rings at the rails", "body": "And a life jacket for every seat.", "side": "right", "source": "index.html" }
+      ]
+    },
+    {
+      "id": "guest-view", "n": 7, "title": "A guest's view", "deck": "Upper deck",
+      "text": "From a centre seat the deck is open on every side, so the water is in view all the way round. Steady twin-engine comfort: minimal vibration or listing.",
+      "cards": [
+        { "feature": "fb_seats", "title": "Open on every side", "body": "The water in view all the way round.", "side": "right", "source": "model" },
+        { "at": [4.2, 4.3, 0.6], "title": "Steady twin-engine comfort", "body": "Minimal vibration or listing.", "side": "left", "source": "index.html" }
+      ]
+    },
+    {
+      "id": "upper-helm", "n": 8, "title": "Upper helm", "deck": "Upper deck",
+      "text": "The upper helm: wheel, twin throttles, chartplotter and the captain's chair. The boat is run by two coxswains, Sri Lanka Tourist Board certified.",
+      "cards": [
+        { "feature": "fb_helm", "title": "Coxswains ×2", "body": "Sri Lanka Tourist Board certified.", "side": "left", "source": "index.html" },
+        { "feature": "fb_chartplotter", "title": "Chartplotter", "body": "", "side": "right", "source": "model" }
+      ]
+    },
+    {
+      "id": "mast", "n": 9, "title": "Mast & lights", "deck": "Upper deck",
+      "text": "Over the stern: the mast with the radar dome and the masthead lights. Red and green navigation lights sit on either side.",
+      "cards": [
+        { "feature": "radar", "place": "radar", "side": "right" },
+        { "feature": "searchlight", "title": "Searchlight", "body": "", "side": "left", "source": "model" }
+      ]
+    },
+    {
+      "id": "aft-deck", "n": 10, "title": "Down to the aft deck", "deck": "Main deck",
+      "text": "The ladder leads down to the aft deck: the life-jacket locker, fire extinguishers and the coolers. Life jackets for every seat, and water & juice included.",
+      "cards": [
+        { "feature": "life_jacket_locker", "title": "A life jacket for every seat", "body": "Full passenger life insurance too.", "side": "right", "source": "index.html" },
+        { "feature": "fire_extinguishers", "title": "Fire extinguishers", "body": "", "side": "left", "source": "model" },
+        { "feature": "cooler", "title": "Water & juice", "body": "Included on every tour.", "side": "left", "source": "index.html" }
+      ]
+    },
+    {
+      "id": "boarding", "n": 11, "title": "Boarding at the stern", "deck": "Waterline",
+      "text": "Guests board over the stern at Mirissa Harbour between 06:00 and 06:30. We cast off at 06:30.",
+      "cards": [
+        { "feature": "transom_ladder", "title": "Boarding at Mirissa Harbour", "body": "06:00–06:30. We cast off at 06:30.", "side": "right", "source": "index.html" },
+        { "feature": "whale_tail", "title": "Stern sign", "body": "", "side": "left", "source": "model" }
+      ]
+    },
+    {
+      "id": "washrooms", "n": 12, "title": "Washrooms", "deck": "Main deck",
+      "text": "The washrooms, at the stern. Toilet facilities are listed for private whale-watching charters.",
+      "cards": [
+        { "feature": "head_p", "place": "washrooms", "side": "right" },
+        { "feature": "head_s", "title": "Toilet facilities", "body": "Listed for private whale-watching charters.", "side": "left", "source": "book-now.html" }
+      ]
+    },
+    {
+      "id": "salon", "n": 13, "title": "Salon", "deck": "Main deck",
+      "text": "Through the sliding door: the salon.",
+      "cards": [ { "feature": "salon", "place": "salon", "side": "right" }, { "feature": "salon_tv", "place": "salon_tv", "side": "left" } ]
+    },
+    {
+      "id": "galley", "n": 14, "title": "Galley", "deck": "Main deck",
+      "text": "The galley along the starboard side. Included on every tour: tea or coffee, breakfast, fruit, water & juice.",
+      "cards": [
+        { "feature": "galley", "place": "galley", "side": "left" },
+        { "feature": "galley_fridge", "title": "Included on every tour", "body": "Tea or coffee · breakfast · fruit · water & juice.", "side": "right", "source": "index.html" }
+      ]
+    },
+    {
+      "id": "lower-helm", "n": 15, "title": "Lower helm", "deck": "Main deck",
+      "text": "The second helm station, behind the windshield.",
+      "cards": [ { "feature": "lower_helm", "place": "lower_helm", "side": "left" } ]
+    },
+    {
+      "id": "cabin", "n": 16, "title": "Cabin", "deck": "Below deck",
+      "text": "Down the companionway, under the foredeck.",
+      "cards": [ { "feature": "cabin", "place": "cabin", "side": "right" } ]
+    },
+    {
+      "id": "engine-room", "n": 17, "title": "The engine room", "deck": "Below deck",
+      "text": "Under the salon floor: twin engines, 1700 HP together (850 HP each), looked after by a Coastguard-certified marine engineer.",
+      "cards": [
+        { "feature": "engine_stbd", "title": "Twin engines · 1700 HP", "body": "850 HP per engine.", "side": "right", "source": "about-us.html" },
+        { "feature": "engine_port", "title": "Marine engineer", "body": "Coastguard certified.", "side": "left", "source": "index.html" },
+        { "feature": "generator", "place": "generator", "side": "right" },
+        { "feature": "bilge_pumps", "title": "Bilge pumps & sea strainers", "body": "", "side": "left", "source": "model" }
+      ]
+    },
+    {
+      "id": "underwater", "n": 18, "title": "Under the waterline", "deck": "Underwater",
+      "text": "Below the waterline: twin propellers and twin rudders. Cruising speed 15 knots.",
+      "cards": [
+        { "feature": "propellers", "title": "15 KN cruising speed", "body": "", "side": "right", "source": "index.html" },
+        { "feature": "rudders", "title": "Twin propellers, twin rudders", "body": "", "side": "left", "source": "model" }
+      ]
+    },
+    {
+      "id": "under-way", "n": 19, "title": "Under way", "deck": "Waterline",
+      "text": "Max 120 passengers. Daily departure 06:30 from Mirissa Harbour.",
+      "cards": [ { "feature": "canopy", "title": "Max 120 passengers", "body": "Daily departure 06:30.", "side": "right", "source": "index.html" } ]
+    },
+    {
+      "id": "book", "n": 20, "title": "Book a seat", "deck": "Waterline",
+      "text": "Ready when you are? Book a seat, or ask about a private charter.",
+      "cards": []
+    }
+  ]
+}

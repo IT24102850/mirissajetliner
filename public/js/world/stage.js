@@ -1,8 +1,8 @@
-import { THREE, EffectComposer, Pass, FullScreenQuad, UnrealBloomPass, ShaderPass, OutputPass, BokehPass, Sky, smooth, clamp01, lerp } from './lib.js';
+import { THREE, EffectComposer, Pass, FullScreenQuad, UnrealBloomPass, ShaderPass, OutputPass, BokehPass, Sky, smooth, clamp01, lerp, lensFov } from './lib.js';
 import { createAbove } from './sky-ocean.js';
 import { createBelow } from './underwater.js';
 import { createCreatures } from './creatures.js';
-import { loadGLB, BOAT_URL } from './assets.js';
+import { loadGLB, JETLINER_URL } from './assets.js';
 import { resolveEnvironment, sunVector } from './environments.js';
 
 /**
@@ -129,7 +129,7 @@ const GradeShader = {
  *   timeScale, minTier,          // reduced motion → 0.6; saveData → tier 3 from the start
  *   onFirstFrame })
  */
-export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [], load = [], above: aboveOpts = {}, below: belowOpts = {}, look: lookHook, timeScale = 1, minTier = 0, drift = 0, onFirstFrame }) {
+export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [], load = [], above: aboveOpts = {}, below: belowOpts = {}, look: lookHook, cam: camHook, timeScale = 1, minTier = 0, drift = 0, onFirstFrame }) {
   const env = resolveEnvironment(envIn);
   const SUN = sunVector(env.sun);
   const quality = { small, tier: 0 };
@@ -201,6 +201,14 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
 
   // ---------- Sizing ----------
   let W = 0, H = 0;
+  // Landscape uses `base` as the vertical FOV; portrait phones keep the matching horizontal
+  // angle (at least ~64°), so a shot frames the same width on every screen.
+  let baseFov = 42, fovNow = 0;
+  function applyFov(base, force) {
+    const f = lensFov(base, camera.aspect || 1);
+    if (!force && Math.abs(f - fovNow) < 0.01) return;
+    fovNow = f; camera.fov = f; camera.updateProjectionMatrix();
+  }
   function resize() {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
     if (w === W && h === H) return;
@@ -210,9 +218,7 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
     composer.setSize(w, h);
     const aspect = w / h;
     camera.aspect = aspect;
-    // keep at least ~64° horizontal on portrait phones
-    camera.fov = aspect >= 1 ? 42 : Math.min(78, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(32)) / aspect)));
-    camera.updateProjectionMatrix();
+    applyFov(baseFov, true);
     const pxPerM = (h * dpr) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     below.setScale(pxPerM);
     above.splash.mat.uniforms.uScale.value = pxPerM;
@@ -244,11 +250,31 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
 
   // ---------- Loading: the cast one model at a time in the page's order;
   //            the boat (if the page has one) streams alongside from the start ----------
+  // Link an object's above-water shader variants without blocking (KHR_parallel_shader_compile).
+  // Programs are keyed on the bound render target, so bind the one the opening shot draws into.
+  function precompileAbove(obj) {
+    const wasAbove = scene.fog === fogAbove, rt = renderer.getRenderTarget();
+    let pr = Promise.resolve();
+    try { st.dress('above'); renderer.setRenderTarget(split.rtA); pr = renderer.compileAsync(obj, camera, scene); } catch (e) { /* first sight compiles instead */ }
+    renderer.setRenderTarget(rt);
+    st.dress(wasAbove ? 'above' : 'below');
+    return Promise.race([pr.catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
+  }
+  // The boat goes first and alone: it is in the opening shot, the animals only show up
+  // further down the journey, so they must not split its bandwidth.
   let boatReady = false;
-  const castP = load.reduce((chain, kind) => chain.then(() => creatures.load(kind)), Promise.resolve());
   const boatP = above.boat.visible
-    ? loadGLB(BOAT_URL).then((g) => { above.setBoat(g); boatReady = true; }).catch((e) => console.warn('[world] boat failed', e))
+    ? loadGLB(JETLINER_URL).then((g) => {
+      const model = above.prepBoat(g);
+      return precompileAbove(model).then(() => { above.boat.add(model); boatReady = true; });
+    }).catch((e) => console.warn('[world] boat failed', e))
     : Promise.resolve();
+  const castP = load.reduce((chain, kind) => chain.then(() => creatures.load(kind)), boatP);
+  // Keep the poster up until the opening shot is complete (boat in), capped so a slow
+  // network still gets the live ocean after a few seconds.
+  let revealOk = !above.boat.visible;
+  boatP.then(() => { revealOk = true; });
+  setTimeout(() => { revealOk = true; }, 6000);
   const allLoaded = Promise.all([boatP, castP]);
   // Compile the underwater world, the boat and every animal once they're loaded, so the
   // first dive or an animal's first appearance doesn't block the main thread on a shader
@@ -335,12 +361,19 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
       camPos.x += Math.sin(time * 0.11) * drift; camPos.y += Math.sin(time * 0.07 + 1) * drift * 0.5;
       camLook.x += Math.sin(time * 0.05 + 2) * drift * 2.5; camLook.y += Math.sin(time * 0.06) * drift;
     }
-    const right = camLook.clone().sub(camPos).cross(camera.up).normalize();
-    // mouse parallax: ±0.5 units toward the pointer, smoothed
-    camPos.addScaledVector(right, pointer.sx * 0.5).y += pointer.sy * 0.5 * (Math.abs(camPos.y) > 1 ? 1 : 0.15);
-    camera.position.copy(camPos);
-    camera.lookAt(camLook);
-    if (roll) camera.rotateZ(roll);
+    // page hook: may move the shot (focus flights, 360° pans, collisions), change the
+    // lens, damp the parallax, or take the camera over entirely (explore mode)
+    const shot = camHook ? camHook(p, camPos, camLook, dt, time) : null;
+    if (shot && shot.fov && shot.fov !== baseFov) { baseFov = shot.fov; applyFov(baseFov); }
+    if (!shot || !shot.manual) {
+      const par = shot && shot.parallax !== undefined ? shot.parallax : 1;
+      const right = camLook.clone().sub(camPos).cross(camera.up).normalize();
+      // mouse parallax: ±0.5 units toward the pointer, smoothed
+      camPos.addScaledVector(right, pointer.sx * 0.5 * par).y += pointer.sy * 0.5 * par * (Math.abs(camPos.y) > 1 ? 1 : 0.15);
+      camera.position.copy(camPos);
+      camera.lookAt(camLook);
+      if (roll) camera.rotateZ(roll);
+    }
     camera.updateMatrixWorld();
 
     const y = camera.position.y;
@@ -373,12 +406,14 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
 
     composer.render(dt);
     adapt(dt);
-    if (first) { first = false; onFirstFrame && onFirstFrame(); }
+    if (first && revealOk) { first = false; onFirstFrame && onFirstFrame(); }
   }
 
   if (new URLSearchParams(location.search).has('debug')) window.__stage = { scene, camera, above, below, creatures, bloom, bokeh, grade, renderer };
   return {
-    render, resize, allLoaded, quality, camera, scene, setupOcclusion, renderOcclusion, creatures,
+    render, resize, allLoaded, quality, camera, scene, renderer, setupOcclusion, renderOcclusion, creatures, above,
+    /** compile an object's shaders off the main thread before it's first seen (above-water dressing) */
+    precompile: (obj) => precompileAbove(obj),
     /** the underwater group: page-added 3D (sonar rings…) goes here so it's precompiled and hidden above the surface */
     water: below.group,
     setFocus(d) { bokeh.uniforms.focus.value = d; },

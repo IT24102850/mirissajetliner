@@ -1984,7 +1984,11 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
     filmToggleBtns.forEach((btn) => {
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       const label = btn.querySelector('[data-film-label]');
-      if (label) label.textContent = active ? 'Pause Film' : 'Watch as Film';
+      if (label) {
+        label.textContent = active
+          ? (btn.dataset.pauseLabel || 'Pause Film')
+          : (btn.dataset.playLabel || 'Watch as Film');
+      }
     });
     if (cinemaPlayBtn) {
       cinemaPlayBtn.innerHTML = active

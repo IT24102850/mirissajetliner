@@ -1,56 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
-  <link rel="icon" type="image/x-icon" href="/images/gallery/favicon.ico" />
-  <title>Step Aboard — The Jetliner Tour | Mirissa Jetliner</title>
-  <meta name="description" content="Take a 3D walkthrough of the Mirissa Jetliner — our purpose-built 59 ft whale-watching vessel, deck by deck — then browse photos from recent tours." />
-  <link rel="canonical" href="https://www.mirissajetliner.com/gallery" />
-  <meta property="og:title" content="Step Aboard — The Jetliner Tour | Mirissa Jetliner" />
-  <meta property="og:description" content="A scroll-driven 3D tour of our 59 ft whale-watching vessel, then photos from recent tours." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://www.mirissajetliner.com/gallery" />
-  <meta property="og:image" content="https://www.mirissajetliner.com/images/gallery/a1.jpg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/site.css">
-  <link rel="stylesheet" href="/css/pieces.css">
-  <style>
-    /* --- /gallery tour-specific chrome (Section A HUD + Section B photos) --- */
-    .tour-hud{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;display:flex;gap:14px;align-items:center;padding:8px 16px;border-radius:999px;font:500 12px/1 var(--mono,ui-monospace,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--ink,#dff3f0)}
-    .tour-hud__deck{color:var(--dawn-soft,#ffd9a0)}
-    .tour-skip{position:fixed;right:18px;top:84px;z-index:40;padding:9px 16px;border-radius:999px;font:600 13px/1 var(--body,Inter,sans-serif);color:var(--ink,#dff3f0)}
-    .mode-static .tour-hud,.mode-static .tour-skip{display:none}
-    .tour-a11y{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-    .mode-static .tour-a11y{position:static;width:auto;height:auto;clip:auto;white-space:normal;max-width:72ch;margin:120px auto 0;padding:0 6%}
-    .mode-static .tour-a11y h3{font-family:var(--display,Fraunces,serif);margin-top:1.4em}
-    /* Section B · photos */
-    .photos{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:90px 6% 70px;background:linear-gradient(180deg,rgba(3,13,19,0),var(--abyss,#030d13) 240px)}
-    .photos__head{text-align:center;margin-bottom:34px}
-    .photos__head .eyebrow{color:var(--dawn-soft,#ffd9a0);font-family:var(--mono,monospace);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
-    .photos__head h2{font-family:var(--display,Fraunces,serif);font-size:clamp(32px,5vw,54px);font-weight:500;color:var(--foam,#f4faf8);margin:.3em 0}
-    .photos__head p{color:var(--mist,#8fb4bc);max-width:55ch;margin:0 auto}
-    .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
-    .gallery-item{background:rgba(244,250,248,.045);border:1px solid var(--line,rgba(223,243,240,.12));border-radius:16px;overflow:hidden;cursor:pointer;aspect-ratio:4/3;transition:transform .3s,border-color .3s}
-    .gallery-item:hover{transform:translateY(-5px);border-color:rgba(223,243,240,.28)}
-    .gallery-item img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
-    .gallery-item:hover img{transform:scale(1.05)}
-    .lightbox{display:none;position:fixed;inset:0;background:rgba(3,13,19,.92);backdrop-filter:blur(16px);z-index:2000;justify-content:center;align-items:center;padding:40px}
-    .lightbox.active{display:flex}
-    .lightbox img{max-width:92%;max-height:84vh;border-radius:12px;border:1px solid var(--line,rgba(223,243,240,.12))}
-    .lightbox-close{position:absolute;top:28px;right:34px;font:400 30px/1 var(--mono,monospace);color:var(--mist,#8fb4bc);cursor:pointer}
-    @media (max-width:480px){.gallery-grid{grid-template-columns:1fr 1fr;gap:10px}}
-    /* tour scroll distance (intro mode: stops 1–9 over the first 900vh / 700vh) */
-    .tour-scroll{height:1000vh}
-    @media (max-width:759px){.tour-scroll{height:800vh}}
-    .mode-static .tour-scroll{display:none}
-    /* once the tour is done, its overlay/HUD fade so the photos are clean */
-    .pieces,.tour-hud,.tour-skip,#cssLayer{transition:opacity .45s ease}
-    .tour-past .pieces,.tour-past .tour-hud,.tour-past .tour-skip,.tour-past #cssLayer{opacity:0;pointer-events:none}
-    .gallery-tail{position:relative;z-index:2;background:var(--abyss,#030d13);padding:10px 6% 60px}
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Step Aboard — 3D Tour of the Jetliner &amp; Photo Gallery | Mirissa Jetliner</title>
+  <meta name="description" content="Walk through the Mirissa Jetliner in 3D: a scroll-driven tour of our purpose-built 59 ft whale-watching vessel, bow to engine room, then photos from our tours off Mirissa, Sri Lanka.">
+  <link rel="canonical" href="https://www.mirissajetliner.com/gallery">
+  <meta name="theme-color" content="#081b29">
+  <meta property="og:title" content="Step Aboard — 3D Tour of the Mirissa Jetliner">
+  <meta property="og:description" content="A scroll-driven 3D tour of our 59 ft whale-watching vessel, deck by deck, then photos from recent tours.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.mirissajetliner.com/gallery">
+  <meta property="og:image" content="https://www.mirissajetliner.com/images/whale303.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/images/gallery/favicon.ico">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <!-- @head-mode -->
   <!-- Render mode before first paint: 3D unless WebGL is missing, ?static=1, or Simple view was chosen.
        Reduced motion keeps 3D (motion-calm). Shared partial: edit partials/head-mode.html, then npm run partials. -->
   <script>
@@ -79,13 +44,35 @@
       } catch (e) {}
     })();
   </script>
+  <!-- /@head-mode -->
+  <script>
+    // The tour starts on the Jetliner's exterior build: start its download before the module graph.
+    // Same URL as JETLINER_URL in js/world/assets.js, so GLTFLoader's fetch reuses it.
+    if (document.documentElement.classList.contains('mode-world')) {
+      var l = document.createElement('link');
+      l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = '/models/web/jetliner-59ft-exterior.glb?v=1';
+      l.setAttribute('fetchpriority', 'high');
+      document.head.appendChild(l);
+    }
+  </script>
+  <link rel="preload" as="image" href="/textures/tour-poster.webp?v=1" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/pieces.css">
+  <link rel="stylesheet" href="/css/tour.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Vehicle", "name": "Mirissa Jetliner", "description": "Purpose-built whale-watching vessel operating daily from Mirissa Harbour, Sri Lanka.", "vehicleSeatingCapacity": 120, "speed": {"@type": "QuantitativeValue", "value": 15, "unitCode": "KNT", "description": "cruising speed"}, "vehicleEngine": {"@type": "EngineSpecification", "name": "Twin engines", "enginePower": {"@type": "QuantitativeValue", "value": 1700, "unitCode": "BHP"}}, "length": {"@type": "QuantitativeValue", "value": 59, "unitCode": "FOT"}, "image": "https://www.mirissajetliner.com/images/gallery/a10.jpg", "url": "https://www.mirissajetliner.com/gallery"}</script>
   <script type="importmap">{"imports":{"three":"/vendor/three@0.160.0/build/three.module.min.js","three/addons/":"/vendor/three@0.160.0/addons/"}}</script>
   <link rel="modulepreload" href="/vendor/three@0.160.0/build/three.module.min.js">
   <link rel="modulepreload" href="/js/world/lib.js">
   <link rel="modulepreload" href="/js/world/kit.js">
   <link rel="modulepreload" href="/js/world/pages/gallery.js">
+  <link rel="modulepreload" href="/js/world/tour/stops.js">
+  <link rel="modulepreload" href="/js/world/tour/rig.js">
 </head>
-<body data-world="gallery">
+<body class="journey page-gallery page-tour" data-world="gallery" style="--journey-h:2400vh;--journey-h-m:1800vh">
+<!-- @icons -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
@@ -136,25 +123,28 @@
     <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></symbol>
   </defs>
 </svg>
-<a class="skip-link" href="#photos" data-skip-scene="">Skip to the photos</a>
+<!-- /@icons -->
+<!-- @nav skip=world -->
+<a class="skip-link" href="#world" data-skip-scene="">Skip to content</a>
 <div class="load-bar" id="loadBar" aria-hidden="true"><span></span></div>
 <header class="site-nav" id="siteNav">
   <a class="wordmark" href="/" aria-label="Mirissa Jetliner home">MIRISSA JETLINER</a>
   <nav class="site-links" aria-label="Site">
-    <a href="/whale-watching" data-nav="whale-watching">Whale Watching</a>
+    <a href="/" data-nav="home">Home</a>
+    <a href="/about-us" data-nav="about-us">About Us</a>
     <a href="/activities" data-nav="activities">Activities</a>
-    <a href="/gallery" data-nav="gallery">Gallery</a>
     <a href="/blog" data-nav="blog">Blog</a>
-    <a href="/about-us" data-nav="about-us">About</a>
+    <a href="/gallery" data-nav="gallery" aria-current="page">Gallery</a>
     <a href="/contact-us" data-nav="contact-us">Contact</a>
+    <a href="/research" data-nav="research">Research</a>
   </nav>
   <div class="nav-right">
     <a class="btn-amber btn-amber--sm" href="/book-now" data-nav="book-now">Book Now</a>
-    <button class="glass-icon-btn" id="menuOpen" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menuSheet"><svg class="i"><use href="#i-menu"/></svg></button>
+    <button class="glass-icon-btn" id="menuOpen" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menuSheet"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
 <div class="menu-sheet" id="menuSheet" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
-  <button class="glass-icon-btn menu-sheet__close" id="menuClose" type="button" aria-label="Close menu"><svg class="i"><use href="#i-x"/></svg></button>
+  <button class="glass-icon-btn menu-sheet__close" id="menuClose" type="button" aria-label="Close menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   <nav class="menu-sheet__cols" aria-label="All pages">
     <div>
       <p class="eyebrow">Tours</p>
@@ -166,96 +156,333 @@
     <div>
       <p class="eyebrow">Mirissa Jetliner</p>
       <a href="/" data-nav="home">Home</a>
-      <a href="/gallery" data-nav="gallery">Gallery</a>
+      <a href="/gallery" data-nav="gallery" aria-current="page">Gallery</a>
       <a href="/blog" data-nav="blog">Voyage Log</a>
       <a href="/research" data-nav="research">Research</a>
       <a href="/about-us" data-nav="about-us">About Us</a>
       <a href="/contact-us" data-nav="contact-us">Contact</a>
     </div>
   </nav>
-  <div class="menu-sheet__foot">
+    <div class="menu-sheet__foot">
     <p class="menu-sheet__contact"><a href="https://wa.me/94777728439" rel="noopener">WhatsApp</a> · <a href="tel:+94777728439">+94 77 772 8439</a> · <a href="mailto:wowwhales@gmail.com">wowwhales@gmail.com</a></p>
-    <button class="btn-ghost btn-ghost--sm" type="button" data-view-toggle><svg class="i"><use href="#i-layers"/></svg><span class="view-3d">Switch to Simple view</span><span class="view-simple">Switch to 3D view</span></button>
-  </div>
+        <button class="btn-ghost btn-ghost--sm" type="button" data-view-toggle><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span class="view-3d">Switch to Simple view</span><span class="view-simple">Switch to 3D view</span></button>
+      </div>
 </div>
 <div class="book-bar glass" role="region" aria-label="Quick booking">
   <a class="btn-amber" href="/book-now">Book Now</a>
-  <a class="glass-icon-btn" href="https://wa.me/94777728439" rel="noopener" aria-label="Ask on WhatsApp"><svg class="i"><use href="#i-chat"/></svg></a>
-  <a class="glass-icon-btn" href="tel:+94777728439" aria-label="Call +94 77 772 8439"><svg class="i"><use href="#i-phone"/></svg></a>
+  <a class="glass-icon-btn" href="https://wa.me/94777728439" rel="noopener" aria-label="Ask on WhatsApp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg></a>
+  <a class="glass-icon-btn" href="tel:+94777728439" aria-label="Call +94 77 772 8439"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
 </div>
-
-<nav class="anchors anchors--bar" aria-label="Tour sections">
-  <a href="#arrival" data-anchor="arrival" class="is-active">Arrival</a>
-  <a href="#hull" data-anchor="hull">The Hull</a>
-  <a href="#bow" data-anchor="bow">Bow</a>
-  <a href="#deck" data-anchor="deck">Upper Deck</a>
-  <a href="#helm" data-anchor="helm">Helm</a>
+<!-- /@nav -->
+<nav class="anchors anchors--bar" aria-label="Tour and album">
+  <a href="#boat" data-anchor="boat" class="is-active">The Boat</a>
+  <a href="#upper" data-anchor="upper">Upper Deck</a>
+  <a href="#inside" data-anchor="inside">Inside</a>
+  <a href="#engine" data-anchor="engine">Engine Room</a>
+  <a href="#below" data-anchor="below">Below</a>
+  <a href="#album" data-anchor="album">Album</a>
+  <a href="#book" data-anchor="book">Book</a>
 </nav>
 
-<!-- THE STAGE: fixed full-screen WebGL world + CSS3D cards + occlusion layer -->
+<!-- ============ THE STAGE: WebGL world + CSS3D photo frames + occlusion layer ============ -->
 <div class="stage" id="stage" aria-hidden="false">
+  <img class="hero-poster" src="/textures/tour-poster.webp?v=1" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
   <canvas id="oceanCanvas" aria-hidden="true"></canvas>
   <div id="cssLayer"></div>
   <canvas id="occludeCanvas" aria-hidden="true"></canvas>
 </div>
 
+<!--
+  Every element with data-at is hung in the 3D ocean by js/world/cards3d.js (see index.html for the
+  attribute reference). Without WebGL / in Simple view the same markup is a normal photo grid.
+-->
 <main id="world">
-  <div class="scene-head scene-head--center" data-at="0" data-x="0" data-y="0.16" data-d="16" data-m="0" data-my="0.3">
-    <p class="eyebrow">Step Aboard</p>
-    <h1>The Jetliner Tour</h1>
-    <p class="lede">Scroll to walk the 59-foot vessel — bow to mast.</p>
-  </div>
-  <div class="scroll-cue" data-at="0" data-x="0" data-y="-0.74" data-d="18" data-m="0" aria-hidden="true"><span class="scroll-cue__ring"></span><span>Scroll to begin</span></div>
-</main>
+  <section class="scene scene--surface" id="boat" aria-labelledby="h-gallery">
+    <div class="hero-copy tour-title" data-pw="-1,0.03" data-at="0" data-x="-0.3" data-y="0.16" data-d="17" data-m="0" data-my="0.3">
+      <p class="eyebrow hero-copy__eyebrow">Step Aboard</p>
+      <h1 id="h-gallery">The Jetliner Tour</h1>
+      <p class="hero-copy__sub">Built for one job. Scroll to walk our 59 ft whale-watching vessel: around the hull, up to the upper deck, through the salon, into the engine room and under the waterline. Then the photo album.</p>
+      <div class="hero-copy__actions">
+        <a class="btn-amber" href="/book-now">Check Prices &amp; Book</a>
+        <a class="link-arrow" href="#album" data-skip-photos>Skip to the photos <svg class="i"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+    <div class="scroll-cue" data-pw="-1,0.02" data-at="0" data-x="0" data-y="-0.84" data-d="19" data-m="0" aria-hidden="true"><span class="scroll-cue__ring"></span><span class="scroll-cue__line"></span><span>Scroll to step aboard</span></div>
+  </section>
 
-<div class="tour-hud glass"><span>Deck</span><span class="tour-hud__deck" id="deckLevel">Upper deck</span></div>
-<a class="tour-skip glass" href="#photos" data-skip-photos>Skip the tour → Photos</a>
+<!-- @tour (generated from public/data/boat-tour.json by tools/boat/tour-html.mjs — edit the JSON, then npm run tour:html) -->
+  <article class="tour-deck" id="tour" aria-labelledby="h-tour">
+    <header class="tour-deck__head">
+      <p class="eyebrow">Step Aboard</p>
+      <h2 id="h-tour">The Jetliner, deck by deck</h2>
+      <p>Twenty stops around and through our 59 ft whale-watching vessel, from the bow to the engine room and under the waterline.</p>
+    </header>
+    <section class="tour-stop" id="tour-arrival" aria-labelledby="h-tour-arrival">
+      <img class="tour-stop__img" src="/images/tour/stop-01.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">01 · Waterline</p>
+        <h3 id="h-tour-arrival">Arrival at dawn</h3>
+        <p>The Mirissa Jetliner off Mirissa at first light. Built for one job: taking guests out to the blue whales and spinner dolphins.</p>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-hull" aria-labelledby="h-tour-hull">
+      <img class="tour-stop__img" src="/images/tour/stop-02.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">02 · Waterline</p>
+        <h3 id="h-tour-hull">The hull, end to end</h3>
+        <p>59 feet from stern to bow. A purpose-built whale-watching vessel, not a repurposed fishing boat.</p>
+        <ul><li><b>Mirissa Jetliner</b> — Whales Watching VIP Speed Vessel.</li><li><b>Purpose-built</b> — Not a repurposed fishing boat.</li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-bow" aria-labelledby="h-tour-bow">
+      <img class="tour-stop__img" src="/images/tour/stop-03.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">03 · Main deck</p>
+        <h3 id="h-tour-bow">The bow</h3>
+        <p>Up forward: the anchor, the windlass and the bow roller.</p>
+        <ul><li><b>Anchoring gear</b> — Windlass, anchor and bow roller.</li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-foredeck" aria-labelledby="h-tour-foredeck">
+      <img class="tour-stop__img" src="/images/tour/stop-04.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">04 · Main deck</p>
+        <h3 id="h-tour-foredeck">Foredeck</h3>
+        <p>The foredeck, ahead of the wheelhouse.</p>
+        <ul><li>Foredeck</li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-stairs" aria-labelledby="h-tour-stairs">
+      <img class="tour-stop__img" src="/images/tour/stop-05.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">05 · Main deck</p>
+        <h3 id="h-tour-stairs">Up to the upper deck</h3>
+        <p>Stairs from the foredeck lead up to the upper deck.</p>
+        <ul><li><b>Stairs to the upper deck</b> — From the foredeck to the open upper deck.</li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-upper-deck" aria-labelledby="h-tour-upper-deck">
+      <img class="tour-stop__img" src="/images/tour/stop-06.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">06 · Upper deck</p>
+        <h3 id="h-tour-upper-deck">The upper deck</h3>
+        <p>The best seats on the ocean: purpose-built upper-deck sightlines under a shade canopy, with life rings at the rails and a life jacket for every seat.</p>
+        <ul><li><b>Purpose-built upper-deck sightlines</b> — The best seats on the ocean.</li><li><b>Shade canopy</b> — Over the whole upper deck.</li><li><b>Life rings at the rails</b> — And a life jacket for every seat.</li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-guest-view" aria-labelledby="h-tour-guest-view">
+      <img class="tour-stop__img" src="/images/tour/stop-07.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">07 · Upper deck</p>
+        <h3 id="h-tour-guest-view">A guest's view</h3>
+        <p>From a centre seat the deck is open on every side, so the water is in view all the way round. Steady twin-engine comfort: minimal vibration or listing.</p>
+        <ul><li><b>Open on every side</b> — The water in view all the way round.</li><li><b>Steady twin-engine comfort</b> — Minimal vibration or listing.</li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-upper-helm" aria-labelledby="h-tour-upper-helm">
+      <img class="tour-stop__img" src="/images/tour/stop-08.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">08 · Upper deck</p>
+        <h3 id="h-tour-upper-helm">Upper helm</h3>
+        <p>The upper helm: wheel, twin throttles, chartplotter and the captain's chair. The boat is run by two coxswains, Sri Lanka Tourist Board certified.</p>
+        <ul><li><b>Coxswains ×2</b> — Sri Lanka Tourist Board certified.</li><li><b>Chartplotter</b></li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-mast" aria-labelledby="h-tour-mast">
+      <img class="tour-stop__img" src="/images/tour/stop-09.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">09 · Upper deck</p>
+        <h3 id="h-tour-mast">Mast &amp; lights</h3>
+        <p>Over the stern: the mast with the radar dome and the masthead lights. Red and green navigation lights sit on either side.</p>
+        <ul><li>Radar</li><li><b>Searchlight</b></li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-aft-deck" aria-labelledby="h-tour-aft-deck">
+      <img class="tour-stop__img" src="/images/tour/stop-10.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">10 · Main deck</p>
+        <h3 id="h-tour-aft-deck">Down to the aft deck</h3>
+        <p>The ladder leads down to the aft deck: the life-jacket locker, fire extinguishers and the coolers. Life jackets for every seat, and water &amp; juice included.</p>
+        <ul><li><b>A life jacket for every seat</b> — Full passenger life insurance too.</li><li><b>Fire extinguishers</b></li><li><b>Water &amp; juice</b> — Included on every tour.</li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-boarding" aria-labelledby="h-tour-boarding">
+      <img class="tour-stop__img" src="/images/tour/stop-11.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">11 · Waterline</p>
+        <h3 id="h-tour-boarding">Boarding at the stern</h3>
+        <p>Guests board over the stern at Mirissa Harbour between 06:00 and 06:30. We cast off at 06:30.</p>
+        <ul><li><b>Boarding at Mirissa Harbour</b> — 06:00–06:30. We cast off at 06:30.</li><li><b>Stern sign</b></li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-washrooms" aria-labelledby="h-tour-washrooms">
+      <img class="tour-stop__img" src="/images/tour/stop-12.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">12 · Main deck</p>
+        <h3 id="h-tour-washrooms">Washrooms</h3>
+        <p>The washrooms, at the stern. Toilet facilities are listed for private whale-watching charters.</p>
+        <ul><li>Washrooms</li><li><b>Toilet facilities</b> — Listed for private whale-watching charters.</li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-salon" aria-labelledby="h-tour-salon">
+      <img class="tour-stop__img" src="/images/tour/stop-13.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">13 · Main deck</p>
+        <h3 id="h-tour-salon">Salon</h3>
+        <p>Through the sliding door: the salon.</p>
+        <ul><li>Salon</li><li>TV</li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-galley" aria-labelledby="h-tour-galley">
+      <img class="tour-stop__img" src="/images/tour/stop-14.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">14 · Main deck</p>
+        <h3 id="h-tour-galley">Galley</h3>
+        <p>The galley along the starboard side. Included on every tour: tea or coffee, breakfast, fruit, water &amp; juice.</p>
+        <ul><li>Galley</li><li><b>Included on every tour</b> — Tea or coffee · breakfast · fruit · water &amp; juice.</li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-lower-helm" aria-labelledby="h-tour-lower-helm">
+      <img class="tour-stop__img" src="/images/tour/stop-15.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">15 · Main deck</p>
+        <h3 id="h-tour-lower-helm">Lower helm</h3>
+        <p>The second helm station, behind the windshield.</p>
+        <ul><li>Lower helm</li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-cabin" aria-labelledby="h-tour-cabin">
+      <img class="tour-stop__img" src="/images/tour/stop-16.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">16 · Below deck</p>
+        <h3 id="h-tour-cabin">Cabin</h3>
+        <p>Down the companionway, under the foredeck.</p>
+        <ul><li>Cabin</li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-engine-room" aria-labelledby="h-tour-engine-room">
+      <img class="tour-stop__img" src="/images/tour/stop-17.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">17 · Below deck</p>
+        <h3 id="h-tour-engine-room">The engine room</h3>
+        <p>Under the salon floor: twin engines, 1700 HP together (850 HP each), looked after by a Coastguard-certified marine engineer.</p>
+        <ul><li><b>Twin engines · 1700 HP</b> — 850 HP per engine.</li><li><b>Marine engineer</b> — Coastguard certified.</li><li>Generator</li><li><b>Bilge pumps &amp; sea strainers</b></li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-underwater" aria-labelledby="h-tour-underwater">
+      <img class="tour-stop__img" src="/images/tour/stop-18.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">18 · Underwater</p>
+        <h3 id="h-tour-underwater">Under the waterline</h3>
+        <p>Below the waterline: twin propellers and twin rudders. Cruising speed 15 knots.</p>
+        <ul><li><b>15 KN cruising speed</b></li><li><b>Twin propellers, twin rudders</b></li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-under-way" aria-labelledby="h-tour-under-way">
+      <img class="tour-stop__img" src="/images/tour/stop-19.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">19 · Waterline</p>
+        <h3 id="h-tour-under-way">Under way</h3>
+        <p>Max 120 passengers. Daily departure 06:30 from Mirissa Harbour.</p>
+        <ul><li><b>Max 120 passengers</b> — Daily departure 06:30.</li></ul>
+      </div>
+    </section>
+    <section class="tour-stop" id="tour-book" aria-labelledby="h-tour-book">
+      <img class="tour-stop__img" src="/images/tour/stop-20.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="tour-stop__text">
+        <p class="eyebrow">20 · Waterline</p>
+        <h3 id="h-tour-book">Book a seat</h3>
+        <p>Ready when you are? Book a seat, or ask about a private charter.</p>
+      </div>
+    </section>
+  </article>
+  <!-- /@tour -->
 
-<!-- Scroll distance for the tour: the camera flies stops 1–9 across this, then Section B begins -->
-<div class="tour-scroll" aria-hidden="true"></div>
+  <section class="scene" id="upper" aria-label="The upper deck"></section>
+  <section class="scene" id="inside" aria-label="Inside the boat"></section>
+  <section class="scene" id="engine" aria-label="The engine room"></section>
+  <section class="scene" id="below" aria-label="Under the waterline">
+    <article class="card glass cta-panel gal-cta tour-cta" data-pw="0.64,0.695" data-at="0.66" data-x="-0.3" data-y="0.12" data-d="14" data-m="0.655" data-my="0.28">
+      <p class="eyebrow">Stop 20</p>
+      <h2 class="cta-panel__h">Ready when you are?</h2>
+      <p class="gal-cta__sub">Max 120 passengers · daily departure 06:30 from Mirissa Harbour.</p>
+      <div class="hero-copy__actions">
+        <a class="btn-amber" href="/book-now">Book Now</a>
+        <a class="link-arrow" href="/activities">Private charter <svg class="i"><use href="#i-arrow"/></svg></a>
+      </div>
+    </article>
+  </section>
 
-<!-- Accessible / no-WebGL copy of the tour, deck by deck (spec §9) -->
-<section class="tour-a11y" aria-label="The Jetliner tour, deck by deck">
-  <h2>Step Aboard — The Jetliner Tour</h2>
-  <ol>
-    <li id="arrival"><h3>Arrival</h3><p>The Mirissa Jetliner at dawn — a purpose-built whale-watching vessel, not a repurposed fishing boat.</p></li>
-    <li id="hull"><h3>The hull, end to end</h3><p>Fifty-nine feet of dedicated whale-watching vessel.</p></li>
-    <li id="bow"><h3>Bow</h3><p>Windlass, anchor and bow roller up forward.</p></li>
-    <li><h3>Foredeck lounge</h3><p>Cushioned seating on the foredeck.</p></li>
-    <li><h3>Up to the upper deck</h3><p>Handrails on every step of the climb.</p></li>
-    <li id="deck"><h3>The upper deck</h3><p>Purpose-built upper-deck sightlines, a shade canopy, and life-ring stations — with a life jacket for every seat.</p></li>
-    <li><h3>A guest's view</h3><p>Open on all sides, with no cabin roof in your way.</p></li>
-    <li id="helm"><h3>Upper helm</h3><p>Run by two coxswains, Sri Lanka Tourist Board certified.</p></li>
-    <li><h3>Mast &amp; electronics</h3><p>Radar, GPS and VHF on board.</p></li>
-  </ol>
-</section>
+  <!-- ===== SECTION B · THE OCEAN ALBUM (frames hung in the water after the tour) ===== -->
+  <section class="scene gal-scene" id="album" aria-labelledby="h-album">
+    <h2 class="gal-chapter" id="h-album" data-pw="0.7,1.1" data-at="0.745" data-x="0" data-y="0.5" data-d="16" data-m="-"><span class="eyebrow">The Ocean Album · 01</span>The Vessel</h2>
+    <div class="gal-grid">
+    <a class="card glass photo-card" href="/images/gallery/a7.jpg" data-lightbox="gallery" data-pw="0.7,1.1" data-at="0.77" data-x="-0.42" data-y="0.04" data-d="13" data-m="0.77">
+      <img src="/images/gallery/a7.jpg" alt="The Jetliner under way off Mirissa, upper deck full" width="1280" height="853" loading="lazy" decoding="async">
+      <span class="photo-card__cap"><span class="photo-card__no">01</span>The Jetliner under way off Mirissa, upper deck full</span>
+    </a>
+    <a class="card glass photo-card" href="/images/gallery/a10.jpg" data-lightbox="gallery" data-pw="0.7,1.1" data-at="0.77" data-x="0.42" data-y="-0.08" data-d="13" data-m="0.782">
+      <img src="/images/gallery/a10.jpg" alt="Our 59 ft VIP vessel, Mirissa Jetliner" width="1280" height="666" loading="lazy" decoding="async">
+      <span class="photo-card__cap"><span class="photo-card__no">02</span>Our 59 ft VIP vessel, Mirissa Jetliner</span>
+    </a>
+    <a class="card glass photo-card" href="/images/gallery/a9.jpg" data-lightbox="gallery" data-pw="0.7,1.1" data-at="0.8" data-x="-0.42" data-y="0.04" data-d="13" data-m="0.8">
+      <img src="/images/gallery/a9.jpg" alt="Heading out past the headland at first light" width="1280" height="852" loading="lazy" decoding="async">
+      <span class="photo-card__cap"><span class="photo-card__no">03</span>Heading out past the headland at first light</span>
+    </a>
+    <a class="card glass photo-card" href="/images/gallery/a11.jpg" data-lightbox="gallery" data-pw="0.7,1.1" data-at="0.8" data-x="0.42" data-y="-0.08" data-d="13" data-m="0.812">
+      <img src="/images/gallery/a11.jpg" alt="Whale Watching VIP speed vessel, starboard side" width="1280" height="703" loading="lazy" decoding="async">
+      <span class="photo-card__cap"><span class="photo-card__no">04</span>Whale Watching VIP speed vessel, starboard side</span>
+    </a>
+    <a class="card glass photo-card" href="/images/gallery/a12.jpg" data-lightbox="gallery" data-pw="0.7,1.1" data-at="0.83" data-x="-0.42" data-y="0.04" data-d="13" data-m="0.83">
+      <img src="/images/gallery/a12.jpg" alt="Returning to Mirissa Harbour" width="1280" height="874" loading="lazy" decoding="async">
+      <span class="photo-card__cap"><span class="photo-card__no">05</span>Returning to Mirissa Harbour</span>
+    </a>
+    <a class="card glass photo-card" href="/images/gallery/a8.jpg" data-lightbox="gallery" data-pw="0.7,1.1" data-at="0.83" data-x="0.42" data-y="-0.08" data-d="13" data-m="0.842">
+      <img src="/images/gallery/a8.jpg" alt="Bow on, running for the whale grounds" width="1280" height="910" loading="lazy" decoding="async">
+      <span class="photo-card__cap"><span class="photo-card__no">06</span>Bow on, running for the whale grounds</span>
+    </a>
+    </div>
+    <h2 class="gal-chapter" data-pw="0.7,1.1" data-at="0.85" data-x="0" data-y="0.5" data-d="15" data-m="-"><span class="eyebrow">The Ocean Album · 02</span>Aboard</h2>
+    <div class="gal-grid">
+    <a class="card glass photo-card" href="/images/gallery/a1.jpg" data-lightbox="gallery" data-pw="0.7,1.1" data-at="0.875" data-x="-0.42" data-y="0.04" data-d="13" data-m="0.875">
+      <img src="/images/gallery/a1.jpg" alt="Guests in life jackets on the shaded upper deck" width="1280" height="960" loading="lazy" decoding="async">
+      <span class="photo-card__cap"><span class="photo-card__no">07</span>Guests in life jackets on the shaded upper deck</span>
+    </a>
+    <a class="card glass photo-card" href="/images/gallery/a2.jpg" data-lightbox="gallery" data-pw="0.7,1.1" data-at="0.875" data-x="0.42" data-y="-0.08" data-d="13" data-m="0.887">
+      <img src="/images/gallery/a2.jpg" alt="A full upper deck, all eyes on the water" width="1280" height="960" loading="lazy" decoding="async">
+      <span class="photo-card__cap"><span class="photo-card__no">08</span>A full upper deck, all eyes on the water</span>
+    </a>
+    <a class="card glass photo-card" href="/images/gallery/a3.jpg" data-lightbox="gallery" data-pw="0.7,1.1" data-at="0.905" data-x="-0.42" data-y="0.04" data-d="13" data-m="0.905">
+      <img src="/images/gallery/a3.jpg" alt="Watching from the stern stairs" width="1280" height="960" loading="lazy" decoding="async">
+      <span class="photo-card__cap"><span class="photo-card__no">09</span>Watching from the stern stairs</span>
+    </a>
+    <a class="card glass photo-card" href="/images/gallery/a5.jpg" data-lightbox="gallery" data-pw="0.7,1.1" data-at="0.905" data-x="0.42" data-y="-0.08" data-d="13" data-m="0.917">
+      <img src="/images/gallery/a5.jpg" alt="On the bow, scanning the horizon for blows" width="1280" height="960" loading="lazy" decoding="async">
+      <span class="photo-card__cap"><span class="photo-card__no">10</span>On the bow, scanning the horizon for blows</span>
+    </a>
+    <a class="card glass photo-card" href="/images/gallery/a6.jpg" data-lightbox="gallery" data-pw="0.7,1.1" data-at="0.935" data-x="-0.42" data-y="0.04" data-d="13" data-m="0.935">
+      <img src="/images/gallery/a6.jpg" alt="The open aft deck under the canopy" width="1600" height="1200" loading="lazy" decoding="async">
+      <span class="photo-card__cap"><span class="photo-card__no">11</span>The open aft deck under the canopy</span>
+    </a>
+    <a class="card glass photo-card" href="/images/gallery/a4.jpg" data-lightbox="gallery" data-pw="0.7,1.1" data-at="0.935" data-x="0.42" data-y="-0.08" data-d="13" data-m="0.947">
+      <img src="/images/gallery/a4.jpg" alt="Breakfast on the foredeck, Indian Ocean ahead" width="1600" height="1200" loading="lazy" decoding="async">
+      <span class="photo-card__cap"><span class="photo-card__no">12</span>Breakfast on the foredeck, Indian Ocean ahead</span>
+    </a>
+    </div>
+  </section>
 
-<!-- ===== SECTION B · THE OCEAN ALBUM ===== -->
-<section class="photos" id="photos">
-  <div class="photos__head">
-    <p class="eyebrow">Captured Moments</p>
-    <h2>Our Vessel &amp; Tour Adventures</h2>
-    <p>From the deck to the deep blue — a glimpse into the experiences that make Mirissa Jetliner unforgettable.</p>
-  </div>
-  <div class="gallery-grid" id="galleryGrid">
-    <div class="gallery-item" data-full="/images/gallery/a1.jpg"><img src="/images/gallery/a1.jpg" alt="Mirissa Jetliner tour photo 1" loading="lazy"></div>
-    <div class="gallery-item" data-full="/images/gallery/a2.jpg"><img src="/images/gallery/a2.jpg" alt="Mirissa Jetliner tour photo 2" loading="lazy"></div>
-    <div class="gallery-item" data-full="/images/gallery/a3.jpg"><img src="/images/gallery/a3.jpg" alt="Mirissa Jetliner tour photo 3" loading="lazy"></div>
-    <div class="gallery-item" data-full="/images/gallery/a4.jpg"><img src="/images/gallery/a4.jpg" alt="Mirissa Jetliner tour photo 4" loading="lazy"></div>
-    <div class="gallery-item" data-full="/images/gallery/a5.jpg"><img src="/images/gallery/a5.jpg" alt="Mirissa Jetliner tour photo 5" loading="lazy"></div>
-    <div class="gallery-item" data-full="/images/gallery/a6.jpg"><img src="/images/gallery/a6.jpg" alt="Mirissa Jetliner tour photo 6" loading="lazy"></div>
-    <div class="gallery-item" data-full="/images/gallery/a7.jpg"><img src="/images/gallery/a7.jpg" alt="Mirissa Jetliner tour photo 7" loading="lazy"></div>
-    <div class="gallery-item" data-full="/images/gallery/a8.jpg"><img src="/images/gallery/a8.jpg" alt="Mirissa Jetliner tour photo 8" loading="lazy"></div>
-    <div class="gallery-item" data-full="/images/gallery/a9.jpg"><img src="/images/gallery/a9.jpg" alt="Mirissa Jetliner tour photo 9" loading="lazy"></div>
-    <div class="gallery-item" data-full="/images/gallery/a10.jpg"><img src="/images/gallery/a10.jpg" alt="Mirissa Jetliner tour photo 10" loading="lazy"></div>
-    <div class="gallery-item" data-full="/images/gallery/a11.jpg"><img src="/images/gallery/a11.jpg" alt="Mirissa Jetliner tour photo 11" loading="lazy"></div>
-    <div class="gallery-item" data-full="/images/gallery/a12.jpg"><img src="/images/gallery/a12.jpg" alt="Mirissa Jetliner tour photo 12" loading="lazy"></div>
-  </div>
-</section>
-
-<div class="lightbox" id="lightbox"><span class="lightbox-close" id="lightboxClose">✕</span><img id="lightboxImage" src="" alt=""></div>
-<div class="gallery-tail">
-<footer class="site-footer glass-card glass-card--dark" >
+  <section class="scene scene--aboard gal-scene" id="book" aria-labelledby="h-book">
+    <article class="card glass cta-panel gal-cta" data-pw="0.93,1.1" data-at="1" data-x="0" data-y="0.3" data-d="12" data-fx="cta" data-m="0.96" data-my="0.3">
+      <p class="eyebrow">Your Turn</p>
+      <h2 class="cta-panel__h" id="h-book">See It for Yourself</h2>
+      <p class="gal-cta__sub">Daily departure 06:30 from Mirissa Harbour. Seats, private charters and snorkeling trips.</p>
+      <div class="hero-copy__actions">
+        <a class="btn-amber" href="/book-now">Book Now</a>
+        <a class="link-arrow" href="/activities">All Activities <svg class="i"><use href="#i-arrow"/></svg></a>
+      </div>
+    </article>
+    <!-- @footer data-pw=0.93,1.1 data-at=1 data-x=0 data-y=-0.5 data-d=12 data-fx=cta data-m=0.97 data-my=0 -->
+<footer class="site-footer glass-card glass-card--dark" data-pw="0.93,1.1" data-at="1" data-x="0" data-y="-0.5" data-d="12" data-fx="cta" data-m="0.97" data-my="0">
   <div class="site-footer__cols">
     <nav aria-label="Navigate">
       <p class="eyebrow">Navigate</p>
@@ -288,22 +515,42 @@
     <button class="site-footer__view" type="button" data-view-toggle><span class="view-3d">Simple view</span><span class="view-simple">3D view</span></button>
   </div>
 </footer>
+    <!-- /@footer -->
+  </section>
+</main>
+
+<!-- ===== Tour chrome (3D only) ===== -->
+<div class="tour-hud glass" id="tourHud" role="region" aria-label="Tour controls">
+  <span class="tour-hud__deck"><small>Deck</small><b data-deck>Waterline</b></span>
+  <span class="tour-hud__stop" aria-live="polite"><b data-stop-n>01 / 20</b> <span data-stop-name>Arrival at dawn</span></span>
+  <button type="button" class="tour-hud__btn" data-explore aria-pressed="false" aria-label="Explore freely" title="Explore freely (E)"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg><span>Explore freely</span></button>
+  <button type="button" class="tour-hud__btn" data-index-toggle aria-expanded="false" aria-controls="tourIndex" aria-label="Index of tour stops"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg><span>Index</span></button>
+  <button type="button" class="tour-hud__btn tour-hud__btn--icon" data-sound aria-pressed="false" aria-label="Ambient sound"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg></button>
 </div>
+<a class="tour-skip glass" href="#album" data-skip-photos>Skip the tour → Photos</a>
+<div class="tour-pins" id="tourPins"></div>
+<div class="tour-pop glass-card glass-card--dark" id="tourPop" role="dialog" aria-label="Feature" hidden></div>
+<div class="tour-map glass" id="tourMap">
+  <div class="tour-map__head">
+    <button type="button" class="tour-map__title" data-map-toggle aria-expanded="true" aria-controls="tourMapPlan">Deck plan</button>
+    <div class="tour-map__tabs" role="group" aria-label="Deck">
+      <button type="button" data-tab="Upper deck" aria-pressed="false">Upper</button>
+      <button type="button" data-tab="Main deck" aria-pressed="true">Main</button>
+      <button type="button" data-tab="Below deck" aria-pressed="false">Below</button>
+    </div>
+  </div>
+  <svg id="tourMapPlan" viewBox="0 0 270 80" role="group" aria-label="Deck plan: tap a room to go there"></svg>
+</div>
+<aside class="tour-index glass-card glass-card--dark" id="tourIndex" aria-label="Every stop on the tour" hidden>
+  <div class="tour-index__head"><p class="eyebrow">Every stop</p><button type="button" class="glass-icon-btn" data-index-close aria-label="Close the index"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <ol data-list></ol>
+</aside>
+<div class="tour-loading glass" id="tourLoading" role="status" hidden><span class="tour-loading__ring" aria-hidden="true"></span>Loading the inside of the boat…</div>
+
 
 <script src="/vendor/gsap@3.12.5/gsap.min.js" defer></script>
 <script src="/vendor/gsap@3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="/vendor/lenis@1.1.13/lenis.min.js" defer></script>
 <script type="module" src="/js/site.js"></script>
-<script>
-  // Section B lightbox
-  (function(){
-    var lb=document.getElementById('lightbox'),img=document.getElementById('lightboxImage'),x=document.getElementById('lightboxClose');
-    if(!lb)return;
-    document.querySelectorAll('.gallery-item').forEach(function(it){it.addEventListener('click',function(){var f=it.getAttribute('data-full');if(!f)return;img.src=f;img.alt=it.querySelector('img')?it.querySelector('img').alt:'';lb.classList.add('active');document.body.style.overflow='hidden';});});
-    function close(){lb.classList.remove('active');document.body.style.overflow='';img.src='';}
-    x.addEventListener('click',close);lb.addEventListener('click',function(e){if(e.target===lb)close();});
-    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&lb.classList.contains('active'))close();});
-  })();
-</script>
 </body>
 </html>

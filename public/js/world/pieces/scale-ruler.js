@@ -8,7 +8,7 @@ import { windowFade, follow } from './overlay.js';
  *
  *   createScaleRuler(overlay, {
  *     from(out), to(out),   // world end points (they may move every frame)
- *     meters: 30,           // what the full length stands for
+ *     meters: 30,           // what the full length stands for (in `unit`, default 'm')
  *     show: [p0, p1],       // visible window
  *     grow: [p0, p1],       // the line extends from 0 to full across this window
  *     step: 5,              // tick spacing in metres (major tick every 2 steps)
@@ -19,14 +19,14 @@ import { windowFade, follow } from './overlay.js';
  * projecting its points is exact, and SVG gives a crisp glow at any width.
  */
 export function createScaleRuler(overlay, opt) {
-  const { from, to, meters, show = [0, 1], grow = show, step = 5, label = '' } = opt;
+  const { from, to, meters, show = [0, 1], grow = show, step = 5, label = '', unit = 'm' } = opt;
   const line = overlay.el('line', 'pieces__ruler');
   const ends = [overlay.el('line', 'pieces__ruler-end'), overlay.el('line', 'pieces__ruler-end')];
   const nTicks = Math.floor(meters / step);
   const ticks = Array.from({ length: nTicks + 1 }, (_, i) => overlay.el('line', i % 2 ? 'pieces__tick' : 'pieces__tick pieces__tick--major'));
   const read = document.createElement('div');
   read.className = 'pieces__readout';
-  read.innerHTML = `<small>${label}</small><b>0</b><span>m</span>`;
+  read.innerHTML = `<small>${label}</small><b>0</b><span>${unit}</span>`;
   overlay.root.appendChild(read);
   const num = read.querySelector('b');
 

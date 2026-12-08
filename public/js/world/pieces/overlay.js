@@ -28,7 +28,13 @@ export function createOverlay(parent = document.body) {
   parent.appendChild(root);
 
   let W = innerWidth, H = innerHeight;
-  const size = () => { W = innerWidth; H = innerHeight; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); };
+  // phones: docked cards sit this far above the bottom edge (CSS --pieces-dock on <body>, default
+  // clears the booking bar; pages with more bottom chrome raise it)
+  let dockInset = 96;
+  const size = () => {
+    W = innerWidth; H = innerHeight; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    dockInset = parseFloat(getComputedStyle(document.body).getPropertyValue('--pieces-dock')) || 96;
+  };
   size();
   addEventListener('resize', size);
 
@@ -54,7 +60,7 @@ export function createOverlay(parent = document.body) {
     root, svg, project, el,
     /** phones: the y the next docked card sits above (reset each frame by createPieces) */
     dock: 0,
-    resetDock() { this.dock = H - 96; },
+    resetDock() { this.dock = H - dockInset; },
     get width() { return W; }, get height() { return H; },
     get small() { return W < 760; },
   };

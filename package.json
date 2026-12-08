@@ -8,7 +8,8 @@
     "optimize-images": "node tools/convert-images.js",
     "partials": "node tools/partials.mjs",
     "vendor": "node tools/vendor.mjs",
-    "boat": "node tools/boat/build.mjs"
+    "boat": "node tools/boat/build.mjs",
+    "tour:html": "node tools/boat/tour-html.mjs"
   },
   "devDependencies": {
     "serve": "^14.2.0",

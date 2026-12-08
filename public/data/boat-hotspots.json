@@ -219,19 +219,19 @@
     "mast": {
       "title": "Mast, radar & lights",
       "zone": "Z_Mast",
-      "nodes": 21,
+      "nodes": 18,
       "center": [
-        5.18,
+        5.165,
         5.872,
         0
       ],
       "size": [
-        9.96,
+        9.93,
         4.856,
         4.76
       ],
       "anchor": [
-        5.18,
+        5.165,
         8.3,
         0
       ]
@@ -254,6 +254,86 @@
         1.2,
         6.299,
         0
+      ]
+    },
+    "searchlight": {
+      "title": "Searchlight",
+      "zone": "Z_Mast",
+      "nodes": 3,
+      "center": [
+        10.05,
+        6.19,
+        0
+      ],
+      "size": [
+        0.22,
+        0.26,
+        0.2
+      ],
+      "anchor": [
+        10.05,
+        6.32,
+        0
+      ]
+    },
+    "gps": {
+      "title": "GPS antenna",
+      "zone": "Z_Mast",
+      "nodes": 1,
+      "center": [
+        2,
+        6.1,
+        -0.6
+      ],
+      "size": [
+        0.14,
+        0.05,
+        0.14
+      ],
+      "anchor": [
+        2,
+        6.125,
+        -0.6
+      ]
+    },
+    "vhf": {
+      "title": "VHF antennas",
+      "zone": "Z_Mast",
+      "nodes": 4,
+      "center": [
+        10.062,
+        7.1,
+        0
+      ],
+      "size": [
+        0.136,
+        2.4,
+        4.76
+      ],
+      "anchor": [
+        10.062,
+        8.3,
+        0
+      ]
+    },
+    "horn": {
+      "title": "Horn",
+      "zone": "Z_Mast",
+      "nodes": 1,
+      "center": [
+        9.9,
+        6.1,
+        -0.3
+      ],
+      "size": [
+        0.35,
+        0.16,
+        0.16
+      ],
+      "anchor": [
+        9.9,
+        6.18,
+        -0.3
       ]
     },
     "nav_port": {
@@ -434,6 +514,26 @@
         3.41,
         2.93,
         -0.2
+      ]
+    },
+    "salon_tv": {
+      "title": "TV",
+      "zone": "Z_Salon",
+      "nodes": 1,
+      "center": [
+        9.1,
+        2.59,
+        -1.755
+      ],
+      "size": [
+        0.8,
+        0.48,
+        0.05
+      ],
+      "anchor": [
+        9.1,
+        2.83,
+        -1.755
       ]
     },
     "galley": {
@@ -714,6 +814,26 @@
         7.791,
         3.715,
         -0.085
+      ]
+    },
+    "cooler": {
+      "title": "Cooler",
+      "zone": "Z_Props",
+      "nodes": 8,
+      "center": [
+        2.497,
+        1.675,
+        -0.694
+      ],
+      "size": [
+        1.096,
+        0.44,
+        1.218
+      ],
+      "anchor": [
+        2.497,
+        1.895,
+        -0.694
       ]
     },
     "transom_ladder": {

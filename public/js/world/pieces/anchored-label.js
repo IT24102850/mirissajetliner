@@ -12,7 +12,8 @@ import { windowFade, follow } from './overlay.js';
  *     anchor(out),        // writes the world point into `out`, e.g.
  *                         //   (o) => whale.body.point(0.62, -0.06, 0, o)   (the chest)
  *     side: 'right',      // which side of the point the card sits on (desktop)
- *     show: [p0, p1],     // progress window
+ *     show: [p0, p1],     // progress window (fade: its soft edge width)
+ *     when(p) → 0..1,     // or decide visibility yourself (overrides show)
  *     gap: 150,           // px from the point to the card (desktop; shorter on phones)
  *     rise: 0,            // px to lift the card above the point
  *     className,          // extra classes on the card
@@ -21,8 +22,9 @@ import { windowFade, follow } from './overlay.js';
  * Phones: cards dock at the bottom of the screen, stacking upward when two are up at
  * once, and the leader runs up to the point.
  */
+let serial = 0;
 export function createAnchoredLabel(overlay, opt) {
-  const { anchor, side = 'right', show = [0, 1], gap = 150, rise = 0 } = opt;
+  const { anchor, side = 'right', show = [0, 1], gap = 150, rise = 0, fade = 0.015 } = opt;
   const card = document.createElement('div');
   card.className = `glass-card glass-card--dark anchored ${opt.className || ''}`;
   if (opt.el) {
@@ -36,6 +38,7 @@ export function createAnchoredLabel(overlay, opt) {
   const leader = overlay.el('path', 'pieces__leader');
   const halo = overlay.el('circle', 'pieces__dot-halo', { r: 9 });
   const dot = overlay.el('circle', 'pieces__dot', { r: 3.2, filter: 'url(#pc-glow)' });
+  card.dataset.pc = leader.dataset.pc = dot.dataset.pc = String(++serial);   // pairs them up for QA
 
   const world = new THREE.Vector3();
   const scr = {};
@@ -45,7 +48,7 @@ export function createAnchoredLabel(overlay, opt) {
   addEventListener('resize', () => { measured = false; });
 
   function update(camera, p, dt = 1 / 60) {
-    const want = windowFade(p, show);
+    const want = opt.when ? opt.when(p) : windowFade(p, show, fade);
     if (want > 0) { anchor(world); overlay.project(world, camera, scr); }
     const target = want > 0 && scr.on ? want : 0;
     alpha = follow(alpha, target, dt, target > alpha ? 9 : 14);

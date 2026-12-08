@@ -9,18 +9,42 @@ own words or nothing at all.
 Nothing outstanding on `/book-now`: every price, time and bullet on it came from the
 old page. Items will be added here as pages 7–13 are rebuilt.
 
-## Booking widget (third-party, Unify)
+### `/gallery` — "Step Aboard" boat tour
 
-- **The widget never reports its height.** Its `ResizeObserver` is attached in a
-  mount-only effect that runs before the booking form renders, so `embed.js` never
-  receives a `unify-booking:height` message and leaves the iframe at
-  `data-min-height`. With `scrolling="no"` that clips the form — on a phone the date,
-  time and the Book button were cut off, on the old page too. There is a stopgap in
-  `book-now.html` (search `STOPGAP`) that gives the iframe room if no height message
-  arrives 4 s after it loads. Fix it in the Unify app and delete the stopgap; the host
-  side already handles real height messages (QA proves it).
-- Decide whether `data-min-height="820"` is still the right starting height once the
-  widget reports its own.
+The tour shows every space in the 59 ft model, but the site only publishes facts about
+some of them. The places below appear in the tour under a **neutral name only**
+(`confirmed: false` in `public/data/boat-tour.json`). For each one the owner answers,
+set `confirmed: true`, fill in `body` with their wording, then run `npm run tour:html`.
+
+| Place (JSON id) | Stop | Question for the owner |
+|---|---|---|
+| `foredeck` | 4 | Can guests go out on the foredeck during a trip, or is it crew-only? |
+| `radar` | 9 | Is a radar fitted and in use? Can we say so? |
+| `salon` | 13 | Is the enclosed salon open to all guests on shared tours, or only on private charters? |
+| `salon_tv` | 13 | Is there a TV in the salon, and is it used (e.g. whale footage, safety briefing)? |
+| `galley` | 14 | Is food prepared on board in the galley, or is breakfast brought aboard ready? |
+| `lower_helm` | 15 | Is the boat steered from the lower helm, the upper helm, or both? Can guests visit it? |
+| `washrooms` | 12 | How many washrooms are on board, and are they available on shared tours (the site only mentions toilets for private charters)? |
+| `cabin` | 16 | Is the forward cabin open to guests (e.g. to rest if seasick), or crew/storage only? |
+| `generator` | 17 | Is there a generator? (Only "1700 HP, 850 HP per engine" is published.) |
+
+Also confirm:
+
+- **Electronics** at the helms (chartplotter, GPS, VHF radio, horn, searchlight): the tour
+  points them out by name only. Can we say "VHF radio contact with the coastguard" or similar?
+- **Fire safety**: no extinguishers or fire suppression are mentioned anywhere on the site, so
+  the tour says nothing about them. Add a line if the owner wants one.
+- **Seat count**: the model has 49 upper-deck seats plus foredeck cushions, but the only
+  published figure is "max 120 passengers". The tour never shows a seat count; keep it that
+  way unless the owner gives a number.
+
+## Booking
+
+- `/book-now` no longer uses the Unify widget. All three forms (shared seats,
+  snorkeling & diving, private speed boat) build a WhatsApp message; nothing reaches
+  the Unify dashboard. `js/warm-booking.js` and its page includes are gone.
+- `.github/workflows/keep-booking-warm.yml` still pings the Unify backend on Render.
+  Keep it only if Unify is still used outside this site; otherwise delete it.
 
 ## Site issues (not content)
 

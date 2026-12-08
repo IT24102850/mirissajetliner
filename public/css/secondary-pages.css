@@ -1,0 +1,62 @@
+/* Shared visual language for the About, Research and Contact pages. */
+.page-hero h1 {
+  font-family: 'Sora', sans-serif;
+  font-size: clamp(36px, 5.4vw, 62px);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -.045em;
+  text-transform: uppercase;
+}
+.page-hero .eyebrow {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  letter-spacing: .22em;
+}
+.page-hero p { color: rgba(244, 250, 248, .82); }
+.research-card,
+.contact-form,
+.map-section,
+.owner-profile,
+.cta-section {
+  background: linear-gradient(145deg, rgba(255, 255, 255, .085), rgba(4, 12, 20, .58));
+  border-color: rgba(255, 255, 255, .14);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.research-card { text-align: left; min-height: 260px; position: relative; overflow: hidden; }
+.research-card::before {
+  content: '';
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  top: -72px;
+  right: -52px;
+  border: 1px solid rgba(245, 158, 11, .25);
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px rgba(245, 158, 11, .035), 0 0 0 38px rgba(245, 158, 11, .025);
+  pointer-events: none;
+}
+.research-card h3 { font-family: 'Sora', sans-serif; font-size: 18px; line-height: 1.35; }
+.research-card p { line-height: 1.75; }
+.research-card .btn--small { margin-top: 8px; text-transform: none; letter-spacing: .01em; }
+.about-content h2,
+.contact-form h3,
+.map-section h3,
+.cta-section h2 { font-family: 'Sora', sans-serif; }
+.about-content section { scroll-margin-top: 100px; }
+.about-content li::before { content: '↗'; color: var(--dawn); }
+.owner-profile .role { color: var(--dawn-soft); }
+.map-section { background-color: transparent; }
+.contact-card { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.contact-card span:first-child { font-family: 'Sora', sans-serif; font-size: 15px; }
+.contact-card span a:hover { color: var(--foam); }
+.contact-form input,
+.contact-form textarea { font-size: 15px; }
+.contact-form input:focus,
+.contact-form textarea:focus { box-shadow: 0 0 0 3px rgba(243, 163, 92, .12); }
+.btn--solid,
+.contact-form .btn { font-family: 'Inter', sans-serif; }
+.social-dock a { background: rgba(4, 12, 20, .76); }
+
+@media (max-width: 768px) {
+  .research-card { min-height: auto; }
+}

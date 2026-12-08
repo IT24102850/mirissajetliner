@@ -45,3 +45,9 @@ node_modules/
 # large source model (pipeline input, re-exportable)
 public/models/source/
 
+# Raw model downloads (1-25 MB each); optimised copies live in public/models
+assets-src/
+__pycache__/
+
+# 99A whale-shark scan: CC BY-NC (not for a commercial site), unused, and 137 MB is over GitHub's limit
+public/models/model_99a_-_whale_shark*.glb
