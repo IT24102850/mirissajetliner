@@ -78,7 +78,14 @@ export function createCards({ layer, camera, small, scene, path, root = '#world'
       const b = k < groups.length - 1 ? (g.m + groups[k + 1].m) / 2 : g.m + 0.04;
       g.list.forEach((i) => { i.win = [a, b]; });
     });
-    items.filter((i) => !i.hidden && i.my !== null).forEach((i) => { i.win = [+i.m - 0.02, i.mo ?? 9]; });
+    const fixed = items.filter((i) => !i.hidden && i.my !== null);
+    fixed.forEach((i) => { i.win = [+i.m - 0.02, i.mo ?? 9]; });
+    // a card in the sequence leaves when the next fixed card (hero, finale, footer) arrives,
+    // instead of lingering over it — the gallery's last photo sat on its finale's buttons
+    seq.forEach((i) => {
+      const next = fixed.filter((f) => f.win[0] > +i.m).reduce((a, f) => Math.min(a, f.win[0]), 9);
+      i.win[1] = Math.min(i.win[1], next);
+    });
   }
 
   // ---------- placement ----------
@@ -90,18 +97,49 @@ export function createCards({ layer, camera, small, scene, path, root = '#world'
     _u.copy(_r).cross(_f).normalize();
     return roll;
   }
+  const ctaParts = items.filter((i) => i.fx === 'cta' && i.mo != null);
+  const ctaWin = ctaParts.length ? (Math.min(...ctaParts.map((i) => +i.m - 0.02)) + Math.max(...ctaParts.map((i) => i.mo))) / 2 : null;   // mid phone window
   function layout() {
     W = innerWidth; H = innerHeight;
+    for (const it of items) if (it.el.style.display === 'none') it.el.style.display = '';   // measurable again (the next render re-hides)
     css.setSize(W, H);
     const tanH0 = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const aspect = W / H;
     const win = items.find((i) => i.fx === 'window');
     if (win) { win.el.style.width = `${Math.round(W * 0.93)}px`; win.el.style.height = `${Math.round(H * 0.88)}px`; }
+    // phones: the cards live between the nav and the Book bar
+    const band = [64, H - (W < 760 ? 86 : 12)];
+    // the finale's pieces (panel, button, links) are placed by fractions of the screen height; on a
+    // short screen those fractions overlap them, so if they would, stack them by their real heights
+    const stackY = new Map();
+    const parts = small ? ctaParts.filter((i) => !i.hidden && i.my !== null).sort((a, b) => b.my - a.my) : [];
+    if (parts.length > 1) {
+      const hs = parts.map((i) => i.el.offsetHeight), cs = parts.map((i) => H / 2 - (i.my * H) / 2);
+      const clash = cs[0] - hs[0] / 2 < band[0] || cs[cs.length - 1] + hs[hs.length - 1] / 2 > band[1]
+        || parts.some((_, k) => k && cs[k] - hs[k] / 2 < cs[k - 1] + hs[k - 1] / 2);
+      if (clash) {
+        const gap = 10, total = hs.reduce((a, b) => a + b, 0) + gap * (parts.length - 1);
+        let t = Math.max(band[0], (band[0] + band[1]) / 2 - total / 2);
+        parts.forEach((pt, k) => { stackY.set(pt, (H - 2 * (t + hs[k] / 2)) / H); t += hs[k] + gap; });
+      }
+    }
     for (const it of items) {
       const phone = small && it.fx !== 'window' && !it.hidden;
-      const at = phone && it.fx !== 'cta' ? +it.m : it.at;   // the finale keeps its final-hold framing
+      // phones frame each card for the camera at its own hold (m). A finale with an end (mo) is only
+      // on screen inside that window, so its pieces share one frame mid-window — framed for p=1 it
+      // showed at ~55% size with ~8 px links. A finale without one keeps the p=1 framing.
+      const at = !phone ? it.at : it.fx === 'cta' ? (it.mo != null && ctaWin ? ctaWin : it.at) : +it.m;
       const x = phone ? it.mx : it.x;
-      const y = phone ? (it.my ?? -0.42) : it.y;
+      let y = phone ? (it.my ?? -0.42) : it.y;
+      if (stackY.has(it)) y = stackY.get(it);
+      else if (phone) {
+        // keep the card inside the band (a phone turned sideways is only ~390 px tall: the hero,
+        // framed for portrait, ran up under the nav). Only moves cards that would overflow.
+        const h = it.el.offsetHeight, [top, bottom] = band;
+        const c = H / 2 - (y * H) / 2;
+        const cc = h >= bottom - top ? (top + bottom) / 2 : Math.min(Math.max(c, top + h / 2), bottom - h / 2);
+        y = (H - 2 * cc) / H;
+      }
       const d = phone ? (it.fx === 'cta' ? 12 : 10) : it.d;
       frameAt(at);
       // pages whose lens changes along the path (fovAt: base FOV at p) lay each card out with the
@@ -188,8 +226,12 @@ export function createCards({ layer, camera, small, scene, path, root = '#world'
       const blur = 10 * (1 - a) + 6 * (1 - b);
       const opR = Math.round(op * 1000) / 1000;
       if (opR !== it.op) {
+        // phones: a card at 0 leaves the render (CSS3DRenderer sets display:none on invisible
+        // objects) — no per-frame transform, no composited layer. Desktop keeps them in, so
+        // tabbing onto an off-screen card can still fly the camera to it.
+        if (small) o.visible = opR > 0;
         it.el.style.opacity = String(opR);
-        it.el.style.filter = blur > 0.3 && opR > 0 ? `blur(${blur.toFixed(1)}px)` : '';
+        if (!small) it.el.style.filter = blur > 0.3 && opR > 0 ? `blur(${blur.toFixed(1)}px)` : '';   // phones: opacity only (a moving filter re-rasters the card every frame)
         const live = opR > 0.6;
         it.el.classList.toggle('is-live', live);
         it.el.style.pointerEvents = live ? 'auto' : 'none';

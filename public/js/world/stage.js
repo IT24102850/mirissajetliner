@@ -134,6 +134,9 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
   const SUN = sunVector(env.sun);
   const quality = { small, tier: 0 };
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: 'high-performance', stencil: false });
+  // the per-program error check forces a synchronous link wait on first use; shaders are
+  // fixed and tested, so only pay for it while debugging
+  renderer.debug.checkShaderErrors = new URLSearchParams(location.search).has('glcheck');
   const maxDpr = small ? 1.25 : 1.75;
   let dpr = Math.min(devicePixelRatio || 1, maxDpr);
   renderer.setPixelRatio(dpr);
@@ -250,15 +253,60 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
 
   // ---------- Loading: the cast one model at a time in the page's order;
   //            the boat (if the page has one) streams alongside from the start ----------
-  // Link an object's above-water shader variants without blocking (KHR_parallel_shader_compile).
-  // Programs are keyed on the bound render target, so bind the one the opening shot draws into.
-  function precompileAbove(obj) {
+  // Link an object's shader variants without blocking (KHR_parallel_shader_compile).
+  // Above and below water are different programs (the underwater rig has an extra rim light),
+  // and programs are keyed on the bound render target, so each is compiled in its own dressing
+  // into the target it's drawn into. Without the underwater set, the first dive — or a dolphin
+  // breaking the surface — compiled every material on the main thread mid-scroll.
+  const uploaded = new WeakSet();
+  function upload(obj) {
+    // compileAsync links programs but leaves textures to their first draw: a 2048² map then
+    // uploads (and mipmaps) mid-scroll the moment its animal swims into view
+    obj.traverse((o) => {
+      if (!o.material) return;
+      for (const m of [].concat(o.material)) for (const k in m) {
+        const t = m[k];
+        if (t && t.isTexture && !t.isRenderTargetTexture && t.image && !uploaded.has(t)) { uploaded.add(t); try { renderer.initTexture(t); } catch (e) { /* uploads on first draw */ } }
+      }
+    });
+  }
+  const inScene = (o) => { for (let q = o; q; q = q.parent) if (q === scene) return true; return false; };
+  // one dressing, now: programs are created synchronously (the shader text is built on the main
+  // thread), the link runs in the background; resolves once linked
+  function compileFor(obj, m) {
     const wasAbove = scene.fog === fogAbove, rt = renderer.getRenderTarget();
-    let pr = Promise.resolve();
-    try { st.dress('above'); renderer.setRenderTarget(split.rtA); pr = renderer.compileAsync(obj, camera, scene); } catch (e) { /* first sight compiles instead */ }
+    const prs = [];
+    try {
+      st.dress(m); renderer.setRenderTarget(m === 'above' ? split.rtA : split.rtB);
+      if (!inScene(obj)) prs.push(renderer.compileAsync(obj, camera, scene));
+      else {
+        // An object already in the scene is compiled as the whole scene: compileAsync(obj, cam, scene)
+        // counts obj's lights once for the scene and again for obj, so its programs came out keyed for
+        // the wrong light count. (Cached programs are a lookup; hidden objects — the splash, the wake —
+        // get linked too.) The other half's group sits out so it isn't compiled for the wrong lights.
+        const other = m === 'above' ? below.group : above.group, i = scene.children.indexOf(other);
+        if (i >= 0) scene.children.splice(i, 1);
+        try { prs.push(renderer.compileAsync(scene, camera)); } finally { if (i >= 0) scene.children.splice(i, 0, other); }
+      }
+      // the over-under composite: its quad is drawn on its own (no lights) the first time the camera meets the surface
+      if (m === 'below') prs.push(renderer.compileAsync(split.quad._mesh, camera));
+    } catch (e) { /* first sight compiles instead */ }
     renderer.setRenderTarget(rt);
     st.dress(wasAbove ? 'above' : 'below');
-    return Promise.race([pr.catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
+    return Promise.all(prs.map((p) => p.catch(() => {})));
+  }
+  const capped = (p) => Promise.race([p, new Promise((r) => setTimeout(r, 4000))]);
+  /**
+   * precompile(obj)          → above water now (resolves once linked, capped at 4 s), underwater in a
+   *                            later task — building both sets of shader text at once was one ~2× longer freeze
+   * precompile(obj, modes)   → exactly these dressings, now (for callers that flip material state around it)
+   */
+  function precompile(obj, modes) {
+    upload(obj);
+    if (modes) return capped(Promise.all(modes.map((m) => compileFor(obj, m))));
+    const first = compileFor(obj, 'above');
+    first.then(() => setTimeout(() => compileFor(obj, 'below'), 0));
+    return capped(first);
   }
   // The boat goes first and alone: it is in the opening shot, the animals only show up
   // further down the journey, so they must not split its bandwidth.
@@ -266,10 +314,12 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
   const boatP = above.boat.visible
     ? loadGLB(JETLINER_URL).then((g) => {
       const model = above.prepBoat(g);
-      return precompileAbove(model).then(() => { above.boat.add(model); boatReady = true; });
+      return precompile(model).then(() => { above.boat.add(model); boatReady = true; });
     }).catch((e) => console.warn('[world] boat failed', e))
     : Promise.resolve();
-  const castP = load.reduce((chain, kind) => chain.then(() => creatures.load(kind)), boatP);
+  // each animal links its programs (both dressings) as soon as it arrives — on a slow phone the
+  // visitor is often already scrolling toward it while the rest of the cast downloads
+  const castP = load.reduce((chain, kind) => chain.then(() => creatures.load(kind)).then(() => precompile(creatures.group)), boatP);
   // Keep the poster up until the opening shot is complete (boat in), capped so a slow
   // network still gets the live ocean after a few seconds.
   let revealOk = !above.boat.visible;
@@ -294,6 +344,9 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
         groups.forEach((g) => ready.push(renderer.compileAsync(g, camera, scene)));
         swap.forEach(([o, m]) => { o.material = m; });
       }
+      // and above water: the boat, the fluke and anything that breaches
+      st.dress('above'); renderer.setRenderTarget(split.rtA);
+      ready.push(renderer.compileAsync(both, camera, scene));
       Promise.all(ready).catch(() => {});
     } catch (e) { /* first sight compiles instead */ }
     renderer.setRenderTarget(rt);
@@ -316,11 +369,28 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
     const env = { above: pm.fromScene(envScene, 0.02).texture, below: pm.fromScene(gScene, 0.03).texture };
     pm.dispose();
     occ = { r2, occluders, env, mats: [], matsAt: 0, w: 0, h: 0 };
+    // r2 is its own GL context: nothing compiled on the main renderer carries over. Link the
+    // boat's and the cast's programs here too, off the main thread, or the first animal to
+    // cross a card stalls the scroll for ~0.5 s per material.
+    allLoaded.then(() => {
+      const keep = { a: above.group.visible, b: below.group.visible, env: scene.environment, fog: scene.fog, la: lightsAbove.visible, lb: lightsBelow.visible };
+      try {
+        above.group.visible = false; below.group.visible = false;
+        for (const up of [true, false]) {
+          lightsAbove.visible = up; lightsBelow.visible = !up;
+          scene.fog = up ? fogAbove : fog;
+          scene.environment = up ? occ.env.above : occ.env.below;
+          r2.compileAsync(both, camera, scene).catch(() => {});
+        }
+      } catch (e) { /* first sight compiles instead */ }
+      above.group.visible = keep.a; below.group.visible = keep.b; scene.environment = keep.env; scene.fog = keep.fog;
+      lightsAbove.visible = keep.la; lightsBelow.visible = keep.lb;
+    });
   }
   function renderOcclusion(active) {
     if (!occ) return;
     const { r2 } = occ;
-    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const w = W, h = H;   // the main canvas size from resize() — reading clientWidth here forced a layout every frame
     if (w !== occ.w || h !== occ.h) { occ.w = w; occ.h = h; r2.setPixelRatio(dpr); r2.setSize(w, h, false); }
     if (!active || quality.tier >= 3) { if (occ.dirty) { r2.clear(); occ.dirty = false; } return; }
     if (performance.now() - occ.matsAt > 2000) { occ.mats = creatures.materials().concat(boatMaterials()); occ.matsAt = performance.now(); }
@@ -412,8 +482,8 @@ export function createStage(canvas, { small, path, env: envIn = 'dawn', cast = [
   if (new URLSearchParams(location.search).has('debug')) window.__stage = { scene, camera, above, below, creatures, bloom, bokeh, grade, renderer };
   return {
     render, resize, allLoaded, quality, camera, scene, renderer, setupOcclusion, renderOcclusion, creatures, above,
-    /** compile an object's shaders off the main thread before it's first seen (above-water dressing) */
-    precompile: (obj) => precompileAbove(obj),
+    /** compile an object's shaders off the main thread before it's first seen (above + below dressings) */
+    precompile: (obj, modes) => precompile(obj, modes),
     /** the underwater group: page-added 3D (sonar rings…) goes here so it's precompiled and hidden above the surface */
     water: below.group,
     setFocus(d) { bokeh.uniforms.focus.value = d; },

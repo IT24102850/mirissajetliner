@@ -12,6 +12,7 @@ export function createFleetViewer(canvas, card, { small }) {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch (e) { return { update() {} }; }
+  renderer.debug.checkShaderErrors = false;
   renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -40,15 +41,17 @@ export function createFleetViewer(canvas, card, { small }) {
     const model = fitJetliner(gltf, 15);
     // sit the keel on the contact disc
     model.position.y = -0.95 - new THREE.Box3().setFromObject(model).min.y;
-    turn.add(model);
-    ready = true;
-    card.classList.add('has-3d');
+    // link the boat's programs off the main thread before the first draw (a sync compile
+    // here stalled the scroll ~0.7 s on phones the moment the Fleet card arrived)
+    return Promise.race([renderer.compileAsync(model, camera, scene).catch(() => {}), new Promise((r) => setTimeout(r, 4000))])
+      .then(() => { turn.add(model); ready = true; card.classList.add('has-3d'); });
   }).catch(() => {});
 
-  let w = 0, h = 0;
+  let w = 0, h = 0, n = 0;
   return {
     update(time, active) {
       if (!active || !ready) return;
+      if (small && (n++ & 1)) return;   // phones: a slowly turning boat reads the same at 30 fps
       const cw = canvas.clientWidth, ch = canvas.clientHeight;
       if (cw !== w || ch !== h) { w = cw; h = ch; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
       turn.rotation.y = time * 0.25;

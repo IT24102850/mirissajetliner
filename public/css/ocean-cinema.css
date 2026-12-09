@@ -547,3 +547,50 @@ html.no-webgl .page-hero {
     display: none;
   }
 }
+
+/* ===== PHONES: one bottom bar, nothing floating over the copy =====
+   The explorer pills, the film dock and the social column were all fixed over the text, and the
+   film dock (z 960) sat on top of the Book bar. On a phone: the film dock rides just above the
+   Book bar and under the menu sheet, the explorer is dropped, and the socials become a row at the
+   end of the page. */
+@media (max-width: 759px) {
+  .ocean-explorer { display: none !important; }
+  .cinema-dock {
+    left: 10px;
+    right: auto;
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 74px);
+    z-index: 44 !important;
+    padding: 4px 12px 4px 4px;
+  }
+  .cinema-dock__btn { min-height: 36px; padding: 0 14px; }
+  .cinema-dock__telemetry { font-size: 11px; }
+  .species-spotlight { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 126px); z-index: 46; }
+  .social-dock {
+    position: static !important;
+    z-index: auto !important;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px !important;
+    padding: 8px 16px 0;
+  }
+  .social-dock a { width: 44px !important; height: 44px !important; }
+  body { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }
+  .cinema-grain { display: none; }
+}
+body.menu-open .cinema-dock,
+body.menu-open .ocean-explorer,
+body.menu-open .species-spotlight,
+body.menu-open .social-dock,
+body.menu-open .depth-rail { visibility: hidden; }
+/* touch screens between phone and desktop (tablets, phones turned sideways): same declutter, with
+   no Book bar below (that bar is phone-portrait only) */
+@media (min-width: 760px) and (max-width: 1199px) and (pointer: coarse), (min-width: 760px) and (max-height: 500px) and (pointer: coarse) {
+  .ocean-explorer, .depth-rail { display: none !important; }
+  .cinema-grain { display: none; }   /* a full-screen layer animating every frame, over the live sea */
+  .cinema-dock { left: 12px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 44 !important; }
+  .social-dock { position: static !important; z-index: auto !important; flex-direction: row !important; flex-wrap: wrap; justify-content: center; gap: 10px !important; padding: 8px 16px 0; }
+  body { padding-bottom: 64px; }
+}
+/* the old cinema footer: thumb-height links on touch screens */
+@media (pointer: coarse) { footer li a { display: inline-flex; align-items: center; min-height: 36px; } }

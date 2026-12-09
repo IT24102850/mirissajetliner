@@ -7,6 +7,8 @@
 const root = document.documentElement;
 const calm = root.classList.contains('motion-calm');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const phone = matchMedia('(max-width: 759px), (max-height: 500px) and (pointer: coarse)').matches;
+const deblur = !calm && !phone;   // the de-blur entrance re-rasters each card per frame: desktop only
 const gsap = window.gsap, ST = window.ScrollTrigger;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -61,11 +63,19 @@ const dashes = $$('a', chapters);
 const chapterTargets = [$('#species'), $('#responsible-whale-watching'), $('.row--final')];
 const footer = $('.bfoot');
 let ticking = false;
+// --depth lives on the CSS ocean layer, its only reader: set on <html> it was inherited by every
+// element, so each scroll frame restyled the whole page (~30 ms a frame on a mid-range phone).
+const oceanCss = $('.ocean-css') || root;
 function onScroll() {
   ticking = false;
+  // all layout reads first, then the writes — a read after a write forces a synchronous restyle
   const y = scrollY, vh = innerHeight;
   const max = Math.max(1, root.scrollHeight - vh);
-  root.style.setProperty('--depth', (y / max).toFixed(4));
+  const footTop = footer.getBoundingClientRect().top;
+  let on = 0;
+  chapterTargets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < vh * 0.55) on = i; });
+
+  oceanCss.style.setProperty('--depth', (y / max).toFixed(4));
   nav.classList.toggle('is-stuck', y > 10);
 
   // hero title drifts up at half speed and fades; the dashes ride with it, then dock
@@ -74,12 +84,13 @@ function onScroll() {
   heroInner.style.opacity = String(1 - k);
   const docked = y > vh * 0.42;
   chapters.classList.toggle('is-docked', docked);
-  chapters.classList.toggle('is-hidden', (y > vh * 0.22 && !docked) || footer.getBoundingClientRect().top < vh - 40);
+  chapters.classList.toggle('is-hidden', (y > vh * 0.22 && !docked) || footTop < vh - 40);
   chapters.style.transform = docked || calm ? 'translateX(-50%)' : `translate3d(-50%, ${(y * 0.5).toFixed(1)}px, 0)`;
 
-  let on = 0;
-  chapterTargets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < vh * 0.55) on = i; });
-  dashes.forEach((d, i) => { d.classList.toggle('is-on', i === on); if (i === on) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
+  dashes.forEach((d, i) => {
+    if (d.classList.toggle('is-on', i === on)) { if (d.getAttribute('aria-current') !== 'step') d.setAttribute('aria-current', 'step'); }
+    else if (d.hasAttribute('aria-current')) d.removeAttribute('aria-current');
+  });
 }
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 addEventListener('resize', onScroll);
@@ -103,10 +114,10 @@ if (gsap && ST) {
   gsap.registerPlugin(ST);
   rows.forEach((row) => {
     const cards = $$('.card', row);
-    gsap.set(cards, { opacity: 0, y: 40, scale: 0.96, filter: calm ? 'none' : 'blur(6px)' });
+    gsap.set(cards, { opacity: 0, y: 40, scale: 0.96, filter: deblur ? 'blur(6px)' : 'none' });
     cards.forEach((c) => c.classList.add('is-in'));
     gsap.to(cards, {
-      opacity: 1, y: 0, scale: 1, filter: calm ? 'none' : 'blur(0px)',
+      opacity: 1, y: 0, scale: 1, filter: deblur ? 'blur(0px)' : 'none',
       duration: calm ? 0.4 : 0.85, ease: 'power3.out', stagger: 0.09,
       scrollTrigger: { trigger: row, start: 'top 88%', toggleActions: 'play none none reverse' },
       // a filtered card can't backdrop-blur what's behind it: drop the filter once it's in

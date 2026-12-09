@@ -36,7 +36,7 @@ export function crossing(band, { dir = 1, width = 60, dy = 0, dz = 0 } = {}) {
 }
 
 export function bootDive({ keys = DIVE, env = 'calm', cast = [], load = [], above = {}, below = {}, scenes, look, onFrame }) {
-  const small = matchMedia('(max-width: 759px)').matches;
+  const small = matchMedia('(max-width: 759px), (max-height: 500px) and (pointer: coarse)').matches;
   return createWorld({
     keys, scenes, env, cast, load, look, onFrame,
     above: { boat: false, fluke: false, birds: 4, ...above },

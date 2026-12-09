@@ -224,3 +224,13 @@ body.menu-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .site-links a::after { transition: none; }
 }
+
+/* iOS Safari zooms the whole page into any field set under 16 px: keep phone fields at 16 */
+@media (max-width: 759px) and (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
+.nav-right > * { flex-shrink: 0; }
+@media (max-width: 759px), (pointer: coarse) { .wordmark { padding-block: 12px; } }
+/* a phone turned sideways (short touch screen): phone navigation, no desktop anchor row */
+@media (max-height: 500px) and (pointer: coarse) {
+  .site-links, .anchors { display: none !important; }
+  .nav-right #menuOpen { display: inline-grid; }
+}

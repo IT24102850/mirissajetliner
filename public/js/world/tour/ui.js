@@ -159,6 +159,10 @@ export function createTourUI({ world, rig, hotspots, content, small, calm, onFoc
   const _p = new THREE.Vector3(), _f = new THREE.Vector3();
   const cam = world.stage.camera;
   let mapT = 0;
+  // innerWidth/innerHeight force a style + layout flush when read after a style write — inside
+  // the pin loop that was a full restyle per pin per frame. Read them on resize only.
+  let VW = innerWidth, VH = innerHeight;
+  addEventListener('resize', () => { VW = innerWidth; VH = innerHeight; });
   function update({ stop, t, past, dt }) {
     if (stop !== curStop) {
       curStop = stop;
@@ -183,8 +187,8 @@ export function createTourUI({ world, rig, hotspots, content, small, calm, onFoc
         _p.copy(pin.w).project(cam);
         const vis = _p.z < 1 && Math.abs(_p.x) < 1.05 && Math.abs(_p.y) < 1.05;
         pin.el.hidden = !vis;
-        if (vis) pin.el.style.transform = `translate3d(${((_p.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px, ${((-_p.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px, 0)`;
-        if (vis && popPin === pin) { pop.style.transform = `translate3d(${Math.min(innerWidth - 280, (_p.x * 0.5 + 0.5) * innerWidth + 16).toFixed(1)}px, ${((-_p.y * 0.5 + 0.5) * innerHeight - 20).toFixed(1)}px, 0)`; }
+        if (vis) pin.el.style.transform = `translate3d(${((_p.x * 0.5 + 0.5) * VW).toFixed(1)}px, ${((-_p.y * 0.5 + 0.5) * VH).toFixed(1)}px, 0)`;
+        if (vis && popPin === pin) { pop.style.transform = `translate3d(${Math.min(VW - 280, (_p.x * 0.5 + 0.5) * VW + 16).toFixed(1)}px, ${((-_p.y * 0.5 + 0.5) * VH - 20).toFixed(1)}px, 0)`; }
       } else if (!pin.el.hidden) pin.el.hidden = true;
     }
     // minimap marker (10 Hz is plenty)
