@@ -231,7 +231,8 @@ export function createRig({ stage, small, calm, hotspots }) {
   /** install a parsed glTF (exterior first, then the full build); resolves once it's on screen */
   async function setModel(gltf, kind) {
     const next = build(gltf, kind);
-    try { await stage.precompile(next.scene); } catch (e) { /* compiles on first sight instead */ }
+    // the exterior build is swapped out for the full one before the tour dives: above-water set only
+    try { await stage.precompile(next.scene, kind === 'exterior' ? ['above'] : undefined); } catch (e) { /* compiles on first sight instead */ }
     if (cur) { bob.remove(cur.scene); }
     bob.add(next.scene);
     cur = next;
@@ -241,10 +242,24 @@ export function createRig({ stage, small, calm, hotspots }) {
   /** compile the cutaway/x-ray/pulse states once up front, so the first time they show doesn't hitch */
   function prewarm() {
     if (!cur) return;
+    // Compile the model, the jackets and a pulse probe — not `bob`: bob holds the lamp pool and is
+    // already in the scene, and compiling an object that's in its target scene counts its lights
+    // twice, so every program came out with the wrong light count and compiled again on first sight.
     const probe = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.01, 0.01), pulseMat);
-    bob.add(probe);
-    const was = U.uXray.value; U.uXray.value = 0.0;
-    stage.precompile(bob).catch(() => {}).finally(() => { bob.remove(probe); U.uXray.value = was; });
+    const solid = Promise.all([cur.scene, jackets, probe].map((o) => stage.precompile(o)));
+    // The x-ray and the canopy fade switch shell materials to transparent, which is another program
+    // (no OPAQUE define; double-sided ones draw in two passes) — link that state too, or each compiles
+    // on the main thread the first time it fades. Programs are created synchronously, so the flag is
+    // only flipped around the call; one dressing per task keeps frames flowing in between.
+    const seeThrough = (mode) => {
+      const keep = [...cur.shellMats].map((m) => [m, m.transparent]);
+      keep.forEach(([m]) => { m.transparent = true; });
+      const pr = stage.precompile(cur.scene, [mode]);
+      keep.forEach(([m, t]) => { m.transparent = t; });
+      return pr;
+    };
+    const nextTask = () => new Promise((r) => setTimeout(r, 0));
+    solid.then(nextTask).then(() => seeThrough('above')).then(nextTask).then(() => seeThrough('below')).catch(() => {});
   }
 
   function highlight(zoneNames) {
@@ -266,7 +281,7 @@ export function createRig({ stage, small, calm, hotspots }) {
   }
 
   // ---------- per frame ----------
-  const st = { wipeT: -1, lastT: 0, run: 0, lampT: 0 };
+  const st = { wipeT: -1, lastT: 0, run: 0, lampT: 0, chartAt: -1 };
   /**
    * k: { t, time, dt, onboard, inside, xray, cut:{amt,cut}, canopy, run, underway, visible(z), camPos }
    */
@@ -361,7 +376,8 @@ export function createRig({ stage, small, calm, hotspots }) {
       if (pulse.t >= 1.2) { pulse.meshes.forEach((m) => m.parent && m.parent.remove(m)); pulse.meshes = []; }
     }
     // screens
-    if (t > 0.36 && t < 0.42 || t > 0.7 && t < 0.77) drawChart(time);
+    // the dot crawls (one lap per 20 s): 10 redraws a second look identical and skip 5 of 6 canvas uploads
+    if ((t > 0.36 && t < 0.42 || t > 0.7 && t < 0.77) && time - st.chartAt > 0.1) { st.chartAt = time; drawChart(time); }
     // wake
     wake.visible = k.underway > 0.01;
     wakeMat.uniforms.uA.value = k.underway; wakeMat.uniforms.uT.value = time;

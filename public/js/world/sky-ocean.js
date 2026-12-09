@@ -103,7 +103,13 @@ export function createAbove({ quality, env, sun: SUN, boat: boatOpt = { at: [11,
   group.add(birds.group);
   // keep the birds out of the mirror pass — reflected, they read as debris
   const mirror = water.onBeforeRender;
-  water.onBeforeRender = function (...args) { birds.group.visible = false; mirror.apply(this, args); birds.group.visible = true; };
+  // phones: refresh the reflection every other frame — at sea a one-frame-old mirror is invisible,
+  // and it's a whole extra render of the scene
+  let mirrorN = 0;
+  water.onBeforeRender = function (...args) {
+    if (quality.small && (mirrorN++ & 1)) return;
+    birds.group.visible = false; mirror.apply(this, args); birds.group.visible = true;
+  };
 
   // ---------- Fluke-up dive + splash ----------
   const fluke = makeFluke();

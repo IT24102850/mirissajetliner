@@ -690,22 +690,22 @@
   const sectionIds = Array.from(marks).map(m => m.dataset.target);
   const sections = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
 
+  // once per frame, all reads before the writes (a read after a style write forces a layout)
+  let railQueued = false;
   function updateRail() {
-    const scrollTop = window.scrollY;
-    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    railQueued = false;
+    const scrollTop = window.scrollY, vh = window.innerHeight;
+    const scrollable = document.documentElement.scrollHeight - vh;
+    let activeIndex = 0;
+    sections.forEach((sec, i) => { if (sec.getBoundingClientRect().top < vh * 0.5) activeIndex = i; });
+
     const pct = scrollable > 0 ? Math.min(100, Math.max(0, (scrollTop / scrollable) * 100)) : 0;
     if (railFill) railFill.style.height = pct + '%';
     if (mobileProgress) mobileProgress.style.width = pct + '%';
-
-    let activeIndex = 0;
-    sections.forEach((sec, i) => {
-      const rect = sec.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.5) activeIndex = i;
-    });
     marks.forEach((m, i) => m.classList.toggle('active', i === activeIndex));
   }
 
-  document.addEventListener('scroll', () => { requestAnimationFrame(updateRail); }, { passive: true });
+  document.addEventListener('scroll', () => { if (!railQueued) { railQueued = true; requestAnimationFrame(updateRail); } }, { passive: true });
   updateRail();
 
   // Click on depth mark scrolls to section

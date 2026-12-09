@@ -807,3 +807,61 @@ body.dive { --intro-h: 115vh; }
   .photo-card { width: 300px; padding: 8px; }
   .photo-card img { height: 200px; }
 }
+
+/* ======================================================================
+   PHONES — legibility over the bright dawn sky, and thumb-sized targets
+   ====================================================================== */
+/* amber eyebrows over the pale sky vanished behind a single soft shadow: hold them with a tight
+   dark edge plus a wide halo */
+.page-intro .eyebrow, .scene-head .eyebrow, .hero-copy__eyebrow, .tour-deck__head .eyebrow {
+  text-shadow: 0 1px 2px rgba(4,12,20,.9), 0 0 10px rgba(4,12,20,.85), 0 0 24px rgba(4,12,20,.6);
+}
+.nav-right > * { flex-shrink: 0; }
+@media (max-width: 759px), (pointer: coarse) {     /* phones, and tablets / touch laptops */
+  .wordmark { padding-block: 12px; }                 /* same look, a 40 px tall hit area */
+  .anchors a { display: inline-flex; align-items: center; min-height: 36px; }
+  .btn-amber--xs { min-height: 36px; }
+  .site-footer ul { gap: 0; }
+  .site-footer a { min-height: 36px; }
+  .site-footer__social { flex-wrap: wrap; }
+  .site-footer__social a { width: 42px; height: 42px; }
+  .site-footer__view { min-height: 36px; }
+  .link-arrow { min-height: 40px; }
+  .intro-contact a { min-height: 36px; }
+}
+
+/* iOS Safari zooms the whole page into any field set under 16 px: keep phone fields at 16 */
+@media (max-width: 759px) and (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
+/* cards inside panels: two rounds of padding left ~235 px of text on a 360 px phone */
+@media (max-width: 759px) {
+  .panel-wrap { width: calc(100% - 24px); }
+  .panel { padding: 22px 14px; }
+  .panel .glass-card { padding: 18px 16px; }
+}
+/* a phone turned sideways (short touch screen): phone navigation, no desktop anchor row */
+@media (max-height: 500px) and (pointer: coarse) {
+  .site-links, .anchors { display: none !important; }
+  .nav-right #menuOpen { display: inline-grid; }
+}
+@media (max-height: 500px) and (pointer: coarse) {
+  .scroll-cue { display: none; }                    /* collided with the hero links */
+  .cta-panel { padding: 22px 22px 20px; }
+  .cta-panel__h { font-size: 28px; }
+}
+
+/* ---------- Phones over the live 3D sea: no backdrop blur ----------
+   The canvas changes every frame, so every frosted pane over it is re-blurred every frame —
+   on a phone GPU that costs more than the ocean itself. A denser tint keeps the text readable. */
+@media (max-width: 759px), (max-height: 500px) and (pointer: coarse) {
+  body[data-world] .glass, body[data-world] .glass-card, body[data-world] .glass-chip,
+  body[data-world] .glass-icon-btn, body[data-world] .faq, body[data-world] .card.is-wet::before {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  body[data-world] .glass, body[data-world] .glass-card:not(.glass-card--solid) {
+    background: linear-gradient(180deg, rgba(14,32,46,.86), rgba(5,14,22,.88));
+  }
+  body[data-world] .glass-chip, body[data-world] .glass-icon-btn { background: rgba(8,22,33,.82); }
+  body[data-world] .faq { background: rgba(8,27,41,.88); }
+  body[data-world] .site-nav.is-stuck { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(4,12,20,.94); }
+  body[data-world] .menu-sheet { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(4,12,20,.97); }
+}

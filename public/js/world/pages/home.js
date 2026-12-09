@@ -72,6 +72,13 @@ function look(p, L, under) {
   L.scatterCol.lerp(AMBER, smooth(0.9, 1, p));
 }
 
+const last = new WeakMap();
+function put(el, k, v) {
+  let m = last.get(el); if (!m) last.set(el, (m = {}));
+  if (m[k] === v) return false;
+  m[k] = v; el.style.setProperty(k, v); return true;
+}
+
 export async function boot() {
   const { createFleetViewer } = await import('../fleet-viewer.js');
   const timeline = document.getElementById('timeline');
@@ -87,13 +94,13 @@ export async function boot() {
     look,
     cards: { root: '#world', chips: { gather: [0.7, 0.78], merge: [0.84, 0.9] }, iso: [0, 0.08] },
     onFrame(p, dt, time) {
+      // custom properties restyle their whole subtree: write only on change, and only where seen
       if (timeline) {
         const f = clamp01((p - 0.245) / (0.34 - 0.245));
-        timeline.style.setProperty('--fill', f.toFixed(3));
-        tlRows.forEach((li, i) => li.classList.toggle('is-reached', f >= i / (tlRows.length - 1) - 0.001));
+        if (put(timeline, '--fill', f.toFixed(3))) tlRows.forEach((li, i) => li.classList.toggle('is-reached', f >= i / (tlRows.length - 1) - 0.001));
       }
-      if (map) map.style.setProperty('--draw', smooth(small ? 0.69 : 0.585, small ? 0.715 : 0.625, p).toFixed(3));
-      if (corner) corner.style.setProperty('--sweep', `${(90 + Math.sin(time * 0.6) * 40).toFixed(1)}deg`);
+      if (map) put(map, '--draw', smooth(small ? 0.69 : 0.585, small ? 0.715 : 0.625, p).toFixed(3));
+      if (corner && p > 0.8) put(corner, '--sweep', `${(90 + Math.sin(time * 0.6) * 40).toFixed(0)}deg`);
       fleet?.update(time, p > 0.34 && p < 0.55);
     },
   });

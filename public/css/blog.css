@@ -156,7 +156,7 @@ main, .bfoot { position: relative; z-index: 1; }
   margin-bottom: 8px;
 }
 .hero__title span + span { margin-top: 0; }
-.hero__eyebrow { margin-bottom: 20px; color: var(--amber-txt); font-size: 10px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; }
+.hero__eyebrow { margin-bottom: 20px; color: var(--amber-txt); font-size: 11px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; }
 .hero__copy { max-width: 380px; margin: 18px auto 0; font-size: 14px; color: rgba(255, 255, 255, .84); text-shadow: 0 1px 12px rgba(6, 18, 28, .5); }
 .hero__search {
   display: flex;
@@ -181,6 +181,7 @@ main, .bfoot { position: relative; z-index: 1; }
   display: flex; gap: 8px; transition: opacity .35s ease;
 }
 .chapters a { display: block; padding: 10px 0; }
+@media (pointer: coarse) { .chapters a { padding: 19px 0; } .hero__search input { align-self: stretch; } }
 .chapters a::before { content: ''; display: block; width: 34px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .25); transition: background .3s, box-shadow .3s; }
 .chapters a.is-on::before { background: #fff; box-shadow: 0 0 8px rgba(255, 255, 255, .6); }
 .chapters.is-docked { position: fixed; top: auto; bottom: 14px; padding: 2px 12px; border-radius: 999px; background: rgba(6, 18, 28, .35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
@@ -502,7 +503,7 @@ body.drawer-open { overflow: hidden; }
   .card--split .card__window--side { margin: -10px -10px 0; min-height: 150px; }
   .card--book { padding: 32px 20px; }
   .card--book h2 { font-size: 28px; }
-  .btn-amber { min-width: 0; width: 100%; }
+  .card .btn-amber { min-width: 0; width: 100%; }
   .bfoot { flex-direction: column; gap: 10px; text-align: center; padding-bottom: 70px; }
   .bfoot__contact { margin: 0; }
   .drawer__panel { width: 100%; }
@@ -515,3 +516,13 @@ body.drawer-open { overflow: hidden; }
 
 /* ---------- Static mode (no WebGL / ?static=1 / Simple view) ---------- */
 .mode-static .card__ghost { opacity: .28; }
+
+/* Phones: the cards sit over the animated god rays, so a frosted pane is re-blurred every frame
+   for every card on screen. Use the no-backdrop fallback look there (the panes the page already
+   ships for browsers without backdrop-filter). Transient overlays (menu, drawer) keep their glass. */
+@media (max-width: 759px), (max-height: 500px) and (pointer: coarse) {
+  .card, .chapters.is-docked, .bnav.is-stuck, .bnav__search { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .card { background: linear-gradient(135deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .02)), rgba(6, 18, 28, .72); }
+  .chapters.is-docked { background: rgba(6, 18, 28, .78); }
+  .bnav.is-stuck { background: rgba(6, 18, 28, .92); }
+}

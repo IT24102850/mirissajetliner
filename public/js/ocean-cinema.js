@@ -2062,8 +2062,14 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
     return `${hh}:${mm} HRS`;
   }
 
-  function animate() {
+  let lastDraw = 0;
+  function animate(now) {
     requestAnimationFrame(animate);
+    /* 120 Hz phones: draw every other refresh. Rendering at 120 doubles the GPU load and the phone
+       heats up and throttles within a minute; 90 Hz screens (11.1 ms) still draw every frame. */
+    now = now || performance.now();
+    if (lowPower && now - lastDraw < 10) return;
+    lastDraw = now;
 
     /* A hidden tab still runs this loop in some browsers, and on a laptop
        that is a WebGL scene quietly draining the battery behind someone's

@@ -55,7 +55,7 @@ const CAST = [
 ];
 
 export async function boot() {
-  const small = matchMedia('(max-width: 759px)').matches;
+  const small = matchMedia('(max-width: 759px), (max-height: 500px) and (pointer: coarse)').matches;
   const html = document.documentElement;
   const calm = html.classList.contains('motion-calm');
   const [content, hotspots] = await Promise.all([

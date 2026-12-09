@@ -44,8 +44,12 @@ export function createAnchoredLabel(overlay, opt) {
   const scr = {};
   let w = 0, h = 0, measured = false;
   let cx = null, cy = null, alpha = 0;
-  const measure = () => { w = card.offsetWidth; h = card.offsetHeight; measured = w > 0; };
-  addEventListener('resize', () => { measured = false; });
+  // sized by a ResizeObserver: reading offsetWidth in the frame loop (after the frame's style
+  // writes) forced a layout every frame for as long as a card measured 0
+  new ResizeObserver(([e]) => {
+    const b = e.borderBoxSize && e.borderBoxSize[0];
+    w = b ? b.inlineSize : card.offsetWidth; h = b ? b.blockSize : card.offsetHeight; measured = w > 0;
+  }).observe(card);
 
   function update(camera, p, dt = 1 / 60) {
     const want = opt.when ? opt.when(p) : windowFade(p, show, fade);
@@ -55,7 +59,6 @@ export function createAnchoredLabel(overlay, opt) {
     const vis = alpha > 0.01;
     card.style.visibility = leader.style.visibility = dot.style.visibility = halo.style.visibility = vis ? 'visible' : 'hidden';
     if (!vis) { cx = null; return; }
-    if (!measured) measure();
 
     const W = overlay.width, H = overlay.height, m = 16;
     let tx, ty, ax, ay;           // card top-left, leader attach point on the card

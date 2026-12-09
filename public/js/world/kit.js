@@ -28,7 +28,7 @@ const q = new URLSearchParams(location.search);
 export function worldFlags() {
   const pinRaw = q.get('p') ?? q.get('voyage');
   return {
-    small: matchMedia('(max-width: 759px)').matches,
+    small: matchMedia('(max-width: 759px), (max-height: 500px) and (pointer: coarse)').matches,
     calm: root.classList.contains('motion-calm'),
     saveData: !!(navigator.connection && navigator.connection.saveData),
     pinned: pinRaw !== null && pinRaw !== '' && Number.isFinite(+pinRaw) ? Math.min(1, Math.max(0, +pinRaw)) : null,
@@ -66,13 +66,17 @@ export async function createWorld(cfg) {
   // ---------- the world ----------
   const stage = createStage(canvas, {
     small, path, env: cfg.env, cast: cfg.cast, load: cfg.load, above: cfg.above, below: cfg.below, look: cfg.look, cam: cfg.cam,
-    timeScale: calm ? 0.6 : 1, minTier: saveData ? 3 : 0, drift: (cfg.drift || 0) * (calm ? 0.5 : 1),
+    // phones start without bloom and with half the particles (desktop reaches that tier only when it's slow)
+    timeScale: calm ? 0.6 : 1, minTier: saveData ? 3 : small ? 2 : 0, drift: (cfg.drift || 0) * (calm ? 0.5 : 1),
     onFirstFrame: () => { root.classList.add('is-rendering'); window.__world.ready = true; },
   });
   const cards = cssLayer
     ? createCards({ layer: cssLayer, camera: stage.camera, small, scene: stage.scene, path, ...(cfg.cards || {}) })
     : null;
-  if (cards && occCanvas) stage.setupOcclusion(occCanvas, cards.occluders);
+  // Animals drawn over the cards need a second GL context and a third render of the scene per
+  // frame. Phones show one screen-fixed card at a time, so they skip it (and drop the canvas layer).
+  if (cards && occCanvas && !small) stage.setupOcclusion(occCanvas, cards.occluders);
+  else if (occCanvas) occCanvas.remove();
   cards?.layout();
   addEventListener('resize', () => requestAnimationFrame(() => { stage.resize(); cards?.layout(); }));
   if (loadBar) onLoadProgress((f) => { loadBar.style.setProperty('--load', f.toFixed(3)); if (f >= 0.999) loadBar.classList.add('is-done'); });
@@ -164,7 +168,10 @@ export async function createWorld(cfg) {
 
   // ---------- loop ----------
   let last = performance.now(), time = 0, lastDraw = 0, tourT = 0, frameNo = 0;
-  const minFrame = cfg.fps ? 1000 / cfg.fps - 2 : 0;
+  // phones on 120 Hz screens: draw every other refresh (60 fps). Rendering the sea at 120 doubles
+  // the GPU load and the phone heats up and throttles within a minute — lag that builds as you scroll.
+  // 90 Hz screens (11.1 ms) still draw every frame.
+  const minFrame = cfg.fps ? 1000 / cfg.fps - 2 : small ? 10 : 0;
   function kick() { last = performance.now(); requestAnimationFrame(frame); }
   document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) kick(); });
   function frame(now) {
