@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
   <title>Whale Watching Mirissa — Best Time & Tours | Mirissa Jetliner</title>
   <meta name="description" content="Discover whale watching in Mirissa — blue whales, sperm whales and dolphins. Trip details, best time to visit, pricing and secure booking options with Mirissa Jetliner.">
-  <link rel="canonical" href="https://mirissajetliner.com/whale-watching">
+  <link rel="canonical" href="https://www.mirissajetliner.com/whale-watching">
   <meta property="og:title" content="Whale Watching Mirissa — Best Time & Tours | Mirissa Jetliner">
   <meta property="og:description" content="Discover blue whales, sperm whales and dolphins on guided tours from Mirissa Harbour. Learn best times, itinerary and how to book with Mirissa Jetliner.">
   <meta property="og:type" content="article">
-  <meta property="og:url" content="https://mirissajetliner.com/whale-watching">
-  <meta property="og:image" content="https://mirissajetliner.com/images/whales/animals-whale-wallpaper-preview.jpg">
+  <meta property="og:url" content="https://www.mirissajetliner.com/whale-watching">
+  <meta property="og:image" content="https://www.mirissajetliner.com/images/whales/animals-whale-wallpaper-preview.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#030d13">
   <link rel="icon" href="./images/gallery/favicon.ico">
@@ -359,19 +359,28 @@
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "TravelAgency",
+      "@type": [
+        "LocalBusiness",
+        "TravelAgency"
+      ],
+      "@id": "https://www.mirissajetliner.com/#business",
       "name": "Mirissa Jetliner",
-      "url": "https://mirissajetliner.com",
-      "telephone": "+94 777 728 439",
+      "url": "https://www.mirissajetliner.com/",
+      "telephone": "+94777728439",
       "email": "wowwhales@gmail.com",
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": "No. 126, Kapparathota",
-        "addressLocality": "Weligama",
+        "streetAddress": "Mirissa Harbour",
+        "addressLocality": "Mirissa",
         "addressRegion": "Southern Province",
         "addressCountry": "LK"
       },
-      "logo": "https://mirissajetliner.com/images/logo-512.png"
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 5.944,
+        "longitude": 80.459
+      },
+      "logo": "https://www.mirissajetliner.com/images/logo-512.png"
     },
     {
       "@type": "FAQPage",
@@ -379,17 +388,52 @@
         {
           "@type": "Question",
           "name": "Are sightings guaranteed?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Sightings cannot be guaranteed, but Mirissa has a high seasonal sighting rate. We offer rebooking in case of weather cancellations." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sightings cannot be guaranteed, but Mirissa has a high seasonal sighting rate. We offer rebooking in case of weather cancellations."
+          }
         },
         {
           "@type": "Question",
           "name": "What should I bring?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Sunscreen, hat, camera, motion-sickness remedies, and a light jacket. We supply refreshments on most tours." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sunscreen, hat, camera, motion-sickness remedies, and a light jacket. We supply refreshments on most tours."
+          }
         },
         {
           "@type": "Question",
           "name": "How long is the tour?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Tours typically last 3–5 hours depending on sightings and sea conditions." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tours typically last 3–5 hours depending on sightings and sea conditions."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "TouristTrip",
+      "name": "Whale Watching in Mirissa",
+      "url": "https://www.mirissajetliner.com/whale-watching",
+      "description": "Daily 06:30 whale and dolphin watching from Mirissa Harbour on a 120-seat upper-deck boat. Breakfast, life jackets and insurance included.",
+      "touristType": "Wildlife watching",
+      "provider": {
+        "@id": "https://www.mirissajetliner.com/#business"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Adult ticket (11 years and above)",
+          "price": "11000",
+          "priceCurrency": "LKR",
+          "url": "https://www.mirissajetliner.com/book-now"
+        },
+        {
+          "@type": "Offer",
+          "name": "Child ticket (below 11 years)",
+          "price": "5500",
+          "priceCurrency": "LKR",
+          "url": "https://www.mirissajetliner.com/book-now"
         }
       ]
     }
