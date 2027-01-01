@@ -682,7 +682,7 @@ html.mode-static.vt-leaving body { filter: blur(8px) brightness(.55); transition
 .charter-card { display: grid; grid-template-columns: minmax(130px, 38%) 1fr; padding: 0; }
 .charter-card picture { border-radius: var(--radius-card) 0 0 var(--radius-card); overflow: hidden; background: rgba(4,12,20,.55); }
 /* these are posters with the offer printed on them — show them whole, never cropped */
-.charter-card img { width: 100%; height: 100%; object-fit: contain; }
+.charter-card img { width: 100%; height: 100%; object-fit: cover; }
 .charter-card__body { padding: 20px; }
 .charter-extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }
 .charter-extras__tile { display: flex; flex-direction: column; gap: 6px; }

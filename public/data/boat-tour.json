@@ -77,11 +77,11 @@
     },
     {
       "id": "aft-deck", "n": 10, "title": "Down to the aft deck", "deck": "Main deck",
-      "text": "The ladder leads down to the aft deck: the life-jacket locker, fire extinguishers and the coolers. Life jackets for every seat, and water & juice included.",
+      "text": "The ladder leads down to the aft deck: the life-jacket locker, fire extinguishers and the coolers. Life jackets for every seat, and water and king coconut included.",
       "cards": [
-        { "feature": "life_jacket_locker", "title": "A life jacket for every seat", "body": "Full passenger life insurance too.", "side": "right", "source": "index.html" },
+        { "feature": "life_jacket_locker", "title": "A life jacket for every seat", "body": "One for every guest on board.", "side": "right", "source": "index.html" },
         { "feature": "fire_extinguishers", "title": "Fire extinguishers", "body": "", "side": "left", "source": "model" },
-        { "feature": "cooler", "title": "Water & juice", "body": "Included on every tour.", "side": "left", "source": "index.html" }
+        { "feature": "cooler", "title": "Water & king coconut", "body": "Included on every tour.", "side": "left", "source": "index.html" }
       ]
     },
     {
@@ -107,10 +107,10 @@
     },
     {
       "id": "galley", "n": 14, "title": "Galley", "deck": "Main deck",
-      "text": "The galley along the starboard side. Included on every tour: tea or coffee, breakfast, fruit, water & juice.",
+      "text": "The galley along the starboard side. Included on every tour: breakfast, fruit, water and king coconut.",
       "cards": [
         { "feature": "galley", "place": "galley", "side": "left" },
-        { "feature": "galley_fridge", "title": "Included on every tour", "body": "Tea or coffee · breakfast · fruit · water & juice.", "side": "right", "source": "index.html" }
+        { "feature": "galley_fridge", "title": "Included on every tour", "body": "Breakfast · fruit · water · king coconut.", "side": "right", "source": "index.html" }
       ]
     },
     {

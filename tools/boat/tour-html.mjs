@@ -26,7 +26,7 @@ const sections = data.stops.map((s) => {
   const n = String(s.n).padStart(2, '0');
   const f = facts(s);
   return `    <section class="tour-stop" id="tour-${s.id}" aria-labelledby="h-tour-${s.id}">
-      <img class="tour-stop__img" src="/images/tour/stop-${n}.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      <img class="tour-stop__img" src="/images/tour/stop-${n}.webp" alt="Mirissa Jetliner 3D boat tour: ${esc(s.title)}" width="1440" height="900" loading="lazy" decoding="async">
       <div class="tour-stop__text">
         <p class="eyebrow">${n} · ${esc(s.deck)}</p>
         <h3 id="h-tour-${s.id}">${esc(s.title)}</h3>
