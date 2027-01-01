@@ -65,16 +65,16 @@
         "telephone": "+94777728439",
         "email": "wowwhales@gmail.com",
         "address": { "@type": "PostalAddress", "streetAddress": "Harbour Road", "addressLocality": "Mirissa", "postalCode": "81740", "addressRegion": "Southern Province", "addressCountry": "LK" },
-        "geo": { "@type": "GeoCoordinates", "latitude": 5.944, "longitude": 80.459 }
+        "geo": { "@type": "GeoCoordinates", "latitude": 5.9474109, "longitude": 80.4480005 }
       },
       {
         "@type": "TouristTrip",
         "name": "Shared Whale Watching — Mirissa",
-        "description": "Seats on a 120-passenger upper-deck vessel from Mirissa Harbour. Daily 06:30 departure (boarding 06:00–06:30). Breakfast, Wi-Fi, life jackets and insurance included.",
+        "description": "Seats on a 120-passenger upper-deck vessel from Mirissa Harbour. Daily 06:30 departure (boarding 06:00–06:30). Government wildlife ticket, breakfast, Wi-Fi and life jackets included.",
         "provider": { "@id": "https://www.mirissajetliner.com/#business" },
         "offers": [
           { "@type": "Offer", "name": "Adult Ticket (11 years and above)", "price": "11000", "priceCurrency": "LKR", "url": "https://www.mirissajetliner.com/book-now", "availability": "https://schema.org/InStock" },
-          { "@type": "Offer", "name": "Child Ticket (below 11 years)", "price": "5500", "priceCurrency": "LKR", "url": "https://www.mirissajetliner.com/book-now", "availability": "https://schema.org/InStock" }
+          { "@type": "Offer", "name": "Child Ticket (5 to 10 years)", "price": "5500", "priceCurrency": "LKR", "url": "https://www.mirissajetliner.com/book-now", "availability": "https://schema.org/InStock" }
         ]
       },
       {
@@ -187,6 +187,7 @@
       <p class="eyebrow">Tours</p>
       <a href="/whale-watching" data-nav="whale-watching">Whale Watching</a>
       <a href="/activities" data-nav="activities">Activities &amp; Private Charters</a>
+      <a href="/private-boats-mirissa" data-nav="private-boats-mirissa">Private Boats</a>
       <a href="/out-activities" data-nav="out-activities">Snorkeling, Diving &amp; Tours</a>
       <a href="/book-now" data-nav="book-now" aria-current="page">Prices &amp; Booking</a>
     </div>
@@ -197,6 +198,7 @@
       <a href="/blog" data-nav="blog">Voyage Log</a>
       <a href="/research" data-nav="research">Research</a>
       <a href="/about-us" data-nav="about-us">About Us</a>
+      <a href="/getting-to-mirissa-harbour" data-nav="getting-to-mirissa-harbour">Getting Here</a>
       <a href="/contact-us" data-nav="contact-us">Contact</a>
     </div>
   </nav>
@@ -229,7 +231,7 @@
     <section class="panel glass-card glass-card--dark" id="tickets" aria-labelledby="tickets-h">
       <p class="eyebrow">Shared Boat · Daily 06:30 Departure (Boarding 06:00–06:30)</p>
       <h2 class="scene-h2" id="tickets-h">Whale Watching Tickets</h2>
-      <p class="lede">Seats on our 120-passenger upper-deck vessel from Mirissa Harbour. Breakfast, Wi-Fi, life jackets and insurance included.</p>
+      <p class="lede">Seats on our 120-passenger upper-deck vessel from Mirissa Harbour. Government wildlife ticket, breakfast, Wi-Fi and life jackets included.</p>
       <div class="panel__grid">
         <article class="glass-card price-card">
           <h3 class="price-card__name">Adult Ticket</h3>
@@ -237,7 +239,7 @@
           <ul class="price-card__list">
             <li>11 years and above</li>
             <li>Breakfast &amp; refreshments</li>
-            <li>Life jacket &amp; insurance</li>
+            <li>Wildlife ticket &amp; life jacket</li>
             <li>Free Wi-Fi &amp; music</li>
           </ul>
           <div class="price-card__actions"><a href="#booking-form" class="btn-amber btn-amber--sm" onclick="window.__showBooking && window.__showBooking('shared')">Book Now</a></div>
@@ -246,9 +248,9 @@
           <h3 class="price-card__name">Child Ticket</h3>
           <p class="price-card__price" data-lkr="5500">LKR 5,500 <small>/ person</small></p>
           <ul class="price-card__list">
-            <li>Below 11 years</li>
+            <li>5 to 10 years (under 5 free)</li>
             <li>Breakfast &amp; refreshments</li>
-            <li>Life jacket &amp; insurance</li>
+            <li>Wildlife ticket &amp; life jacket</li>
             <li>Free Wi-Fi &amp; music</li>
           </ul>
           <div class="price-card__actions"><a href="#booking-form" class="btn-amber btn-amber--sm" onclick="window.__showBooking && window.__showBooking('shared')">Book Now</a></div>
@@ -261,7 +263,7 @@
     <section class="panel glass-card glass-card--dark" id="other-tours" aria-labelledby="other-h">
       <p class="eyebrow">More Tours · Season November&ndash;April</p>
       <h2 class="scene-h2" id="other-h">Snorkeling, Diving, Coastal &amp; Photo Tours</h2>
-      <p class="lede">Book snorkeling and scuba diving in the Snorkeling &amp; diving form; we confirm the scuba price on WhatsApp. Coastal and photo tours are private speed boat trips: book them in the Private speed boat form. Infants travel free. There is no hotel pickup, so please come to Mirissa Harbour by yourself, for example by tuk-tuk or taxi. All trips depend on the weather.</p>
+      <p class="lede">Book snorkeling and scuba diving in the Snorkeling &amp; diving form; we confirm the scuba price on WhatsApp. Coastal and photo tours are private speed boat trips: book them in the Private speed boat form. Infants travel free. There is no hotel pickup, so please come to Mirissa Harbour by yourself, for example by tuk-tuk or taxi (<a href="/getting-to-mirissa-harbour">how to get here</a>). All trips depend on the weather.</p>
       <div class="panel__grid panel__grid--4">
         <article class="glass-card price-card">
           <h3 class="price-card__name">Snorkeling</h3>
@@ -317,12 +319,13 @@
     <section class="panel glass-card glass-card--dark" id="private-charters" aria-labelledby="private-h">
       <p class="eyebrow">Private Speed Boat Charters</p>
       <h2 class="scene-h2" id="private-h">The Whole Boat, Just for Your Group</h2>
+      <p class="lede"><a class="link-arrow" href="/private-boats-mirissa">Compare both private boats, with photos</a></p>
       <p class="lede">Exclusive private charters with Nihal Whale Watching: whale watching, deep sea fishing, fishing tours and sunset photos.</p>
       <div class="charter-grid">
         <article class="glass-card glass-card--amber charter-card">
           <picture>
-            <source srcset="/images/private/private-whale-watching.webp" type="image/webp">
-            <img src="/images/private/private-whale-watching.jpg" alt="Private whale watching speed boat: $300 for the whole boat, up to 8 passengers" loading="lazy" decoding="async" width="1080" height="1350">
+            <source srcset="/images/private/blue-boat-with-whale.webp" type="image/webp">
+            <img src="/images/private/blue-boat-with-whale.jpg" alt="Blue and cream private speed boat watching a whale dive off Mirissa" loading="lazy" decoding="async" width="1280" height="1008">
           </picture>
           <div class="charter-card__body price-card">
             <h3 class="price-card__name">Private Whale Watching</h3>
@@ -330,7 +333,7 @@
             <ul class="price-card__list">
               <li>Up to 8 passengers</li>
               <li>Whale watching, plus deep sea fishing with 3 fishing rods, fishing tours or sunset photos</li>
-              <li>Life jackets, safety insurance, toilet facilities</li>
+              <li>Life jackets and toilet on board</li>
             </ul>
             <div class="price-card__actions">
               <a href="?charter=whale#booking-form" class="btn-amber btn-amber--sm" data-charter="whale">Request this boat</a>
@@ -341,8 +344,8 @@
         </article>
         <article class="glass-card glass-card--amber charter-card">
           <picture>
-            <source srcset="/images/private/private-deep-sea-fishing.webp" type="image/webp">
-            <img src="/images/private/private-deep-sea-fishing.jpg" alt="Private deep sea fishing speed boat: $400 for the whole boat, up to 10 passengers" loading="lazy" decoding="async" width="1080" height="1350">
+            <source srcset="/images/private/white-boat-cruising.webp" type="image/webp">
+            <img src="/images/private/white-boat-cruising.jpg" alt="White twin-engine private boat cruising off the Mirissa coast" loading="lazy" decoding="async" width="1280" height="720">
           </picture>
           <div class="charter-card__body price-card">
             <h3 class="price-card__name">Private Deep Sea Fishing</h3>
@@ -351,7 +354,7 @@
               <li>Up to 10 passengers · twin Suzuki 200 engines</li>
               <li>3 fishing rods provided on board</li>
               <li>Also: fishing tours, whale watching, sunset photos</li>
-              <li>Life jackets for every guest, safety insurance</li>
+              <li>Life jackets for every guest, toilet on board</li>
             </ul>
             <div class="price-card__actions">
               <a href="?charter=fishing#booking-form" class="btn-amber btn-amber--sm" data-charter="fishing">Request this boat</a>
@@ -398,8 +401,8 @@
           </div>
           <div class="form-field"><label for="tourDate">Date</label><input type="date" id="tourDate" required></div>
           <div class="form-field"><label for="adultCount">Adults (11+) · LKR 11,000</label><select id="adultCount"></select></div>
-          <div class="form-field"><label for="childCount">Children (under 11) · LKR 5,500</label><select id="childCount"></select></div>
-          <div class="form-field"><label for="infantCount">Infants · free</label><select id="infantCount"></select></div>
+          <div class="form-field"><label for="childCount">Children (5–10) · LKR 5,500</label><select id="childCount"></select></div>
+          <div class="form-field"><label for="infantCount">Under 5 · free</label><select id="infantCount"></select></div>
           <div class="form-field form-field--full"><label for="fullName">Full Name</label><input type="text" id="fullName" placeholder="Enter your full name" autocomplete="name" required></div>
           <div class="form-field"><label for="phone">Phone / WhatsApp</label><input type="tel" id="phone" placeholder="+94 77 000 0000" autocomplete="tel" required></div>
           <div class="form-field"><label for="email">Email (optional)</label><input type="email" id="email" placeholder="you@example.com" autocomplete="email"></div>
@@ -418,7 +421,7 @@
             <div class="label">Departure</div><div class="value">06:30 (boarding 06:00–06:30)</div>
             <div class="label">Adults</div><div class="value" id="sAdult">—</div>
             <div class="label">Children</div><div class="value" id="sChild">—</div>
-            <div class="label">Infants</div><div class="value" id="sInfant">—</div>
+            <div class="label">Under 5</div><div class="value" id="sInfant">—</div>
             <div class="label">Name</div><div class="value" id="sName">—</div>
             <div class="label">Phone</div><div class="value" id="sPhone">—</div>
             <div class="label">Email</div><div class="value" id="sEmail">—</div>
@@ -573,7 +576,7 @@
     </nav>
     <nav aria-label="Book">
       <p class="eyebrow">Book</p>
-      <ul><li><a href="/book-now">Prices &amp; Booking</a></li><li><a href="/contact-us">Contact Us</a></li><li><a href="/blog">Voyage Log</a></li></ul>
+      <ul><li><a href="/book-now">Prices &amp; Booking</a></li><li><a href="/private-boats-mirissa">Private Boats</a></li><li><a href="/getting-to-mirissa-harbour">Getting Here</a></li><li><a href="/contact-us">Contact Us</a></li><li><a href="/blog">Voyage Log</a></li></ul>
     </nav>
     <div>
       <p class="eyebrow">Reach Us</p>
@@ -651,7 +654,7 @@
         'Departure: 06:30 (boarding 06:00-06:30, Mirissa Harbour)',
         'Adults: ' + a + ' × ' + lkr(ADULT),
         'Children: ' + c + ' × ' + lkr(CHILD),
-        'Infants (free): ' + i,
+        'Under 5 (free): ' + i,
         'Total: ' + withUsd(total),
         'Name: ' + name, 'Phone: ' + phone, 'Email: ' + (email || '-'),
         'Requests: ' + (req || 'None')
