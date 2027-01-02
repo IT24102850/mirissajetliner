@@ -1,9 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /admin_dashboard
-Disallow: /test
-Disallow: /styleguide
-Disallow: /WEB-INF/
-Disallow: /index.jsp
 
 Sitemap: https://www.mirissajetliner.com/sitemap.xml
